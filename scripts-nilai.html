@@ -1569,7 +1569,7 @@ function renderTabelNilai() {
         ${showRata ? '<th rowspan="2">Rata Tugas</th><th rowspan="2">Rata UH</th>'
           + `<th rowspan="2" style="background:#6b7280" title="Informasi saja — rata-rata dari Rata Tugas &amp; Rata UH (tidak dipakai di rumus Nilai Akhir Murni)">Rata Total ℹ️</th>` : ''}
         <th rowspan="2" style="background:#4338ca" title="Otomatis (nilai murni, sebelum Katrol) — 30% Rata Tugas + 20% Rata UH + 25% PTS + 25% ${pasPat}">Nilai Akhir Murni ℹ️</th>
-        <th rowspan="2" style="background:#be123c" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Bila ada rapor semester lalu: tidak turun; Nilai Akhir Murni <75 tetap (+1 bila lengkap), 75–84 naik 1, ≥85 naik 1–2 (tanda ↑). Maksimal 94; khusus kelas 8: terendah 77, maksimal 90.">Nilai Raport Katrol ℹ️</th>
+        <th rowspan="2" style="background:#be123c" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Bila ada rapor semester lalu: stabil; naik 1 bila nilai lengkap dan nilai semester ini lebih tinggi (rapor lalu di atas 87 tetap stabil; tanda ↑). Maksimal 94; khusus kelas 8: terendah 77, maksimal 90.">Nilai Raport Katrol ℹ️</th>
       </tr>
       <tr>
         ${kompTh('tgs1')}${kompTh('tgs2')}${kompTh('tgs3')}
@@ -1687,18 +1687,15 @@ function _tandaiRaporLalu_(r, i) {
     el.insertAdjacentHTML('beforeend', '<sup class="naik-lalu" style="color:#16a34a;font-weight:700"> ↑</sup>');
 }
 // Identik dengan _nilaiRaporFinal_ di api_nilai.js: bila ada rapor semester lalu,
-// Nilai Rapor dijaga di [lalu + (tuntas ? 1 : 0), lalu + 2]; batas akhir per tingkat
-// (kelas 8: 77–90, lainnya maks 94).
-// Nilai Akhir Murni semester ini: < 75 → +0 (+1 bila tuntas); 75–84 → +1; ≥ 85 → rentang di atas.
-function _nilaiRaporFinalUI_(katrol, remedial, raporLalu, tuntas, kelas, murni) {
+// Nilai Rapor = rapor lalu (stabil); +1 hanya bila siswa tuntas, rapor lalu ≤ 87,
+// dan nilai katrol/remedial semester ini lebih tinggi dari rapor lalu.
+// Batas akhir per tingkat (kelas 8: 77–90, lainnya maks 94).
+function _nilaiRaporFinalUI_(katrol, remedial, raporLalu, tuntas, kelas) {
   let akhir = Math.round(remedial !== null ? Math.max(katrol, remedial) : katrol);
   if (raporLalu !== null && raporLalu !== undefined && raporLalu !== '' && !isNaN(raporLalu)) {
     const lalu = Math.round(Number(raporLalu));
-    const m = (murni !== null && murni !== undefined && murni !== '' && !isNaN(Number(murni)))
-      ? Math.round(Number(murni) * 100) / 100 : null;
-    if (m !== null && m < 75) akhir = lalu + (tuntas ? 1 : 0);
-    else if (m !== null && m < 85) akhir = lalu + 1;
-    else akhir = Math.min(Math.max(akhir, lalu + (tuntas ? 1 : 0)), lalu + 2);
+    const naik = tuntas && lalu <= 87 && akhir > lalu;
+    akhir = lalu + (naik ? 1 : 0);
   }
   const batas = _batasRaporUI_(kelas !== undefined ? kelas : nilaiState.kelas);
   if (batas.min !== null) akhir = Math.max(akhir, batas.min);

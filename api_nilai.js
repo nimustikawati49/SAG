@@ -154,24 +154,18 @@ function _siswaTuntas_(r, komponen) {
   return komponen.length > 0 && komponen.every(f => _isiNilai_(r[f]));
 }
 /** Nilai Rapor final dari katrol, remedial, rapor lalu & status tuntas */
-// Grafik rapor stabil/naik pelan (keputusan guru 2026-12-05): bila ada rapor
-// semester lalu, Nilai Rapor dijaga di rentang [lalu + (tuntas ? 1 : 0), lalu + 2];
-// posisi di dalam rentang mengikuti nilai katrol/remedial siswa sendiri.
-// Penyesuaian 2026-12-05 berdasar Nilai Akhir Murni (nilai_asli) semester ini:
-//   rendah (< 75)  → tetap (+0), atau +1 bila tuntas — tidak pernah +2
-//   tengah (75–84) → +1
-//   tinggi (≥ 85)  → aturan rentang di atas (bisa +2)
-const NAIK_RAPOR_MAKS_ = 2;
-const MURNI_RENDAH_ = 75;
-const MURNI_TINGGI_ = 85;
-function _nilaiRaporFinal_(katrol, remedial, raporLalu, tuntas, kelas, murni) {
+// Grafik rapor stabil/naik pelan (keputusan guru 2026-12-05, revisi terakhir):
+// bila ada rapor semester lalu, Nilai Rapor = rapor lalu (STABIL), kecuali
+// siswa tuntas (semua nilai terisi) yang nilai katrol/remedial semester ini
+// LEBIH TINGGI dari rapor lalu → +1. Rapor lalu di atas 87 → tetap stabil.
+// Tidak pernah turun, naik maksimal 1.
+const RAPOR_STABIL_DI_ATAS_ = 87;
+function _nilaiRaporFinal_(katrol, remedial, raporLalu, tuntas, kelas) {
   let akhir = Math.round(remedial !== null ? Math.max(katrol, remedial) : katrol);
   if (raporLalu !== null && raporLalu !== undefined && raporLalu !== '' && !isNaN(raporLalu)) {
     const lalu = Math.round(Number(raporLalu));
-    const m = _isiNilai_(murni) ? Math.round(Number(murni) * 100) / 100 : null;
-    if (m !== null && m < MURNI_RENDAH_) akhir = lalu + (tuntas ? 1 : 0);
-    else if (m !== null && m < MURNI_TINGGI_) akhir = lalu + 1;
-    else akhir = Math.min(Math.max(akhir, lalu + (tuntas ? 1 : 0)), lalu + NAIK_RAPOR_MAKS_);
+    const naik = tuntas && lalu <= RAPOR_STABIL_DI_ATAS_ && akhir > lalu;
+    akhir = lalu + (naik ? 1 : 0);
   }
   const batas = _batasRapor_(kelas);
   if (batas.min !== null) akhir = Math.max(akhir, batas.min);
