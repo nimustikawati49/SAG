@@ -809,6 +809,22 @@ function simpanNilaiSiswa(payload) {
     return !isTarget;
   });
 
+  // 4b. Nilai Rapor hasil IMPOR (rapor semester lalu tanpa nilai komponen,
+  //     lihat imporRaporLaluDariSheet) jangan sampai hilang kalau periode itu
+  //     dibuka lalu disimpan lewat Input Nilai: baris yang nilai murninya
+  //     tetap kosong mempertahankan nilai_akhir lamanya.
+  const raporImpor = {};
+  const keepSet = new Set(keepRows);
+  allRows.slice(1).forEach(r => {
+    if (keepSet.has(r)) return;
+    const nis = String(r[ci('nis')] || '').trim();
+    if (nis && !_isiNilai_(r[ci('nilai_asli')]) && _isiNilai_(r[ci('nilai_akhir')])) raporImpor[nis] = Number(r[ci('nilai_akhir')]);
+  });
+  rows.forEach(r => {
+    const nis = String(r.nis || '').trim();
+    if (!_isiNilai_(r.nilai_asli) && raporImpor[nis] !== undefined) r.nilai_akhir = raporImpor[nis];
+  });
+
   // 5. Bangun baris baru — dipetakan lewat nama kolom header (bukan posisi tetap),
   //    supaya tahan terhadap kolom baru (mis. tgsk1-3) yang ditambahkan di ujung
   //    header pada sheet lama hasil migrasi, bukan di posisi "logis"-nya.
@@ -1830,6 +1846,152 @@ function _semuaSpreadsheetDataNilai_() {
 }
 
 function cekMigrasiRumusNilaiBaru() { return migrasiRumusNilaiBaru(true); }
+
+/* =========================================================
+   IMPOR RAPOR SEMESTER LALU (mis. rapor kelas 7 untuk siswa yang
+   sekarang kelas 8) — supaya aturan "rapor lalu + 1" bisa berlaku.
+   Cara pakai (SuperAdmin/guru pemilik data, dari editor):
+   1. Buat sheet IMPOR_RAPOR_LALU di spreadsheet data guru, kolom:
+      nis | nama | kelas_sekarang | smt1 | smt2
+   2. Atur IMPOR_RAPOR_LALU_CFG_ (tahun & mapel), Run imporRaporLaluDariSheet.
+   - NIS dicocokkan dengan NILAI_SISWA periode aktif; NIS yang tidak
+     ditemukan DILEWATI dan dilaporkan di log.
+   - Disimpan sebagai baris NILAI_SISWA tahun lalu (smt1 = Ganjil,
+     smt2 = Genap) hanya berisi nilai_akhir; impor ulang menimpa baris
+     impor lama untuk NIS yang sama.
+   - Setelah itu aturan "rapor lalu + 1" diterapkan ke Nilai Rapor yang
+     sudah tersimpan (_terapkanRaporLaluSaja_) TANPA mengkatrol ulang.
+   ========================================================= */
+const IMPOR_RAPOR_LALU_CFG_ = { tahun: '2025/2026', mapel: 'Informatika' };
+
+function imporRaporLaluDariSheet() {
+  const auth = authAdmin_();
+  const cfg = IMPOR_RAPOR_LALU_CFG_;
+  const ss = getSpreadsheet_();
+  const src = ss.getSheetByName('IMPOR_RAPOR_LALU');
+  if (!src || src.getLastRow() < 2) throw new Error('Sheet IMPOR_RAPOR_LALU kosong / tidak ada.');
+  const inData = src.getDataRange().getValues();
+  const ih = inData[0].map(x => String(x || '').toLowerCase().trim());
+  const ii = n => ih.indexOf(n);
+  ['nis', 'smt1', 'smt2'].forEach(c => { if (ii(c) < 0) throw new Error('Kolom ' + c + ' tidak ada di IMPOR_RAPOR_LALU'); });
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('Proses lain sedang berjalan, coba lagi sebentar.');
+  let laporan;
+  try {
+    const sh = sheetNilai_();
+    const data = sh.getDataRange().getValues();
+    const h = data[0].map(x => String(x || '').toLowerCase().trim());
+    const ix = n => h.indexOf(n);
+    const tKey = _tahunKey_(cfg.tahun);
+    const mp = cfg.mapel.toLowerCase();
+
+    // NIS yang dikenal = siswa guru ini di NILAI_SISWA (periode mana pun selain tahun impor)
+    const kenal = {};
+    data.slice(1).forEach(r => {
+      if (String(r[ix('owner_email')]).toLowerCase().trim() !== auth.email) return;
+      if (_tahunKey_(r[ix('tahun')]) === tKey) return;
+      kenal[String(r[ix('nis')]).trim()] = String(r[ix('nama_siswa')] || '');
+    });
+
+    const baru = [], lewati = [], nisImpor = {};
+    const ts = Date.now();
+    inData.slice(1).forEach((r, k) => {
+      const nis = String(r[ii('nis')] || '').trim();
+      if (!nis) return;
+      if (!kenal[nis]) { lewati.push(nis + ' ' + (ii('nama') >= 0 ? r[ii('nama')] : '')); return; }
+      nisImpor[nis] = true;
+      const kelasLama = '7 (kini ' + String(ii('kelas_sekarang') >= 0 ? r[ii('kelas_sekarang')] : '').trim() + ')';
+      [['smt1', 'Ganjil'], ['smt2', 'Genap']].forEach(([col, sem], j) => {
+        const v = r[ii(col)];
+        if (!_isiNilai_(v)) return;
+        const rec = {
+          id: 'NL_' + ts + '_imp' + k + '_' + j, nis: nis, nama_siswa: kenal[nis], kelas: kelasLama,
+          mapel: cfg.mapel, nilai_akhir: Math.round(Number(v)), tahun: cfg.tahun, semester: sem, owner_email: auth.email
+        };
+        baru.push(h.map(c => rec[c] !== undefined ? rec[c] : ''));
+      });
+    });
+
+    // Hapus baris impor lama (tahun & mapel sama, NIS yang diimpor ulang) — dicek isinya
+    const idxHapus = [];
+    for (let i = 1; i < data.length; i++) {
+      const r = data[i];
+      if (String(r[ix('owner_email')]).toLowerCase().trim() === auth.email
+        && _tahunKey_(r[ix('tahun')]) === tKey
+        && String(r[ix('mapel')]).toLowerCase().trim() === mp
+        && nisImpor[String(r[ix('nis')]).trim()]
+        && !_isiNilai_(r[ix('nilai_asli')])) idxHapus.push(i);
+    }
+    // hapus per blok berurutan, dari bawah ke atas (nomor baris di atasnya tidak bergeser)
+    const hapus = idxHapus.length;
+    for (let e = idxHapus.length - 1; e >= 0;) {
+      let s = e;
+      while (s > 0 && idxHapus[s - 1] === idxHapus[s] - 1) s--;
+      sh.deleteRows(idxHapus[s] + 1, e - s + 1);
+      e = s - 1;
+    }
+    if (baru.length) sh.getRange(sh.getLastRow() + 1, 1, baru.length, h.length).setValues(baru);
+    SpreadsheetApp.flush();
+    try { _nilaiOwnerIndexClear_(auth.email); } catch (e) {}
+    laporan = { siswa: Object.keys(nisImpor).length, baris_baru: baru.length, baris_lama_diganti: hapus, dilewati: lewati };
+    Logger.log('IMPOR rapor ' + cfg.tahun + ' ' + cfg.mapel + ': ' + JSON.stringify(laporan));
+    try { logAudit('IMPOR_RAPOR_LALU', auth.email, JSON.stringify(laporan)); } catch (e) {}
+
+    // Terapkan aturan "rapor lalu + 1" HANYA pada Nilai Rapor yang sudah tersimpan.
+    // Katrol TIDAK dihitung ulang: nilai yang disimpan guru (dengan target katrol
+    // yang dipakai saat Simpan) dipertahankan. Dulu di sini dipanggil
+    // migrasiRumusNilaiBaru() yang mengkatrol ulang semua kelas memakai
+    // SETTING_NILAI — bisa beda dari target yang guru pakai saat menyimpan.
+    laporan.naik_rapor_lalu = _terapkanRaporLaluSaja_(sh, auth.email, cfg.mapel, tKey);
+    Logger.log('Naik karena rapor lalu +1: ' + laporan.naik_rapor_lalu);
+  } finally {
+    lock.releaseLock();
+  }
+  return { impor: laporan };
+}
+
+/**
+ * Untuk periode tepat SETELAH tahun impor (Genap tahun impor & Ganjil tahun
+ * berikutnya): Nilai Rapor siswa tuntas dinaikkan minimal rapor lalu + 1
+ * (maks NILAI_RAPOR_MAKS_). Hanya menaikkan, hanya kolom nilai_akhir.
+ */
+function _terapkanRaporLaluSaja_(sh, email, mapel, tahunImporKey) {
+  const data = sh.getDataRange().getValues();
+  const h = data[0].map(x => String(x || '').toLowerCase().trim());
+  const ix = n => h.indexOf(n);
+  const mp = String(mapel).toLowerCase().trim();
+  const grup = {};
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    if (String(r[ix('owner_email')]).toLowerCase().trim() !== email) continue;
+    if (String(r[ix('mapel')]).toLowerCase().trim() !== mp) continue;
+    if (!_isiNilai_(r[ix('nilai_asli')])) continue;           // baris impor / belum dinilai
+    const prev = _periodeSebelum_(r[ix('tahun')], r[ix('semester')]);
+    if (!prev || prev.tahunKey !== tahunImporKey) continue;   // bukan periode sesudah impor
+    const k = [r[ix('kelas')], r[ix('tahun')], r[ix('semester')]].map(x => String(x).trim()).join('|');
+    (grup[k] = grup[k] || []).push(i);
+  }
+  const kolAkhir = ix('nilai_akhir') + 1;
+  let naik = 0;
+  Object.keys(grup).forEach(k => {
+    const idxs = grup[k];
+    const r0 = data[idxs[0]];
+    const semester = String(r0[ix('semester')] || '');
+    const objs = idxs.map(i => { const o = {}; h.forEach((c, j) => o[c] = data[i][j]); return o; });
+    const komponen = _komponenDinilai_(objs, semester);
+    const lalu = _raporLaluMap_(data, mapel, r0[ix('tahun')], semester, email);
+    objs.forEach((o, n) => {
+      const nis = String(o.nis || '').trim();
+      if (lalu[nis] === undefined || !_siswaTuntas_(o, komponen) || !_isiNilai_(o.nilai_akhir)) return;
+      const kini = Number(o.nilai_akhir);
+      const target = Math.min(Math.round(Number(lalu[nis])) + 1, NILAI_RAPOR_MAKS_);
+      if (target > kini) { sh.getRange(idxs[n] + 1, kolAkhir).setValue(target); naik++; }
+    });
+  });
+  SpreadsheetApp.flush();
+  return naik;
+}
 
 function migrasiRumusNilaiBaru(hanyaCek) {
   if (!isSuperAdmin()) throw new Error('AKSES_DITOLAK: hanya SuperAdmin.');
