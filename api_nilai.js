@@ -601,6 +601,50 @@ function getNilaiBundle(kelas, mapel, tahun, semester) {
   };
 }
 
+/**
+ * Rekap Nilai Rapor (nilai_akhir = rapor setelah katrol) per semester untuk
+ * semua siswa yang pernah diampu guru ini — termasuk rapor hasil impor
+ * (kelas tersimpan "7 (kini 8A)"). Siswa dikelompokkan per NIS + mapel;
+ * kelas_kini = kelas pada periode terbaru (bagian "kini ..." untuk impor).
+ * @returns {{periode: Array<{key,tahun,semester}>, siswa: Array}}
+ */
+function getRekapRaporSemester() {
+  const auth = authAdmin_();
+  const data = sheetNilai_().getDataRange().getValues();
+  const out = { periode: [], siswa: [] };
+  if (data.length < 2) return out;
+  const h = data[0].map(x => String(x || '').toLowerCase().trim());
+  const ix = n => h.indexOf(n);
+  const per = {}, sis = {};
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    if (String(r[ix('owner_email')]).toLowerCase().trim() !== auth.email) continue;
+    const v = r[ix('nilai_akhir')];
+    if (!_isiNilai_(v)) continue;
+    const tKey = _tahunKey_(r[ix('tahun')]);
+    const sem = normalizeSemesterServer_(r[ix('semester')]);
+    if (!tKey || (sem !== 'Ganjil' && sem !== 'Genap')) continue;
+    const pKey = tKey + '|' + sem;
+    if (!per[pKey]) per[pKey] = { key: pKey, tahun: tKey.replace('-', '/'), semester: sem };
+    const kelasRaw = String(r[ix('kelas')] || '').trim();
+    const m = kelasRaw.match(/^(.+?)\s*\(\s*kini\s+([^)]+)\)\s*$/i);
+    const kelasSaat = m ? m[1].trim() : kelasRaw;
+    const kelasKini = m ? m[2].trim() : kelasRaw;
+    const nis = String(r[ix('nis')] || '').trim();
+    const nama = String(r[ix('nama_siswa')] || '').trim();
+    const mapel = String(r[ix('mapel')] || '').trim();
+    const key = mapel + '|' + (nis || nama.toLowerCase());
+    const s = sis[key] || (sis[key] = { nis, nama, mapel, kelas_kini: kelasKini, _last: '', nilai: {}, kelas: {} });
+    s.nilai[pKey] = Number(v);
+    s.kelas[pKey] = kelasSaat;
+    if (pKey >= s._last) { s._last = pKey; s.kelas_kini = kelasKini; if (nama) s.nama = nama; }
+  }
+  out.periode = Object.keys(per).sort().map(k => per[k]);
+  out.siswa = Object.keys(sis).map(k => { const s = sis[k]; delete s._last; return s; })
+    .sort((a, b) => a.kelas_kini.localeCompare(b.kelas_kini) || a.nama.localeCompare(b.nama));
+  return out;
+}
+
 /* ==================== CATATAN KOMPONEN NILAI ====================
  * Guru bisa memberi catatan singkat per kolom komponen (mis. TGS1 =
  * "Membuat flowchart menanak nasi") supaya ingat tugas inti apa yang

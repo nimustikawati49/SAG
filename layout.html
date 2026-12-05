@@ -127,6 +127,11 @@
           <span class="sb-icon">📋</span>
           <span class="sb-label">Riwayat Nilai</span>
         </button>
+        <button class="sb-item sb-child" data-tab="rekapRapor"
+                onclick="sbGo_('rekapRapor', function(){ initRekapRapor(); })" data-tooltip="Rekap Nilai Rapor">
+          <span class="sb-icon">📘</span>
+          <span class="sb-label">Rekap Nilai Rapor</span>
+        </button>
       </div>
     </div>
 
@@ -948,6 +953,31 @@
     </div>
     <div id="monNilaiWrap">
       <p class="muted">Pilih Tahun Pelajaran, Semester, Kelas, dan Mapel lalu klik Tampilkan.</p>
+    </div>
+  </div>
+
+  <!-- ================= REKAP NILAI RAPOR PER SEMESTER ================= -->
+  <div class="card tab" id="rekapRapor" data-tabid="rekapRapor" style="display:none">
+    <h3>📘 Rekap Nilai Rapor per Semester</h3>
+    <p class="muted" style="margin-bottom:10px">Nilai Rapor (setelah Katrol) tiap murid yang Anda ampu, satu kolom per semester — termasuk rapor kelas 7 untuk murid kelas 8 sekarang. Pakai untuk memantau grafik nilai dan menyalin ke e-Rapor/Excel.</p>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div>
+          <label style="font-size:12px">Mapel</label>
+          <select id="rekapRaporMapel" style="min-width:140px" onchange="_isiKelasRekapRapor_()"></select>
+        </div>
+        <div>
+          <label style="font-size:12px">Kelas Sekarang</label>
+          <select id="rekapRaporKelas" style="min-width:120px" onchange="renderRekapRapor()">
+            <option value="">Semua Kelas</option>
+          </select>
+        </div>
+        <button class="ghost" onclick="initRekapRapor()">🔄 Muat Ulang</button>
+        <button class="ghost" id="btnSalinRekapRapor" onclick="_salinRekapRapor_()" title="Salin tabel — tempel ke Excel">📋 Salin Tabel (untuk Excel)</button>
+      </div>
+    </div>
+    <div id="rekapRaporWrap">
+      <p class="muted">Klik <b>🔄 Muat Ulang</b> untuk menampilkan rekap.</p>
     </div>
   </div>
 

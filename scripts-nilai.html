@@ -428,7 +428,10 @@ function muatMonitoringNilai() {
         tgs1: saved.tgs1, tgs2: saved.tgs2, tgs3: saved.tgs3,
         tgsk1: saved.tgsk1, tgsk2: saved.tgsk2, tgsk3: saved.tgsk3,
         uh1: saved.uh1, uh2: saved.uh2, uh3: saved.uh3,
-        pts: saved.pts, pas: saved.pas, pat: saved.pat
+        pts: saved.pts, pas: saved.pas, pat: saved.pat,
+        // Nilai Rapor TERSIMPAN (sudah Katrol + aturan rapor) — dipakai apa
+        // adanya, tidak dihitung ulang, supaya sama persis dengan Input Nilai.
+        nilai_rapor: saved.nilai_akhir
       };
       // Hitung ULANG rata_uh/nilai_asli dari komponen mentah, jangan
       // percaya kolom tersimpan — bisa basi kalau baris itu terakhir
@@ -506,6 +509,124 @@ function _salinRemedialRiwayat_() {
     prompt('Salin manual (Ctrl+C):', teks);
   }
 }
+
+/** Salin teks (TSV) ke clipboard + umpan balik di tombol. */
+function _salinTeksTombol_(teks, btnId) {
+  if (!teks) return;
+  const btn = document.getElementById(btnId);
+  const sukses = () => {
+    if (btn) { const t = btn.textContent; btn.textContent = '✅ Tersalin!'; setTimeout(() => { btn.textContent = t; }, 1500); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(teks).then(sukses).catch(() => prompt('Salin manual (Ctrl+C):', teks));
+  } else {
+    prompt('Salin manual (Ctrl+C):', teks);
+  }
+}
+function _salinRaporRiwayat_() { _salinTeksTombol_(window._riwayatRaporTeks_ || '', 'btnSalinRaporRiwayat'); }
+
+/* =====================================================================
+   MONITORING: REKAP NILAI RAPOR PER SEMESTER — Nilai Rapor tersimpan
+   (nilai_akhir) tiap siswa yang diampu, satu kolom per semester, termasuk
+   rapor kelas 7 hasil impor untuk siswa kelas 8 sekarang.
+   ===================================================================== */
+let _rekapRaporData_ = null;
+function initRekapRapor() {
+  const wrap = document.getElementById('rekapRaporWrap');
+  if (wrap) wrap.innerHTML = '<p class="muted">⏳ Memuat Nilai Rapor semua semester...</p>';
+  google.script.run
+    .withSuccessHandler(res => {
+      _rekapRaporData_ = res || { periode: [], siswa: [] };
+      const siswa = _rekapRaporData_.siswa || [];
+      const mapelList = [...new Set(siswa.map(s => s.mapel).filter(Boolean))].sort();
+      const mSel = document.getElementById('rekapRaporMapel');
+      if (mSel) {
+        const lama = mSel.value;
+        mSel.innerHTML = mapelList.map(m => '<option value="' + m + '">' + m + '</option>').join('') || '<option value="">-</option>';
+        if (mapelList.indexOf(lama) !== -1) mSel.value = lama;
+      }
+      _isiKelasRekapRapor_();
+    })
+    .withFailureHandler(err => {
+      if (wrap) wrap.innerHTML = '<p style="color:#b91c1c">Gagal memuat: ' + ((err && err.message) || err) + '</p>';
+    })
+    .getRekapRaporSemester();
+}
+function _isiKelasRekapRapor_() {
+  const mapel = (document.getElementById('rekapRaporMapel') || {}).value || '';
+  const kSel = document.getElementById('rekapRaporKelas');
+  const siswa = ((_rekapRaporData_ || {}).siswa || []).filter(s => !mapel || s.mapel === mapel);
+  const kelasList = [...new Set(siswa.map(s => s.kelas_kini).filter(Boolean))].sort();
+  if (kSel) {
+    const lama = kSel.value;
+    kSel.innerHTML = '<option value="">Semua Kelas</option>' + kelasList.map(k => '<option value="' + k + '">' + k + '</option>').join('');
+    if (kelasList.indexOf(lama) !== -1) kSel.value = lama;
+  }
+  renderRekapRapor();
+}
+function renderRekapRapor() {
+  const wrap = document.getElementById('rekapRaporWrap');
+  if (!wrap || !_rekapRaporData_) return;
+  const mapel = (document.getElementById('rekapRaporMapel') || {}).value || '';
+  const kelas = (document.getElementById('rekapRaporKelas') || {}).value || '';
+  const siswa = (_rekapRaporData_.siswa || []).filter(s => (!mapel || s.mapel === mapel) && (!kelas || s.kelas_kini === kelas));
+  if (!siswa.length) { wrap.innerHTML = '<p class="muted">📭 Belum ada Nilai Rapor tersimpan.</p>'; return; }
+  const periode = (_rekapRaporData_.periode || []).filter(p => siswa.some(s => s.nilai[p.key] !== undefined));
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // Label "Kls 7 · Smt 1" dari kelas siswa pada periode itu (SMP: 7–9).
+  const labelPeriode = p => {
+    const hit = {};
+    siswa.forEach(s => { const k = s.kelas[p.key]; if (k) { const t = (String(k).match(/^(\d+)/) || [])[1]; if (t) hit[t] = (hit[t] || 0) + 1; } });
+    const tingkat = Object.keys(hit);
+    // Campuran tingkat (mis. "Semua Kelas": kelas 7 & 8 di semester yang sama) → tanpa label Kls/Smt
+    if (tingkat.length !== 1) return { atas: 'Semester ' + p.semester, bawah: p.tahun };
+    const t = tingkat[0];
+    const n = Number(t);
+    const smt = (n >= 7 && n <= 9) ? ((n - 7) * 2 + (p.semester === 'Genap' ? 2 : 1)) : null;
+    return { atas: t ? ('Kls ' + t + (smt ? ' · Smt ' + smt : '')) : p.semester, bawah: p.tahun + ' ' + p.semester };
+  };
+  const label = periode.map(labelPeriode);
+
+  // Perubahan = semester terakhir yang terisi dibanding semester sebelumnya yang terisi.
+  const delta = s => {
+    const v = periode.map(p => s.nilai[p.key]).filter(x => x !== undefined);
+    return v.length >= 2 ? Math.round(v[v.length - 1]) - Math.round(v[v.length - 2]) : null;
+  };
+
+  let html = '<div class="table-wrap"><table><thead><tr>' +
+    '<th>No</th><th>NIS</th><th class="left">Nama Siswa</th><th>Kelas Sekarang</th>' +
+    label.map(l => '<th>' + esc(l.atas) + '<div style="font-weight:400;font-size:10.5px;opacity:.85">' + esc(l.bawah) + '</div></th>').join('') +
+    '<th title="Semester terakhir dibanding semester sebelumnya">Perubahan</th>' +
+    '</tr></thead><tbody>';
+  siswa.forEach((s, i) => {
+    const d = delta(s);
+    const dTxt = d === null ? '-' : (d > 0 ? '↑ +' + d : (d < 0 ? '↓ ' + d : '= 0'));
+    const dCol = d === null ? '' : (d > 0 ? 'color:#16a34a' : (d < 0 ? 'color:#dc2626' : 'color:#64748b'));
+    html += '<tr><td>' + (i + 1) + '</td><td>' + esc(s.nis) + '</td><td class="left">' + esc(s.nama) + '</td>' +
+      '<td style="text-align:center">' + esc(s.kelas_kini) + '</td>' +
+      periode.map(p => '<td style="text-align:center;font-weight:600">' + (s.nilai[p.key] === undefined ? '-' : Math.round(s.nilai[p.key])) + '</td>').join('') +
+      '<td style="text-align:center;font-weight:700;' + dCol + '">' + dTxt + '</td></tr>';
+  });
+  const rata = periode.map(p => {
+    const v = siswa.map(s => s.nilai[p.key]).filter(x => x !== undefined);
+    return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(2) : '-';
+  });
+  html += '<tr style="background:#f1f5f9;font-weight:700"><td colspan="4" class="left">Rata-rata</td>' +
+    rata.map(v => '<td style="text-align:center">' + v + '</td>').join('') + '<td></td></tr>';
+  html += '</tbody></table></div>';
+
+  // TSV untuk Excel / e-Rapor
+  window._rekapRaporTeks_ = [['No', 'NIS', 'Nama Siswa', 'Kelas Sekarang'].concat(label.map(l => l.atas + ' (' + l.bawah + ')')).concat('Perubahan').join('\t')]
+    .concat(siswa.map((s, i) => [i + 1, s.nis, s.nama, s.kelas_kini]
+      .concat(periode.map(p => s.nilai[p.key] === undefined ? '' : Math.round(s.nilai[p.key])))
+      .concat(delta(s) === null ? '' : delta(s)).join('\t'))).join('\n');
+
+  const info = '<div class="muted" style="font-size:12px;margin-bottom:8px">' + siswa.length + ' siswa · ' + periode.length +
+    ' semester. Nilai = <b>Nilai Rapor</b> tersimpan (setelah Katrol), sama dengan yang diinput ke e-Rapor.</div>';
+  wrap.innerHTML = info + html;
+}
+function _salinRekapRapor_() { _salinTeksTombol_(window._rekapRaporTeks_ || '', 'btnSalinRekapRapor'); }
 
 function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
   const wrap = document.getElementById('monNilaiWrap');
@@ -625,6 +746,13 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
         '</ul>' +
       '</div>';
     }
+  } else if (rows.some(r => !isEmpty_(r.nilai_rapor))) {
+    // Periode berisi Nilai Rapor saja (mis. rapor kelas 7 hasil impor) —
+    // tidak ada rincian komponen, jadi statistik Nilai Murni tidak relevan.
+    summaryHtml += '<div class="alert-banner info" style="margin-bottom:14px">' +
+      'ℹ️ Periode ini hanya berisi <b>Nilai Rapor</b> (tanpa rincian Tugas/UH/PTS/ASAS) — mis. rapor kelas 7 yang diimpor. ' +
+      'Nilainya tampil di kolom <b>Nilai Rapor (Katrol)</b>.' +
+      '</div>';
   } else {
     // Jangan diam-diam sembunyikan kartu — jelaskan PERSISNYA kenapa belum
     // bisa dihitung, supaya guru tidak perlu menebak-nebak kenapa statistik
@@ -636,15 +764,27 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
       '</div>';
   }
 
+  // Teks siap tempel ke e-Rapor / Excel: No, NIS, Nama, Nilai Rapor (urut tabel).
+  window._riwayatRaporTeks_ = rows.some(r => !isEmpty_(r.nilai_rapor))
+    ? rows.map((r, i) => [i + 1, r.nis || '', r.nama_siswa || '', isEmpty_(r.nilai_rapor) ? '' : Math.round(Number(r.nilai_rapor))].join('\t')).join('\n')
+    : '';
+  const btnSalinRapor = window._riwayatRaporTeks_
+    ? '<button class="ghost" id="btnSalinRaporRiwayat" onclick="_salinRaporRiwayat_()" style="font-size:12px" ' +
+      'title="Salin No, NIS, Nama, dan Nilai Rapor — tempel ke e-Rapor atau Excel">📋 Salin Nilai Rapor (untuk e-Rapor)</button>'
+    : '';
+
   let html = summaryHtml +
     '<div class="card" style="margin-bottom:0">' +
-    '<div style="font-weight:700;font-size:13px;margin-bottom:10px">📝 Detail Nilai per Siswa</div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">' +
+      '<div style="font-weight:700;font-size:13px">📝 Detail Nilai per Siswa</div>' + btnSalinRapor +
+    '</div>' +
     '<div class="table-wrap"><table><thead><tr>' +
     '<th>No</th><th>NIS</th><th class="left">Nama Siswa</th>' +
     '<th>Tugas Mandiri</th><th>Tugas Kelompok</th>' +
     '<th>UH1</th><th>UH2</th><th>UH3</th>' +
     '<th>PTS</th><th>' + labelUas + '</th>' +
-    '<th>Rata Total</th><th>Nilai Akhir</th>' +
+    '<th>Rata Total</th><th>Nilai Akhir Murni</th>' +
+    '<th style="background:#be123c;color:#fff" title="Nilai Rapor tersimpan (setelah Katrol & aturan rapor) — nilai inilah yang diinput ke e-Rapor">Nilai Rapor (Katrol)</th>' +
   '</tr></thead><tbody>';
 
   rows.forEach((r, i) => {
@@ -662,6 +802,8 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
       cell('pts', r) + cell('_uas', r) +
       '<td style="text-align:center">' + fmt(r.nilai_fix) + '</td>' +
       '<td style="text-align:center;font-weight:700">' + fmt(r.nilai_asli) + '</td>' +
+      '<td style="text-align:center;font-weight:700;color:#be123c;background:#fff1f2">' +
+        (isEmpty_(r.nilai_rapor) ? '-' : Math.round(Number(r.nilai_rapor))) + '</td>' +
     '</tr>';
   });
 
