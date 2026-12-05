@@ -103,15 +103,14 @@ function hitungNilaiRow_(r) {
   // dengan bobot dinormalisasi ulang, supaya ada progres sementara. Kalau
   // keempatnya lengkap, bobot totalnya tepat 1.0.
   // HARUS identik dengan nilaiHitungRow_() di scripts-nilai.html.
-  const komponenAsli = [];
-  if (rata_tugas !== null) komponenAsli.push({ v: rata_tugas, w: 0.30 });
-  if (rata_uh    !== null) komponenAsli.push({ v: rata_uh,    w: 0.20 });
-  if (pts_num    !== null) komponenAsli.push({ v: pts_num,    w: 0.25 });
-  if (uas        !== null) komponenAsli.push({ v: uas,        w: 0.25 });
-  const totalBobotAsli = komponenAsli.reduce((a, k) => a + k.w, 0);
-  const nilai_asli = totalBobotAsli > 0
-    ? komponenAsli.reduce((a, k) => a + k.v * k.w, 0) / totalBobotAsli
-    : null;
+  // v152 (keputusan guru 2026-12-05) — MENGGANTIKAN 30/20/25/25 di atas:
+  // Skema 50:50 Panduan Pembelajaran & Asesmen. Sumatif Lingkup Materi =
+  // rata-rata SEMUA nilai TGS1-3 + TK1-3 + UH1-3 + PTS (tiap nilai bobot sama,
+  // yang kosong tidak dihitung); Nilai Akhir Murni = (Lingkup + ASAS/ASAT) / 2.
+  // Bila ASAS/ASAT belum ada → Lingkup saja (dan sebaliknya).
+  const lingkup = avg([r.tgs1, r.tgs2, r.tgs3, r.tgsk1, r.tgsk2, r.tgsk3, r.uh1, r.uh2, r.uh3, r.pts]);
+  const nilai_asli = (lingkup !== null && uas !== null) ? (lingkup + uas) / 2
+    : (lingkup !== null ? lingkup : uas);
 
   return { rata_uh, rata_tugas, nilai_fix, nilai_asli };
 }
