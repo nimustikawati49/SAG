@@ -2055,6 +2055,108 @@ function _terapkanRaporLaluSaja_(sh, email, mapel, tahunImporKey) {
   return naik;
 }
 
+/* =========================================================
+   SIMPAN ULANG NILAI DENGAN RUMUS 50:50 (v153, keputusan guru 2026-12-05)
+   Untuk semua kelas milik akun yang menjalankan, KECUALI tingkat 8
+   (permintaan guru: kelas 8 dibiarkan). Sama seperti klik Simpan di Input
+   Nilai, TETAPI rentang katrol TIDAK diambil dari SETTING_NILAI — diambil
+   dari nilai katrol yang SUDAH TERSIMPAN per kelas (min/max nilai_katrol =
+   target yang dipakai guru saat terakhir Simpan), supaya targetnya tidak
+   berubah. Kolom yang ditulis: rata_uh, rata_tugas, nilai_fix, nilai_asli,
+   nilai_katrol, nilai_akhir. Cadangan sheet: NILAI_SISWA_SEBELUM_V153.
+   Jalankan dulu cekSimpanUlangNilai5050 (hanya laporan, tidak menyimpan).
+   ========================================================= */
+function cekSimpanUlangNilai5050() { return _simpanUlangNilai5050_(true); }
+function simpanUlangNilai5050() { return _simpanUlangNilai5050_(false); }
+function _simpanUlangNilai5050_(hanyaCek) {
+  const auth = authAdmin_();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('Proses lain sedang berjalan, coba lagi sebentar.');
+  try {
+    const sh = sheetNilai_();
+    const data = sh.getDataRange().getValues();
+    const h = data[0].map(x => String(x || '').toLowerCase().trim());
+    const ix = n => h.indexOf(n);
+    const KOLOM = ['rata_uh', 'rata_tugas', 'nilai_fix', 'nilai_asli', 'nilai_katrol', 'nilai_akhir'];
+    if (KOLOM.some(k => ix(k) < 0)) throw new Error('Kolom NILAI_SISWA tidak lengkap.');
+    const sama = (a, b) => (a === '' || a === null || a === undefined)
+      ? (b === '' || b === null || b === undefined)
+      : (b !== '' && b !== null && b !== undefined && Math.abs(Number(a) - Number(b)) < 0.005);
+
+    const grup = {};
+    for (let i = 1; i < data.length; i++) {
+      const r = data[i];
+      if (String(r[ix('owner_email')]).toLowerCase().trim() !== auth.email) continue;
+      const kelas = String(r[ix('kelas')] || '').trim();
+      if (_extractTingkatNilai_(kelas) === '8' || /kini/i.test(kelas)) continue;   // kelas 8 dibiarkan
+      const k = [kelas, r[ix('mapel')], r[ix('tahun')], r[ix('semester')]].map(x => String(x).trim()).join('|');
+      (grup[k] = grup[k] || []).push(i);
+    }
+
+    const laporan = [];
+    let totalUbah = 0;
+    Object.keys(grup).sort().forEach(k => {
+      const idxs = grup[k];
+      const r0 = data[idxs[0]];
+      const kelas = String(r0[ix('kelas')]).trim();
+      const semester = String(r0[ix('semester')] || '');
+      const katrolLama = idxs.map(i => data[i][ix('nilai_katrol')]).filter(_isiNilai_).map(Number);
+      if (!katrolLama.length) return;                         // belum pernah dinilai/katrol
+      const minT = Math.min(...katrolLama), maxT = Math.max(...katrolLama);
+      const rows = idxs.map(i => {
+        const o = {}; h.forEach((c, j) => o[c] = data[i][j]);
+        return { ...o, ...hitungNilaiRow_({ ...o, semester }), _i: i };
+      });
+      const lalu = _raporLaluMap_(data, r0[ix('mapel')], r0[ix('tahun')], semester, auth.email);
+      const hasil = hitungKatrolBatch_(rows, minT, maxT, lalu, semester, kelas);
+      const info = { kelas, mapel: String(r0[ix('mapel')]), tahun: String(r0[ix('tahun')]), semester,
+        target: minT + '–' + maxT, siswa: idxs.length, rapor_berubah: 0, rapor_naik: 0, rapor_turun: 0,
+        rata_rapor_lama: 0, rata_rapor_baru: 0 };
+      let sLama = 0, sBaru = 0, n = 0;
+      hasil.forEach(r => {
+        const baris = data[r._i];
+        const baru = {
+          rata_uh: rnd2_(r.rata_uh), rata_tugas: rnd2_(r.rata_tugas), nilai_fix: rnd2_(r.nilai_fix),
+          nilai_asli: rnd2_(r.nilai_asli), nilai_katrol: rnd2_(r.nilai_katrol),
+          nilai_akhir: (r.nilai_akhir === null || r.nilai_akhir === undefined) ? '' : r.nilai_akhir
+        };
+        if (baru.nilai_asli === '') return;                   // tanpa komponen (mis. rapor impor) — biarkan
+        const akhirLama = baris[ix('nilai_akhir')];
+        if (_isiNilai_(akhirLama) && baru.nilai_akhir !== '') {
+          sLama += Number(akhirLama); sBaru += Number(baru.nilai_akhir); n++;
+          const d = Number(baru.nilai_akhir) - Number(akhirLama);
+          if (d !== 0) { info.rapor_berubah++; if (d > 0) info.rapor_naik++; else info.rapor_turun++; }
+        }
+        if (KOLOM.some(c => !sama(baru[c], baris[ix(c)]))) {
+          totalUbah++;
+          KOLOM.forEach(c => { baris[ix(c)] = baru[c]; });
+        }
+      });
+      if (n) { info.rata_rapor_lama = Math.round(sLama / n * 100) / 100; info.rata_rapor_baru = Math.round(sBaru / n * 100) / 100; }
+      laporan.push(info);
+    });
+
+    if (!hanyaCek && totalUbah > 0) {
+      const ss = sh.getParent();
+      if (!ss.getSheetByName('NILAI_SISWA_SEBELUM_V153')) {
+        const cadangan = sh.copyTo(ss).setName('NILAI_SISWA_SEBELUM_V153');
+        try { cadangan.hideSheet(); } catch (e) {}
+      }
+      KOLOM.forEach(c => {
+        const col = ix(c) + 1;
+        sh.getRange(2, col, data.length - 1, 1).setValues(data.slice(1).map(r => [r[ix(c)]]));
+      });
+      SpreadsheetApp.flush();
+      _nilaiOwnerIndexClear_(auth.email);
+    }
+    const ringkas = { mode: hanyaCek ? 'CEK (tidak disimpan)' : 'DISIMPAN', baris_diubah: totalUbah, kelas: laporan };
+    console.log(JSON.stringify(ringkas));
+    return ringkas;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function migrasiRumusNilaiBaru(hanyaCek) {
   if (!isSuperAdmin()) throw new Error('AKSES_DITOLAK: hanya SuperAdmin.');
   hanyaCek = hanyaCek === true;
