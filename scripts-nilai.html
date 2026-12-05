@@ -1569,7 +1569,7 @@ function renderTabelNilai() {
         ${showRata ? '<th rowspan="2">Rata Tugas</th><th rowspan="2">Rata UH</th>'
           + `<th rowspan="2" style="background:#6b7280" title="Informasi saja — rata-rata dari Rata Tugas &amp; Rata UH (tidak dipakai di rumus Nilai Akhir Murni)">Rata Total ℹ️</th>` : ''}
         <th rowspan="2" style="background:#4338ca" title="Otomatis (nilai murni, sebelum Katrol) — 30% Rata Tugas + 20% Rata UH + 25% PTS + 25% ${pasPat}">Nilai Akhir Murni ℹ️</th>
-        <th rowspan="2" style="background:#be123c" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Siswa yang semua nilainya lengkap minimal rapor semester lalu + 1 (tanda ↑). Maksimal 94.">Nilai Raport Katrol ℹ️</th>
+        <th rowspan="2" style="background:#be123c" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Bila ada rapor semester lalu: dijaga stabil s.d. naik 2 poin (siswa yang semua nilainya lengkap minimal +1; tanda ↑). Maksimal 94.">Nilai Raport Katrol ℹ️</th>
       </tr>
       <tr>
         ${kompTh('tgs1')}${kompTh('tgs2')}${kompTh('tgs3')}
@@ -1670,15 +1670,20 @@ function _tandaiRaporLalu_(r, i) {
   const el = document.getElementById('nAkhir_' + i);
   if (!el || !r) return;
   el.title = (r._raporLalu !== null && r._raporLalu !== undefined)
-    ? 'Rapor semester lalu: ' + r._raporLalu + (r._naikLalu ? ' → dinaikkan jadi rapor lalu + 1 (siswa tuntas)' : '')
+    ? 'Rapor semester lalu: ' + r._raporLalu
+      + (r._naikLalu ? ' → dinaikkan (rapor dijaga stabil / naik 1–2 poin)' : '')
+      + (r._turunLalu ? ' → dibatasi maks rapor lalu + 2' : '')
     : 'Belum ada rapor semester lalu di SAG untuk siswa ini';
   if (r._naikLalu && !el.querySelector('.naik-lalu'))
     el.insertAdjacentHTML('beforeend', '<sup class="naik-lalu" style="color:#16a34a;font-weight:700"> ↑</sup>');
 }
+// Identik dengan _nilaiRaporFinal_ di api_nilai.js: bila ada rapor semester lalu,
+// Nilai Rapor dijaga di [lalu + (tuntas ? 1 : 0), lalu + 2], maks 94.
 function _nilaiRaporFinalUI_(katrol, remedial, raporLalu, tuntas) {
   let akhir = Math.round(remedial !== null ? Math.max(katrol, remedial) : katrol);
-  if (tuntas && raporLalu !== null && raporLalu !== undefined && !isNaN(raporLalu)) {
-    akhir = Math.max(akhir, Math.round(Number(raporLalu)) + 1);
+  if (raporLalu !== null && raporLalu !== undefined && raporLalu !== '' && !isNaN(raporLalu)) {
+    const lalu = Math.round(Number(raporLalu));
+    akhir = Math.min(Math.max(akhir, lalu + (tuntas ? 1 : 0)), lalu + 2);
   }
   return Math.min(akhir, NILAI_RAPOR_MAKS_UI_);
 }
@@ -1718,7 +1723,9 @@ function nilaiHitungKatrolBatch_UI() {
       const tuntas = komponen.length > 0 && komponen.every(f => _isiNilaiUI_(r[f]));
       r.nilai_akhir = _nilaiRaporFinalUI_(k, rem, lalu === undefined ? null : lalu, tuntas);
       r._raporLalu = lalu === undefined ? null : lalu;
-      r._naikLalu = r.nilai_akhir > _nilaiRaporFinalUI_(k, rem, null, false);
+      const tanpaAturan = _nilaiRaporFinalUI_(k, rem, null, false);
+      r._naikLalu = r.nilai_akhir > tanpaAturan;
+      r._turunLalu = r.nilai_akhir < tanpaAturan;
     }
 
     // Update DOM cells

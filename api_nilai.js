@@ -147,10 +147,15 @@ function _siswaTuntas_(r, komponen) {
   return komponen.length > 0 && komponen.every(f => _isiNilai_(r[f]));
 }
 /** Nilai Rapor final dari katrol, remedial, rapor lalu & status tuntas */
+// Grafik rapor stabil/naik pelan (keputusan guru 2026-12-05): bila ada rapor
+// semester lalu, Nilai Rapor dijaga di rentang [lalu + (tuntas ? 1 : 0), lalu + 2];
+// posisi di dalam rentang mengikuti nilai katrol/remedial siswa sendiri.
+const NAIK_RAPOR_MAKS_ = 2;
 function _nilaiRaporFinal_(katrol, remedial, raporLalu, tuntas) {
   let akhir = Math.round(remedial !== null ? Math.max(katrol, remedial) : katrol);
-  if (tuntas && raporLalu !== null && raporLalu !== undefined && !isNaN(raporLalu)) {
-    akhir = Math.max(akhir, Math.round(Number(raporLalu)) + 1);
+  if (raporLalu !== null && raporLalu !== undefined && raporLalu !== '' && !isNaN(raporLalu)) {
+    const lalu = Math.round(Number(raporLalu));
+    akhir = Math.min(Math.max(akhir, lalu + (tuntas ? 1 : 0)), lalu + NAIK_RAPOR_MAKS_);
   }
   return Math.min(akhir, NILAI_RAPOR_MAKS_);
 }
@@ -1943,8 +1948,8 @@ function imporRaporLaluDariSheet() {
     // yang dipakai saat Simpan) dipertahankan. Dulu di sini dipanggil
     // migrasiRumusNilaiBaru() yang mengkatrol ulang semua kelas memakai
     // SETTING_NILAI — bisa beda dari target yang guru pakai saat menyimpan.
-    laporan.naik_rapor_lalu = _terapkanRaporLaluSaja_(sh, auth.email, cfg.mapel, tKey);
-    Logger.log('Naik karena rapor lalu +1: ' + laporan.naik_rapor_lalu);
+    laporan.disesuaikan_rapor_lalu = _terapkanRaporLaluSaja_(sh, auth.email, cfg.mapel, tKey);
+    Logger.log('Nilai Rapor disesuaikan ke rentang rapor lalu (+0..+2): ' + laporan.disesuaikan_rapor_lalu);
   } finally {
     lock.releaseLock();
   }
@@ -1953,8 +1958,9 @@ function imporRaporLaluDariSheet() {
 
 /**
  * Untuk periode tepat SETELAH tahun impor (Genap tahun impor & Ganjil tahun
- * berikutnya): Nilai Rapor siswa tuntas dinaikkan minimal rapor lalu + 1
- * (maks NILAI_RAPOR_MAKS_). Hanya menaikkan, hanya kolom nilai_akhir.
+ * berikutnya): Nilai Rapor dihitung ulang dari nilai_katrol/remedial yang
+ * TERSIMPAN lewat _nilaiRaporFinal_ (rentang rapor lalu +0/+1 .. +2, maks 94).
+ * Katrol tidak dihitung ulang; hanya kolom nilai_akhir yang ditulis.
  */
 function _terapkanRaporLaluSaja_(sh, email, mapel, tahunImporKey) {
   const data = sh.getDataRange().getValues();
@@ -1983,10 +1989,11 @@ function _terapkanRaporLaluSaja_(sh, email, mapel, tahunImporKey) {
     const lalu = _raporLaluMap_(data, mapel, r0[ix('tahun')], semester, email);
     objs.forEach((o, n) => {
       const nis = String(o.nis || '').trim();
-      if (lalu[nis] === undefined || !_siswaTuntas_(o, komponen) || !_isiNilai_(o.nilai_akhir)) return;
-      const kini = Number(o.nilai_akhir);
-      const target = Math.min(Math.round(Number(lalu[nis])) + 1, NILAI_RAPOR_MAKS_);
-      if (target > kini) { sh.getRange(idxs[n] + 1, kolAkhir).setValue(target); naik++; }
+      if (lalu[nis] === undefined || !_isiNilai_(o.nilai_katrol)) return;
+      // katrol yang TERSIMPAN (target saat guru Simpan) dipakai apa adanya
+      const rem = _isiNilai_(o.nilai_remedial) ? Number(o.nilai_remedial) : null;
+      const target = _nilaiRaporFinal_(Number(o.nilai_katrol), rem, lalu[nis], _siswaTuntas_(o, komponen));
+      if (target !== Number(o.nilai_akhir)) { sh.getRange(idxs[n] + 1, kolAkhir).setValue(target); naik++; }
     });
   });
   SpreadsheetApp.flush();
