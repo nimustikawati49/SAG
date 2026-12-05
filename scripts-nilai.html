@@ -1569,7 +1569,7 @@ function renderTabelNilai() {
         ${showRata ? '<th rowspan="2">Rata Tugas</th><th rowspan="2">Rata UH</th>'
           + `<th rowspan="2" style="background:#6b7280" title="Informasi saja — rata-rata dari Rata Tugas &amp; Rata UH (tidak dipakai di rumus Nilai Akhir Murni)">Rata Total ℹ️</th>` : ''}
         <th rowspan="2" style="background:#4338ca" title="Otomatis (nilai murni, sebelum Katrol) — 30% Rata Tugas + 20% Rata UH + 25% PTS + 25% ${pasPat}">Nilai Akhir Murni ℹ️</th>
-        <th rowspan="2" style="background:#be123c" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Bila ada rapor semester lalu: dijaga stabil s.d. naik 2 poin (siswa yang semua nilainya lengkap minimal +1; tanda ↑). Maksimal 94.">Nilai Raport Katrol ℹ️</th>
+        <th rowspan="2" style="background:#be123c" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Bila ada rapor semester lalu: dijaga stabil s.d. naik 2 poin (siswa yang semua nilainya lengkap minimal +1; tanda ↑). Maksimal 94; khusus kelas 8: terendah 77, maksimal 90.">Nilai Raport Katrol ℹ️</th>
       </tr>
       <tr>
         ${kompTh('tgs1')}${kompTh('tgs2')}${kompTh('tgs3')}
@@ -1659,6 +1659,15 @@ function nilaiHitungRow_(r, semester) {
 
 /* ---- Aturan Rapor v144 (identik dengan _nilaiRaporFinal_ dkk di api_nilai.js) ---- */
 const NILAI_RAPOR_MAKS_UI_ = 94;
+// Batas khusus per tingkat (identik dengan BATAS_RAPOR_PER_TINGKAT_ di api_nilai.js):
+// HANYA kelas 8 → Nilai Rapor min 77, maks 90.
+const BATAS_RAPOR_PER_TINGKAT_UI_ = { '8': { min: 77, max: 90 }, 'VIII': { min: 77, max: 90 } };
+function _batasRaporUI_(kelas) {
+  const s = String(kelas || '').trim();
+  const m = s.match(/^(\d+)/) || s.match(/^([IVX]+)\b/i);
+  const b = BATAS_RAPOR_PER_TINGKAT_UI_[m ? m[1].toUpperCase() : s];
+  return { min: b ? b.min : null, max: b ? b.max : NILAI_RAPOR_MAKS_UI_ };
+}
 function _isiNilaiUI_(v) { return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)); }
 function _komponenDinilaiUI_(rows, semester) {
   const isGenap = String(semester || '').toLowerCase().includes('genap');
@@ -1678,14 +1687,17 @@ function _tandaiRaporLalu_(r, i) {
     el.insertAdjacentHTML('beforeend', '<sup class="naik-lalu" style="color:#16a34a;font-weight:700"> ↑</sup>');
 }
 // Identik dengan _nilaiRaporFinal_ di api_nilai.js: bila ada rapor semester lalu,
-// Nilai Rapor dijaga di [lalu + (tuntas ? 1 : 0), lalu + 2], maks 94.
-function _nilaiRaporFinalUI_(katrol, remedial, raporLalu, tuntas) {
+// Nilai Rapor dijaga di [lalu + (tuntas ? 1 : 0), lalu + 2]; batas akhir per tingkat
+// (kelas 8: 77–90, lainnya maks 94).
+function _nilaiRaporFinalUI_(katrol, remedial, raporLalu, tuntas, kelas) {
   let akhir = Math.round(remedial !== null ? Math.max(katrol, remedial) : katrol);
   if (raporLalu !== null && raporLalu !== undefined && raporLalu !== '' && !isNaN(raporLalu)) {
     const lalu = Math.round(Number(raporLalu));
     akhir = Math.min(Math.max(akhir, lalu + (tuntas ? 1 : 0)), lalu + 2);
   }
-  return Math.min(akhir, NILAI_RAPOR_MAKS_UI_);
+  const batas = _batasRaporUI_(kelas !== undefined ? kelas : nilaiState.kelas);
+  if (batas.min !== null) akhir = Math.max(akhir, batas.min);
+  return Math.min(akhir, batas.max);
 }
 
 /* ---- Batch katrol + nilai_akhir (client-side) ---- */

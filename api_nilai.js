@@ -129,9 +129,16 @@ function hitungNilaiRow_(r) {
  * 2. Siswa TUNTAS (semua komponen yang sudah dinilai di kelasnya terisi)
  *    yang punya Nilai Rapor semester sebelumnya (mapel sama, guru sama,
  *    dicocokkan lewat NIS): Nilai Rapor minimal = rapor lalu + 1.
- * 3. Batas atas Nilai Rapor = 94 (NILAI_RAPOR_MAKS_).
+ * 3. Batas atas Nilai Rapor = 94 (NILAI_RAPOR_MAKS_), kecuali tingkat yang
+ *    punya batas sendiri di BATAS_RAPOR_PER_TINGKAT_ (keputusan guru 2026-12-05:
+ *    HANYA kelas 8 → Nilai Rapor min 77, maks 90).
  */
 const NILAI_RAPOR_MAKS_ = 94;
+const BATAS_RAPOR_PER_TINGKAT_ = { '8': { min: 77, max: 90 }, 'VIII': { min: 77, max: 90 } };
+function _batasRapor_(kelas) {
+  const b = BATAS_RAPOR_PER_TINGKAT_[_extractTingkatNilai_(kelas)];
+  return { min: b ? b.min : null, max: b ? b.max : NILAI_RAPOR_MAKS_ };
+}
 const KOMPONEN_TUNTAS_NILAI_ = ['tgs1','tgs2','tgs3','tgsk1','tgsk2','tgsk3','uh1','uh2','uh3','pts'];
 
 function _isiNilai_(v) {
@@ -151,13 +158,15 @@ function _siswaTuntas_(r, komponen) {
 // semester lalu, Nilai Rapor dijaga di rentang [lalu + (tuntas ? 1 : 0), lalu + 2];
 // posisi di dalam rentang mengikuti nilai katrol/remedial siswa sendiri.
 const NAIK_RAPOR_MAKS_ = 2;
-function _nilaiRaporFinal_(katrol, remedial, raporLalu, tuntas) {
+function _nilaiRaporFinal_(katrol, remedial, raporLalu, tuntas, kelas) {
   let akhir = Math.round(remedial !== null ? Math.max(katrol, remedial) : katrol);
   if (raporLalu !== null && raporLalu !== undefined && raporLalu !== '' && !isNaN(raporLalu)) {
     const lalu = Math.round(Number(raporLalu));
     akhir = Math.min(Math.max(akhir, lalu + (tuntas ? 1 : 0)), lalu + NAIK_RAPOR_MAKS_);
   }
-  return Math.min(akhir, NILAI_RAPOR_MAKS_);
+  const batas = _batasRapor_(kelas);
+  if (batas.min !== null) akhir = Math.max(akhir, batas.min);
+  return Math.min(akhir, batas.max);
 }
 
 /** Periode sebelumnya: Genap → Ganjil tahun yang sama; Ganjil → Genap tahun lalu */
@@ -199,7 +208,7 @@ function _raporLaluMap_(data, mapel, tahun, semester, email) {
   return out;
 }
 
-function hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester) {
+function hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester, kelas) {
   raporLalu = raporLalu || {};
   const komponen = _komponenDinilai_(rows, semester);
   const validAsli = rows
@@ -232,7 +241,7 @@ function hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester) {
     // Identik dengan nilaiHitungKatrolBatch_UI() di scripts-nilai.html.
     const lalu = raporLalu[String(r.nis || '').trim()];
     const nilai_akhir = _nilaiRaporFinal_(katrol, remedial, lalu === undefined ? null : lalu,
-      _siswaTuntas_(r, komponen));
+      _siswaTuntas_(r, komponen), kelas !== undefined ? kelas : r.kelas);
 
     return { ...r, nilai_katrol: katrol, nilai_akhir };
   });
@@ -798,7 +807,7 @@ function simpanNilaiSiswa(payload) {
   // 3. Hitung katrol + nilai_akhir (butuh semua nilai_asli + rapor semester lalu)
   const allRows = sh.getDataRange().getValues();
   const raporLalu = _raporLaluMap_(allRows, payload.mapel, payload.tahun, semester, auth.email);
-  rows = hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester);
+  rows = hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester, payload.kelas);
 
   // 4. Pisahkan data lama yang bukan milik filter ini
   const hdr     = allRows[0];
@@ -1693,7 +1702,7 @@ function recalcNilai(payload) {
   const raporLalu = (payload.mapel && payload.tahun)
     ? _raporLaluMap_(sheetNilai_().getDataRange().getValues(), payload.mapel, payload.tahun, semester, auth.email)
     : {};
-  rows = hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester);
+  rows = hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester, payload.kelas);
 
   return rows.map(r => ({
     nis           : r.nis,
@@ -1992,7 +2001,7 @@ function _terapkanRaporLaluSaja_(sh, email, mapel, tahunImporKey) {
       if (lalu[nis] === undefined || !_isiNilai_(o.nilai_katrol)) return;
       // katrol yang TERSIMPAN (target saat guru Simpan) dipakai apa adanya
       const rem = _isiNilai_(o.nilai_remedial) ? Number(o.nilai_remedial) : null;
-      const target = _nilaiRaporFinal_(Number(o.nilai_katrol), rem, lalu[nis], _siswaTuntas_(o, komponen));
+      const target = _nilaiRaporFinal_(Number(o.nilai_katrol), rem, lalu[nis], _siswaTuntas_(o, komponen), o.kelas);
       if (target !== Number(o.nilai_akhir)) { sh.getRange(idxs[n] + 1, kolAkhir).setValue(target); naik++; }
     });
   });
@@ -2072,7 +2081,7 @@ function migrasiRumusNilaiBaru(hanyaCek) {
             return { ...o, ...hitungNilaiRow_({ ...o, semester }), _i: i };
           });
           const lalu = _raporLaluMap_(data, r0[ix('mapel')], r0[ix('tahun')], semester, r0[ix('owner_email')]);
-          const hasil = hitungKatrolBatch_(rows, set.min, set.max, lalu, semester);
+          const hasil = hitungKatrolBatch_(rows, set.min, set.max, lalu, semester, kelas);
           hasil.forEach(r => {
             const baris = data[r._i];
             const baru = {
@@ -2084,7 +2093,7 @@ function migrasiRumusNilaiBaru(hanyaCek) {
             if (baru.nilai_asli === '') return;
             // Hitung berapa siswa yang naik karena aturan rapor lalu +1
             const rem = _isiNilai_(r.nilai_remedial) ? Number(r.nilai_remedial) : null;
-            const tanpaAturan = _nilaiRaporFinal_(r.nilai_katrol, rem, null, false);
+            const tanpaAturan = _nilaiRaporFinal_(r.nilai_katrol, rem, null, false, kelas);
             if (baru.nilai_akhir !== '' && baru.nilai_akhir > tanpaAturan) naik++;
             if (KOLOM.some(c => !sama(baru[c], baris[ix(c)]))) {
               ubah++;
