@@ -56,12 +56,12 @@ function loadDashboardSuperAdmin(){
 
 function _badgeStatusSA_(status, extra) {
   var s = String(status || '-').toLowerCase();
-  var bg = '#f3f4f6';
-  var fg = '#374151';
-  if (s === 'trial') { bg = '#fef3c7'; fg = '#92400e'; }
-  else if (s === 'active') { bg = '#dcfce7'; fg = '#166534'; }
-  else if (s === 'inactive') { bg = '#fee2e2'; fg = '#991b1b'; }
-  else if (s === 'lifetime') { bg = '#dbeafe'; fg = '#1d4ed8'; }
+  var bg = '#edf3f1';
+  var fg = '#2f403a';
+  if (s === 'trial') { bg = '#fbefdc'; fg = '#7d4a05'; }
+  else if (s === 'active') { bg = '#e0f1e7'; fg = '#14613f'; }
+  else if (s === 'inactive') { bg = '#fbe9e7'; fg = '#8f2a22'; }
+  else if (s === 'lifetime') { bg = '#dbe9f1'; fg = '#124a63'; }
   return '<span style="display:inline-block;background:' + bg + ';color:' + fg + ';padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700">' + _escSA(status || '-') + (extra ? ' · ' + _escSA(extra) : '') + '</span>';
 }
 
@@ -86,13 +86,13 @@ function loadCentralRegistryOverview() {
         '</div>';
 
       html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">';
-      html += '<div style="border:1px solid #dbeafe;border-radius:12px;padding:12px;background:#f8fbff"><div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:8px">APP RELEASE TERAKHIR</div>' +
+      html += '<div style="border:1px solid var(--l-dbe9f1,#dbe9f1);border-radius:12px;padding:12px;background:var(--b-eef6f3,#eef6f3)"><div style="font-size:12px;font-weight:700;color:var(--t-124a63,#124a63);margin-bottom:8px">APP RELEASE TERAKHIR</div>' +
         (rel
           ? '<div style="font-size:13px;line-height:1.7"><b>Versi:</b> ' + _escSA(rel.version || '-') + '<br><b>Schema:</b> ' + _escSA(rel.schema_version || '-') + '<br><b>Channel:</b> ' + _escSA(rel.channel || '-') + '<br><b>Status:</b> ' + _escSA(rel.status || '-') + '</div>'
           : '<div class="muted" style="font-size:12px">Belum ada release tercatat.</div>') +
         '</div>';
 
-      html += '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff"><div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px">SHEET REGISTRY AKTIF</div>' +
+      html += '<div style="border:1px solid var(--l-dfe8e5,#dfe8e5);border-radius:12px;padding:12px;background:var(--b-fff,#fff)"><div style="font-size:12px;font-weight:700;color:var(--t-2f403a,#2f403a);margin-bottom:8px">SHEET REGISTRY AKTIF</div>' +
         '<div style="font-size:12px;line-height:1.8">' +
         '• DEPLOYMENTS<br>• RESOURCE_MAP<br>• APP_RELEASES<br>• UPDATE_LOG' +
         '</div></div>';
@@ -187,10 +187,10 @@ function _renderResourceMapEntries_(rows) {
       '<td>' + _escSA(r.resource_type) + '</td>' +
       '<td style="font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis">' + _escSA(r.resource_id) + '</td>' +
       '<td style="font-size:12px">' + _escSA(r.owner_email || '-') + '</td>' +
-      '<td><span style="background:' + (active ? '#dcfce7' : '#fee2e2') + ';color:' + (active ? '#166534' : '#991b1b') + ';padding:2px 10px;border-radius:999px;font-size:12px">' + _escSA(r.status) + '</span></td>' +
+      '<td><span style="background:' + (active ? 'var(--b-e0f1e7,#e0f1e7)' : 'var(--b-fbe9e7,#fbe9e7)') + ';color:' + (active ? 'var(--t-14613f,#14613f)' : 'var(--t-8f2a22,#8f2a22)') + ';padding:2px 10px;border-radius:999px;font-size:12px">' + _escSA(r.status) + '</span></td>' +
       '<td style="white-space:nowrap">' +
-        '<button onclick="editResourceMap(\'' + _escSA(r.id) + '\')" style="background:#dbeafe;color:#1e40af;border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;margin-right:4px">✏️</button>' +
-        '<button onclick="deleteResourceMapUI(\'' + _escSA(r.id) + '\')" style="background:#fee2e2;color:#991b1b;border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">🗑</button>' +
+        '<button onclick="editResourceMap(\'' + _escSA(r.id) + '\')" style="background:var(--b-dbe9f1,#dbe9f1);color:var(--t-124a63,#124a63);border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;margin-right:4px">✏️</button>' +
+        '<button onclick="deleteResourceMapUI(\'' + _escSA(r.id) + '\')" style="background:var(--b-fbe9e7,#fbe9e7);color:var(--t-8f2a22,#8f2a22);border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">🗑</button>' +
       '</td>' +
       '</tr>';
   });
@@ -306,8 +306,8 @@ function loadCentralSummarySync() {
       var html = '<div class="table-wrap"><table><thead><tr><th>Guru</th><th>Sekolah</th><th>Jurnal</th><th>Kelas</th><th>Siswa</th><th>Rata Hadir</th><th>Kelas Favorit</th><th>Ketuntasan</th><th>Lisensi</th><th>Last Sync</th></tr></thead><tbody>';
       rows.forEach(function(r) {
         html += '<tr>' +
-          '<td><b>' + _escSA(r.nama_guru || '-') + '</b><br><span style="font-size:11px;color:#6b7280">' + _escSA(r.email_guru || '-') + '</span></td>' +
-          '<td style="font-size:12px">' + _escSA(r.sekolah || '-') + '<br><span style="font-size:11px;color:#6b7280">' + _escSA((r.tahun_pelajaran || '-') + ' | ' + (r.semester || '-')) + '</span></td>' +
+          '<td><b>' + _escSA(r.nama_guru || '-') + '</b><br><span style="font-size:11px;color:var(--t-566761,#566761)">' + _escSA(r.email_guru || '-') + '</span></td>' +
+          '<td style="font-size:12px">' + _escSA(r.sekolah || '-') + '<br><span style="font-size:11px;color:var(--t-566761,#566761)">' + _escSA((r.tahun_pelajaran || '-') + ' | ' + (r.semester || '-')) + '</span></td>' +
           '<td style="text-align:center">' + r.total_jurnal + '</td>' +
           '<td style="text-align:center">' + r.total_kelas + '</td>' +
           '<td style="text-align:center">' + r.total_siswa + '</td>' +
@@ -347,11 +347,11 @@ function loadAppReleases() {
         el.innerHTML = '<div class="alert-banner info">Belum ada release tercatat.</div>';
         return;
       }
-      var html = '<div style="font-size:12px;font-weight:700;color:#6d28d9;margin-bottom:6px">DAFTAR RELEASE</div>' +
+      var html = '<div style="font-size:12px;font-weight:700;color:var(--t-2f6a80,#2f6a80);margin-bottom:6px">DAFTAR RELEASE</div>' +
         '<div class="table-wrap"><table><thead><tr><th>Versi</th><th>Schema</th><th>Channel</th><th>Status</th><th>Migrasi</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody>';
       rows.forEach(function(r) {
-        var statusBg = r.status === 'published' ? '#dcfce7' : (r.status === 'deprecated' ? '#fee2e2' : '#fef3c7');
-        var statusFg = r.status === 'published' ? '#166534' : (r.status === 'deprecated' ? '#991b1b' : '#92400e');
+        var statusBg = r.status === 'published' ? '#e0f1e7' : (r.status === 'deprecated' ? '#fbe9e7' : '#fbefdc');
+        var statusFg = r.status === 'published' ? '#14613f' : (r.status === 'deprecated' ? '#8f2a22' : '#7d4a05');
         html += '<tr>' +
           '<td><b>' + _escSA(r.version) + '</b></td>' +
           '<td>' + _escSA(r.schema_version) + '</td>' +
@@ -359,7 +359,7 @@ function loadAppReleases() {
           '<td><span style="background:' + statusBg + ';color:' + statusFg + ';padding:2px 10px;border-radius:999px;font-size:12px">' + _escSA(r.status) + '</span></td>' +
           '<td style="text-align:center">' + (String(r.allow_migration) === 'true' ? '✅' : '⛔') + '</td>' +
           '<td style="font-size:11px">' + _escSA(r.created_at || '-') + '<br><span class="muted">' + _escSA(r.created_by || '-') + '</span></td>' +
-          '<td><button onclick="editAppRelease(\'' + _escSA(r.id) + '\')" style="background:#ede9fe;color:#5b21b6;border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">✏️</button></td>' +
+          '<td><button onclick="editAppRelease(\'' + _escSA(r.id) + '\')" style="background:var(--b-e2f0eb,#e2f0eb);color:var(--t-0f5b4a,#0f5b4a);border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer">✏️</button></td>' +
           '</tr>';
       });
       html += '</tbody></table></div>';
@@ -457,11 +457,11 @@ function loadUpdateLogRows() {
         el.innerHTML = '<div class="alert-banner info">Belum ada histori update/approval.</div>';
         return;
       }
-      var html = '<div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:6px">UPDATE LOG & APPROVAL</div>' +
+      var html = '<div style="font-size:12px;font-weight:700;color:var(--t-124a63,#124a63);margin-bottom:6px">UPDATE LOG & APPROVAL</div>' +
         '<div class="table-wrap"><table><thead><tr><th>Deployment</th><th>Target</th><th>Versi</th><th>Status</th><th>Approved By</th><th>Waktu</th><th>Aksi</th></tr></thead><tbody>';
       rows.forEach(function(r) {
-        var badgeMap = { approved: ['#dbeafe','#1e40af'], notified: ['#fef3c7','#92400e'], applied: ['#dcfce7','#166534'], failed: ['#fee2e2','#991b1b'], rejected: ['#fee2e2','#991b1b'] };
-        var colors = badgeMap[r.status] || ['#f3f4f6','#374151'];
+        var badgeMap = { approved: ['#dbe9f1','#124a63'], notified: ['#fbefdc','#7d4a05'], applied: ['#e0f1e7','#14613f'], failed: ['#fbe9e7','#8f2a22'], rejected: ['#fbe9e7','#8f2a22'] };
+        var colors = badgeMap[r.status] || ['#edf3f1','#2f403a'];
         html += '<tr>' +
           '<td style="font-size:11px">' + _escSA(r.deployment_id) + '</td>' +
           '<td style="font-size:12px">' + _escSA(r.target_email || '-') + '</td>' +
@@ -488,12 +488,12 @@ function _updateLogActionBtn_(id, status, label, bg, fg) {
 
 function _renderUpdateLogActions_(r) {
   if (r.status === 'approved') {
-    return _updateLogActionBtn_(r.id, 'notified', '➡ Notified', '#dbeafe', '#1e40af') +
-      _updateLogActionBtn_(r.id, 'rejected', '✖ Reject', '#fee2e2', '#991b1b');
+    return _updateLogActionBtn_(r.id, 'notified', '➡ Notified', '#dbe9f1', '#124a63') +
+      _updateLogActionBtn_(r.id, 'rejected', '✖ Reject', '#fbe9e7', '#8f2a22');
   }
   if (r.status === 'notified') {
-    return _updateLogActionBtn_(r.id, 'applied', '✅ Applied', '#dcfce7', '#166534') +
-      _updateLogActionBtn_(r.id, 'failed', '✖ Gagal', '#fee2e2', '#991b1b');
+    return _updateLogActionBtn_(r.id, 'applied', '✅ Applied', '#e0f1e7', '#14613f') +
+      _updateLogActionBtn_(r.id, 'failed', '✖ Gagal', '#fbe9e7', '#8f2a22');
   }
   return '<span class="muted" style="font-size:11px">-</span>';
 }
@@ -672,7 +672,7 @@ function loadCentralDataSizeReport(){
       var html = '<div class="table-wrap"><table><thead><tr><th>Sheet</th><th>Jumlah Baris</th><th>Jumlah Guru</th><th>Top Kontributor</th></tr></thead><tbody>';
       rows.forEach(function(r){
         var topStr = (r.top_owners || []).map(function(o){ return _escSA(o.email) + ' (' + o.count + ')'; }).join('<br>') || '<span class="muted">—</span>';
-        var rowsColor = r.rows > 2000 ? '#dc2626' : (r.rows > 500 ? '#d97706' : '#374151');
+        var rowsColor = r.rows > 2000 ? '#b93a31' : (r.rows > 500 ? '#a9690d' : '#2f403a');
         html += '<tr>' +
           '<td><b>' + _escSA(r.sheet) + '</b></td>' +
           '<td style="text-align:center;font-weight:700;color:' + rowsColor + '">' + r.rows + '</td>' +
@@ -895,17 +895,17 @@ function loadArsipDriveUsage(){
       var maxMb = parseFloat(entries[0].size_mb || 1) || 1;
 
       // Summary bar visualization
-      var summaryHtml = '<div style="margin-bottom:18px;border:1px solid #e5e7eb;border-radius:10px;padding:12px">' +
+      var summaryHtml = '<div style="margin-bottom:18px;border:1px solid var(--l-dfe8e5,#dfe8e5);border-radius:10px;padding:12px">' +
         '<b style="font-size:13px;display:block;margin-bottom:10px">📊 Kapasitas per Guru</b>';
       entries.forEach(function(guru){
         var pct = Math.max(2, (parseFloat(guru.size_mb||0) / maxMb * 100)).toFixed(1);
-        var color = pct > 75 ? '#ef4444' : pct > 40 ? '#f59e0b' : '#6366f1';
+        var color = pct > 75 ? '#cf4a40' : pct > 40 ? '#c98a1d' : '#0f6b56';
         summaryHtml += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px">' +
           '<span style="min-width:180px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + _escSA(guru.guru) + '">' + _escSA(guru.guru) + '</span>' +
-          '<div style="flex:1;background:#f3f4f6;border-radius:8px;height:12px;overflow:hidden">' +
+          '<div style="flex:1;background:var(--b-edf3f1,#edf3f1);border-radius:8px;height:12px;overflow:hidden">' +
             '<div style="width:' + pct + '%;background:' + color + ';height:12px;border-radius:8px;transition:width .4s"></div>' +
           '</div>' +
-          '<span style="min-width:55px;text-align:right;color:#374151;font-weight:600">' + parseFloat(guru.size_mb||0).toFixed(2) + ' MB</span>' +
+          '<span style="min-width:55px;text-align:right;color:var(--t-2f403a,#2f403a);font-weight:600">' + parseFloat(guru.size_mb||0).toFixed(2) + ' MB</span>' +
           '</div>';
       });
       summaryHtml += '</div>';
@@ -915,7 +915,7 @@ function loadArsipDriveUsage(){
         html += '<div style="margin-bottom:16px">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
             '<b style="font-size:13px">👤 ' + _escSA(guru.guru) + '</b>' +
-            '<span class="badge" style="background:#e0e7ff;color:#3730a3">' + guru.size_mb + ' MB · ' + (guru.files ? guru.files.length : 0) + ' file</span>' +
+            '<span class="badge" style="background:var(--b-e2f0eb,#e2f0eb);color:var(--t-0f5b4a,#0f5b4a)">' + guru.size_mb + ' MB · ' + (guru.files ? guru.files.length : 0) + ' file</span>' +
           '</div>';
         if(!guru.files || guru.files.length === 0){
           html += '<p class="muted" style="font-size:12px;margin:0">Tidak ada file</p>';
@@ -931,8 +931,8 @@ function loadArsipDriveUsage(){
               '<td>' + f.size_mb + ' MB</td>' +
               '<td style="white-space:nowrap">' +
                 '<button onclick="window.open(\'' + f.url + '\',\'_blank\')" style="font-size:11px;padding:3px 8px;margin:1px">📥</button>' +
-                '<button onclick="_openForwardArsip_(\'' + f.id + '\',\'' + _escSA(f.nama).replace(/'/g,'&#39;') + '\')" style="font-size:11px;padding:3px 8px;margin:1px;background:#e0e7ff;color:#3730a3;border:none;border-radius:6px;cursor:pointer">📧</button>' +
-                '<button onclick="_confirmDeleteArsip_(\'' + f.id + '\',\'' + _escSA(f.nama).replace(/'/g,'&#39;') + '\')" style="font-size:11px;padding:3px 8px;margin:1px;background:#fee2e2;color:#991b1b;border:none;border-radius:6px;cursor:pointer">🗑️</button>' +
+                '<button onclick="_openForwardArsip_(\'' + f.id + '\',\'' + _escSA(f.nama).replace(/'/g,'&#39;') + '\')" style="font-size:11px;padding:3px 8px;margin:1px;background:var(--b-e2f0eb,#e2f0eb);color:var(--t-0f5b4a,#0f5b4a);border:none;border-radius:6px;cursor:pointer">📧</button>' +
+                '<button onclick="_confirmDeleteArsip_(\'' + f.id + '\',\'' + _escSA(f.nama).replace(/'/g,'&#39;') + '\')" style="font-size:11px;padding:3px 8px;margin:1px;background:var(--b-fbe9e7,#fbe9e7);color:var(--t-8f2a22,#8f2a22);border:none;border-radius:6px;cursor:pointer">🗑️</button>' +
               '</td>' +
             '</tr>';
           });
@@ -952,7 +952,7 @@ function loadArsipFolderConfig(){
       if(!info) return;
       if(cfg.folderId){
         var link = cfg.folderUrl
-          ? '<a href="' + cfg.folderUrl + '" target="_blank" style="color:#4338ca">' + _escSA(cfg.folderName) + '</a>'
+          ? '<a href="' + cfg.folderUrl + '" target="_blank" style="color:var(--t-0f5b4a,#0f5b4a)">' + _escSA(cfg.folderName) + '</a>'
           : _escSA(cfg.folderName);
         info.innerHTML = '📁 Folder aktif: ' + link + ' <span class="muted" style="font-size:11px">(' + cfg.folderId + ')</span>';
       } else {
@@ -1262,12 +1262,12 @@ function loadTrialActivationPanel() {
         // di Kepsek.js yang mempersempit ke kode_sekolah akun yang login,
         // termasuk untuk SuperAdmin).
         if (r.isSelfSA) {
-          var saStatusHtml = '<span style="background:#ede9fe;color:#5b21b6;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">👑 SuperAdmin (Lifetime)</span>';
+          var saStatusHtml = '<span style="background:var(--b-e2f0eb,#e2f0eb);color:var(--t-0f5b4a,#0f5b4a);padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">👑 SuperAdmin (Lifetime)</span>';
           var saDriveHtml = '<span class="muted" style="font-size:11px">–</span>';
           if (r.drive_self_owned === true) {
-            saDriveHtml = '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600" title="Database SuperAdmin sudah di Drive miliknya sendiri">✅ Milik sendiri</span>';
+            saDriveHtml = '<span style="background:var(--b-e0f1e7,#e0f1e7);color:var(--t-14613f,#14613f);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600" title="Database SuperAdmin sudah di Drive miliknya sendiri">✅ Milik sendiri</span>';
           } else if (r.drive_self_owned === false) {
-            saDriveHtml = '<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600" title="Database SuperAdmin masih di Drive sendiri (default), belum pindah lewat fitur connect">⚠️ Drive SA</span>';
+            saDriveHtml = '<span style="background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600" title="Database SuperAdmin masih di Drive sendiri (default), belum pindah lewat fitur connect">⚠️ Drive SA</span>';
           }
           var saKodeSekolahHtml =
             '<div style="display:flex;gap:4px;align-items:center">' +
@@ -1284,22 +1284,22 @@ function loadTrialActivationPanel() {
             '<td style="font-size:12px">' + _escSA(r.dibuat) + '</td>' +
             '<td>' + saStatusHtml + '</td>' +
             '<td>' + saDriveHtml + '</td>' +
-            '<td><button class="ghost" onclick="openUserAuditModal_(\'' + _escSA(r.email) + '\')" style="background:#eef2ff;color:#4338ca;font-size:12px">📋 Riwayat</button></td>' +
+            '<td><button class="ghost" onclick="openUserAuditModal_(\'' + _escSA(r.email) + '\')" style="background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);font-size:12px">📋 Riwayat</button></td>' +
             '</tr>';
           return;
         }
 
         if (r.status === 'trial') {
           statusHtml = r.expired
-            ? '<span style="background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">⏰ Trial Habis</span>'
-            : '<span style="background:#fef9c3;color:#854d0e;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">🟡 ' + r.days_left + ' hari lagi</span>';
-          statusActionHtml = '<button onclick="approveTrialAccountUI(\'' + _escSA(r.email) + '\')" style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">✅ Aktifkan Penuh</button>';
+            ? '<span style="background:var(--b-fbe9e7,#fbe9e7);color:var(--t-8f2a22,#8f2a22);padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">⏰ Trial Habis</span>'
+            : '<span style="background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">🟡 ' + r.days_left + ' hari lagi</span>';
+          statusActionHtml = '<button onclick="approveTrialAccountUI(\'' + _escSA(r.email) + '\')" style="background:linear-gradient(135deg,#1f7a55,#2f9464);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">✅ Aktifkan Penuh</button>';
         } else if (r.status === 'active') {
-          statusHtml = '<span style="background:#dcfce7;color:#166534;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">♾️ Aktif (Lifetime)</span>';
-          statusActionHtml = '<button onclick="deactivateGuruUI(\'' + _escSA(r.email) + '\')" class="ghost" style="font-size:12px;color:#dc2626">⛔ Nonaktifkan</button>';
+          statusHtml = '<span style="background:var(--b-e0f1e7,#e0f1e7);color:var(--t-14613f,#14613f);padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">♾️ Aktif (Lifetime)</span>';
+          statusActionHtml = '<button onclick="deactivateGuruUI(\'' + _escSA(r.email) + '\')" class="ghost" style="font-size:12px;color:var(--t-b93a31,#b93a31)">⛔ Nonaktifkan</button>';
         } else {
-          statusHtml = '<span style="background:#f3f4f6;color:#6b7280;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">⭘ Tidak Aktif</span>';
-          statusActionHtml = '<button onclick="activateGuruLifetimeUI(\'' + _escSA(r.email) + '\')" style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">♾️ Aktifkan Lifetime</button>';
+          statusHtml = '<span style="background:var(--b-edf3f1,#edf3f1);color:var(--t-566761,#566761);padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600">⭘ Tidak Aktif</span>';
+          statusActionHtml = '<button onclick="activateGuruLifetimeUI(\'' + _escSA(r.email) + '\')" style="background:linear-gradient(135deg,#1f7a55,#2f9464);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">♾️ Aktifkan Lifetime</button>';
         }
 
         var roleActionHtml;
@@ -1316,8 +1316,8 @@ function loadTrialActivationPanel() {
         var actionHtml =
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
             statusActionHtml + roleActionHtml +
-            '<button class="ghost" onclick="deleteUserUI(\'' + _escSA(r.email) + '\')" style="font-size:12px;color:#dc2626">🗑️ Hapus</button>' +
-            '<button class="ghost" onclick="openUserAuditModal_(\'' + _escSA(r.email) + '\')" style="background:#eef2ff;color:#4338ca;font-size:12px">📋 Riwayat</button>' +
+            '<button class="ghost" onclick="deleteUserUI(\'' + _escSA(r.email) + '\')" style="font-size:12px;color:var(--t-b93a31,#b93a31)">🗑️ Hapus</button>' +
+            '<button class="ghost" onclick="openUserAuditModal_(\'' + _escSA(r.email) + '\')" style="background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);font-size:12px">📋 Riwayat</button>' +
           '</div>';
 
         var kodeSekolahHtml =
@@ -1331,9 +1331,9 @@ function loadTrialActivationPanel() {
 
         var driveHtml = '<span class="muted" style="font-size:11px">–</span>';
         if (r.drive_self_owned === true) {
-          driveHtml = '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600" title="Database guru sudah di Drive miliknya sendiri">✅ Milik sendiri</span>';
+          driveHtml = '<span style="background:var(--b-e0f1e7,#e0f1e7);color:var(--t-14613f,#14613f);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600" title="Database guru sudah di Drive miliknya sendiri">✅ Milik sendiri</span>';
         } else if (r.drive_self_owned === false) {
-          driveHtml = '<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600" title="Database guru masih di Drive SuperAdmin, belum dihubungkan ke Drive sendiri">⚠️ Drive SA</span>';
+          driveHtml = '<span style="background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600" title="Database guru masih di Drive SuperAdmin, belum dihubungkan ke Drive sendiri">⚠️ Drive SA</span>';
         }
 
         html += '<tr>' +
@@ -1411,7 +1411,7 @@ function SA_renderKopSekolahList_(rows) {
       '<td class="left"><b>' + _escSA(r.kode_sekolah) + '</b></td>' +
       '<td style="text-align:center"><img src="' + _escSA(r.image_url) + '" style="max-height:40px;max-width:140px;object-fit:contain"></td>' +
       '<td style="font-size:12px;text-align:center">' + _escSA(r.updated_at) + '<br><span class="muted">' + _escSA(r.updated_by) + '</span></td>' +
-      '<td style="text-align:center"><button class="ghost" style="font-size:12px;color:#dc2626" onclick="SA_deleteKopSekolah_(\'' + _escSA(r.kode_sekolah).replace(/'/g, "\\'") + '\')">🗑️ Hapus</button></td>' +
+      '<td style="text-align:center"><button class="ghost" style="font-size:12px;color:var(--t-b93a31,#b93a31)" onclick="SA_deleteKopSekolah_(\'' + _escSA(r.kode_sekolah).replace(/'/g, "\\'") + '\')">🗑️ Hapus</button></td>' +
       '</tr>';
   });
   html += '</tbody></table></div>';
@@ -1531,24 +1531,24 @@ function SA_renderKelolaSiswa_(email, kelas, rows) {
         '<td style="text-align:center">' + _escSA(String(r.nis)) + '</td>' +
         '<td class="left">' + _escSA(r.nama) + '</td>' +
         '<td style="text-align:center">' + _escSA(r.jk) + '</td>' +
-        '<td style="text-align:center"><button class="ghost" style="font-size:12px;color:#dc2626" ' +
+        '<td style="text-align:center"><button class="ghost" style="font-size:12px;color:var(--t-b93a31,#b93a31)" ' +
           'onclick="SA_hapusSiswaKelola_(\'' + _escSA(email).replace(/'/g, "\\'") + '\', \'' + _escSA(kelas).replace(/'/g, "\\'") + '\', ' + r.rowNumber + ', \'' + _escSA(r.nama).replace(/'/g, "\\'") + '\')">🚪 Keluarkan</button></td>' +
         '</tr>';
     });
     tableHtml += '</tbody></table></div>';
   }
 
-  var formHtml = '<div class="sp-add-siswa" style="border-top:1px solid #e5e7eb;padding-top:12px">' +
+  var formHtml = '<div class="sp-add-siswa" style="border-top:1px solid var(--l-dfe8e5,#dfe8e5);padding-top:12px">' +
     '<div style="font-weight:600;font-size:13px;margin-bottom:8px">➕ Tambah Siswa ke ' + _escSA(kelas) + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">' +
       '<div><label style="font-size:11px;display:block;margin-bottom:3px">No Absen</label>' +
-        '<input id="ksNewNoAbsen" type="text" style="width:80px;padding:6px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:13px"></div>' +
+        '<input id="ksNewNoAbsen" type="text" style="width:80px;padding:6px 8px;border-radius:6px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px"></div>' +
       '<div><label style="font-size:11px;display:block;margin-bottom:3px">NIS</label>' +
-        '<input id="ksNewNis" type="text" style="width:110px;padding:6px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:13px"></div>' +
+        '<input id="ksNewNis" type="text" style="width:110px;padding:6px 8px;border-radius:6px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px"></div>' +
       '<div><label style="font-size:11px;display:block;margin-bottom:3px">Nama Lengkap</label>' +
-        '<input id="ksNewNama" type="text" style="width:220px;padding:6px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:13px"></div>' +
+        '<input id="ksNewNama" type="text" style="width:220px;padding:6px 8px;border-radius:6px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px"></div>' +
       '<div><label style="font-size:11px;display:block;margin-bottom:3px">JK</label>' +
-        '<select id="ksNewJk" style="padding:6px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:13px">' +
+        '<select id="ksNewJk" style="padding:6px 8px;border-radius:6px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px">' +
           '<option value="">-</option><option value="L">L</option><option value="P">P</option></select></div>' +
       '<button onclick="SA_tambahSiswaKelola_(\'' + _escSA(email).replace(/'/g, "\\'") + '\', \'' + _escSA(kelas).replace(/'/g, "\\'") + '\')" style="font-size:13px">💾 Tambah</button>' +
     '</div></div>';
@@ -1626,7 +1626,7 @@ function _renderSekolahSummary_(rows) {
   html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:6px">';
   kodeList.forEach(function(kode) {
     var s = bySekolah[kode];
-    html += '<div class="card" style="margin:0;padding:10px 14px;border-left:4px solid #6C63FF">' +
+    html += '<div class="card" style="margin:0;padding:10px 14px;border-left:4px solid #0f6b56">' +
       '<div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + _escSA(kode) + '">' + _escSA(kode) + '</div>' +
       '<div class="muted" style="font-size:12px">' + s.total + ' guru terdaftar &middot; ' + s.aktif + ' aktif</div>' +
     '</div>';
@@ -1727,7 +1727,7 @@ function loadMigratedOldSpreadsheetsPanel() {
           '<td style="font-size:12px"><a href="' + _escSA(r.url) + '" target="_blank" rel="noopener">' + _escSA(r.resource_name) + '</a></td>' +
           '<td style="font-size:12px">' + (r.sizeMB != null ? r.sizeMB + ' MB' : '-') + '</td>' +
           '<td style="font-size:12px">' + _escSA(r.updated_at) + '</td>' +
-          '<td><button class="ghost" onclick="trashOldMigratedSpreadsheetUI(\'' + _escSA(r.id) + '\',\'' + _escSA(r.email_guru) + '\')" style="font-size:12px;color:#dc2626">🗑️ Hapus (Trash)</button></td>' +
+          '<td><button class="ghost" onclick="trashOldMigratedSpreadsheetUI(\'' + _escSA(r.id) + '\',\'' + _escSA(r.email_guru) + '\')" style="font-size:12px;color:var(--t-b93a31,#b93a31)">🗑️ Hapus (Trash)</button></td>' +
           '</tr>';
       });
       html += '</tbody></table></div>';
@@ -1780,7 +1780,7 @@ function loadMasterRosterCleanupPanel() {
 
       if (status.safeToClean) {
         html += '<div class="alert-banner success" style="margin-bottom:10px">✅ SISWA central sudah kosong — aman dibersihkan, tidak ada guru yang masih bergantung pada roster ini.</div>';
-        html += '<button onclick="clearRedundantCentralMasterRosterUI()" style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer">🧹 Bersihkan Sekarang</button>';
+        html += '<button onclick="clearRedundantCentralMasterRosterUI()" style="background:linear-gradient(135deg,#1f7a55,#2f9464);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer">🧹 Bersihkan Sekarang</button>';
       } else {
         html += '<div class="alert-banner info">⏳ Belum aman — SISWA central masih punya <b>' + status.siswaRowsRemaining + '</b> baris. Tunggu sampai semua guru grandfathered + SuperAdmin sendiri connect Drive pribadi lewat menu Pengaturan masing-masing.</div>';
       }
@@ -1836,13 +1836,13 @@ function loadHariLiburPanel() {
       rows.forEach(function(r) {
         var isPast = r.tanggal < todayISO;
         var sumberBadge = r.sumber === 'nasional'
-          ? '<span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">🇮🇩 Nasional</span>'
-          : '<span style="background:#fce7f3;color:#9d174d;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">🏫 Sekolah</span>';
+          ? '<span style="background:var(--b-dbe9f1,#dbe9f1);color:var(--t-124a63,#124a63);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">🇮🇩 Nasional</span>'
+          : '<span style="background:var(--b-f7e6ed,#f7e6ed);color:var(--t-7d2a4c,#7d2a4c);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">🏫 Sekolah</span>';
         html += '<tr style="' + (isPast ? 'opacity:.5' : '') + '">' +
           '<td style="font-size:12px;white-space:nowrap">' + _escSA(r.tanggal) + '</td>' +
           '<td style="font-size:13px">' + _escSA(r.keterangan) + '</td>' +
           '<td>' + sumberBadge + '</td>' +
-          '<td><button class="ghost" onclick="deleteHariLiburUI(\'' + _escSA(r.tanggal) + '\')" style="font-size:12px;color:#dc2626">🗑️</button></td>' +
+          '<td><button class="ghost" onclick="deleteHariLiburUI(\'' + _escSA(r.tanggal) + '\')" style="font-size:12px;color:var(--t-b93a31,#b93a31)">🗑️</button></td>' +
           '</tr>';
       });
       html += '</tbody></table></div>';
@@ -1946,8 +1946,8 @@ function SA_renderCekDataNilaiDebug_(res) {
   rows.forEach(function(r) {
     var periodeCocok = String(r.tahun) === String(period.tahun_pelajaran || '') &&
       String(r.semester).toLowerCase().trim() === String(period.semester || '').toLowerCase().trim();
-    var rowBg = periodeCocok ? '' : 'background:#fef3c7';
-    var asliBg = isEmpty(r.nilai_asli) ? 'background:#fee2e2;font-weight:700' : '';
+    var rowBg = periodeCocok ? '' : 'background:var(--b-fbefdc,#fbefdc)';
+    var asliBg = isEmpty(r.nilai_asli) ? 'background:var(--b-fbe9e7,#fbe9e7);font-weight:700' : '';
     html += '<tr style="' + rowBg + '">' +
       '<td class="left">' + _escSA(r.nama) + '</td>' +
       '<td>' + _escSA(r.mapel) + '</td>' +

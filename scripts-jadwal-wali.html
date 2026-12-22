@@ -43,7 +43,7 @@ function loadJadwalMengajar(){
     .withFailureHandler(function(err){
       stopTimer();
       console.error('[JADWAL] reload failed:', err);
-      container.innerHTML = '<p class="muted" style="color:#ef4444">❌ Gagal muat ulang jadwal: '+(err&&err.message?err.message:'Refresh halaman')+'</p>';
+      container.innerHTML = '<p class="muted" style="color:var(--t-b93a31,#b93a31)">❌ Gagal muat ulang jadwal: '+(err&&err.message?err.message:'Refresh halaman')+'</p>';
     })
     .getDashboardJadwal();
 }
@@ -70,8 +70,8 @@ function loadJadwalDashboard_(){
       c3.innerHTML =
         '<div style="text-align:center;padding:20px 10px">' +
           '<div style="font-size:28px;margin-bottom:8px">⏱️</div>' +
-          '<p style="color:#6b7280;font-size:13px;margin:0 0 12px">Server lambat merespons.</p>' +
-          '<button onclick="loadJadwalDashboard_()" style="background:#6366f1;color:#fff;border:none;' +
+          '<p style="color:var(--t-566761,#566761);font-size:13px;margin:0 0 12px">Server lambat merespons.</p>' +
+          '<button onclick="loadJadwalDashboard_()" style="background:#0f6b56;color:#fff;border:none;' +
             'border-radius:8px;padding:8px 18px;font-size:13px;cursor:pointer">🔄 Coba Lagi</button>' +
         '</div>';
     }
@@ -87,8 +87,8 @@ function loadJadwalDashboard_(){
         if(c2) c2.innerHTML =
           '<div style="text-align:center;padding:20px 10px">' +
             '<div style="font-size:32px;margin-bottom:8px">📭</div>' +
-            '<p style="color:#6b7280;font-size:13px;margin:0 0 12px">Belum ada jadwal untuk semester ini.</p>' +
-            '<button onclick="showTab(\'setting\')" style="background:#6366f1;color:#fff;border:none;' +
+            '<p style="color:var(--t-566761,#566761);font-size:13px;margin:0 0 12px">Belum ada jadwal untuk semester ini.</p>' +
+            '<button onclick="showTab(\'setting\')" style="background:#0f6b56;color:#fff;border:none;' +
               'border-radius:8px;padding:8px 18px;font-size:13px;cursor:pointer">➕ Tambah Jadwal</button>' +
           '</div>';
         return;
@@ -100,9 +100,9 @@ function loadJadwalDashboard_(){
         console.error('[JADWAL] _renderJadwalGrid_ threw:', renderErr);
         c2.innerHTML =
           '<div style="text-align:center;padding:16px">' +
-            '<p style="color:#ef4444;font-size:13px;margin:0 0 8px">⚠️ Gagal render jadwal: ' +
+            '<p style="color:var(--t-b93a31,#b93a31);font-size:13px;margin:0 0 8px">⚠️ Gagal render jadwal: ' +
               (renderErr && renderErr.message ? renderErr.message : 'JS Error') + '</p>' +
-            '<button onclick="loadJadwalDashboard_()" style="background:#6366f1;color:#fff;border:none;' +
+            '<button onclick="loadJadwalDashboard_()" style="background:#0f6b56;color:#fff;border:none;' +
               'border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">🔄 Coba Lagi</button>' +
           '</div>';
       }
@@ -114,9 +114,9 @@ function loadJadwalDashboard_(){
       var c2 = document.getElementById('jadwalGridContainer');
       if(c2) c2.innerHTML =
         '<div style="text-align:center;padding:16px">' +
-          '<p style="color:#ef4444;font-size:13px;margin:0 0 8px">⚠️ ' +
+          '<p style="color:var(--t-b93a31,#b93a31);font-size:13px;margin:0 0 8px">⚠️ ' +
             (err && err.message ? err.message : 'Gagal memuat jadwal') + '</p>' +
-          '<button onclick="loadJadwalDashboard_()" style="background:#6366f1;color:#fff;border:none;' +
+          '<button onclick="loadJadwalDashboard_()" style="background:#0f6b56;color:#fff;border:none;' +
             'border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">🔄 Coba Lagi</button>' +
         '</div>';
     })
@@ -134,7 +134,7 @@ function saveJadwalUI(){
 function _jadwalFeedback_(msg, type){
   var el = document.getElementById('jadwalSaveFeedback');
   if(!el) return;
-  var palette = { info:'#dbeafe:#1e40af', success:'#dcfce7:#166534', error:'#fee2e2:#991b1b', warning:'#fef3c7:#92400e' };
+  var palette = { info:'#dbe9f1:#124a63', success:'#e0f1e7:#14613f', error:'#fbe9e7:#8f2a22', warning:'#fbefdc:#7d4a05' };
   var c = (palette[type]||palette.info).split(':');
   el.innerHTML = '<div style="padding:10px 14px;border-radius:8px;margin:8px 0;background:'+c[0]+';color:'+c[1]+';font-size:13px;font-weight:600">'+msg+'</div>';
   el.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -227,8 +227,8 @@ window.saveJadwalUI = saveJadwalUI;
 function __loadJadwalSettingImpl(){
   var listEl = document.getElementById('jadwalList');
   if(listEl) listEl.innerHTML =
-    '<div style="display:flex;align-items:center;gap:8px;padding:16px 0;color:#6b7280;font-size:13px">'+
-    '<div style="width:18px;height:18px;border:2px solid #e5e7eb;border-top-color:#6366f1;border-radius:50%;animation:spin 1s linear infinite;flex-shrink:0"></div>'+
+    '<div style="display:flex;align-items:center;gap:8px;padding:16px 0;color:var(--t-566761,#566761);font-size:13px">'+
+    '<div style="width:18px;height:18px;border:2px solid var(--l-dfe8e5,#dfe8e5);border-top-color:#0f6b56;border-radius:50%;animation:spin 1s linear infinite;flex-shrink:0"></div>'+
     'Memuat jadwal...</div>';
 
   google.script.run
@@ -240,7 +240,7 @@ function __loadJadwalSettingImpl(){
 
       var html =
         '<table class="jadwal-table" style="width:100%;border-collapse:collapse;margin-top:8px">'+
-        '<thead><tr style="background:#f3f4f6">'+
+        '<thead><tr style="background:var(--b-edf3f1,#edf3f1)">'+
         '<th style="padding:8px 10px;text-align:left">Hari</th>'+
         '<th style="padding:8px 10px;text-align:left">Kelas</th>'+
         '<th style="padding:8px 10px;text-align:left">Mapel</th>'+
@@ -250,7 +250,7 @@ function __loadJadwalSettingImpl(){
 
       data.forEach(function(j){
         var esc = function(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
-        html += '<tr id="row-'+j.row+'" style="border-bottom:1px solid #f3f4f6">'+
+        html += '<tr id="row-'+j.row+'" style="border-bottom:1px solid var(--l-edf3f1,#edf3f1)">'+
           '<td style="padding:7px 10px">'+esc(j.hari)+'</td>'+
           '<td style="padding:7px 10px">'+esc(j.kelas)+'</td>'+
           '<td style="padding:7px 10px">'+esc(j.mapel)+'</td>'+
@@ -267,7 +267,7 @@ function __loadJadwalSettingImpl(){
 
     })
     .withFailureHandler(function(err){
-      if(listEl) listEl.innerHTML = '<p style="color:#ef4444;font-size:13px">❌ Gagal memuat jadwal: '+(err&&err.message?err.message:err)+'</p>';
+      if(listEl) listEl.innerHTML = '<p style="color:var(--t-b93a31,#b93a31);font-size:13px">❌ Gagal memuat jadwal: '+(err&&err.message?err.message:err)+'</p>';
     })
     .getJadwalForSetting();
 }

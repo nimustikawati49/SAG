@@ -189,21 +189,21 @@ function loadSiswaUntukImportBinaan(){
         const kelasAttr = String(s.kelas || '').replace(/"/g, '&quot;');
         const noAbsenAttr = String(s.no_absen || '').replace(/"/g, '&quot;');
         const jkAttr = String(s.jk || '').replace(/"/g, '&quot;');
-        const rowBg = i % 2 === 1 ? 'background:#fafafe;' : '';
+        const rowBg = i % 2 === 1 ? 'background:var(--b-eef6f3,#eef6f3);' : '';
         return '<tr style="' + rowBg + '">' +
-            '<td style="width:36px;text-align:center;padding:6px 4px;border-bottom:1px solid #f1f2f6">' +
+            '<td style="width:36px;text-align:center;padding:6px 4px;border-bottom:1px solid var(--l-eef3f1,#eef3f1)">' +
               '<input type="checkbox" class="binaanImportCk" value="' + (s.nis || '') + '" ' +
                 'data-nama="' + namaAttr + '" data-kelas="' + kelasAttr + '" ' +
                 'data-no-absen="' + noAbsenAttr + '" data-jk="' + jkAttr + '" ' + checked +
                 ' onchange="_updateBinaanImportCounter_()" ' +
                 'style="width:16px;height:16px;margin:0;padding:0;vertical-align:middle;cursor:pointer">' +
             '</td>' +
-            '<td style="text-align:left;padding:6px 8px;border-bottom:1px solid #f1f2f6">' + (s.nama || '-') + '</td>' +
-            '<td style="width:90px;padding:6px 8px;color:#6b7280;border-bottom:1px solid #f1f2f6">' + (s.nis || '-') + '</td>' +
+            '<td style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--l-eef3f1,#eef3f1)">' + (s.nama || '-') + '</td>' +
+            '<td style="width:90px;padding:6px 8px;color:var(--t-566761,#566761);border-bottom:1px solid var(--l-eef3f1,#eef3f1)">' + (s.nis || '-') + '</td>' +
           '</tr>';
       }).join('');
       box.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px">' +
-        '<thead><tr style="background:#f1f3ff;position:sticky;top:0">' +
+        '<thead><tr style="background:var(--b-eef6f3,#eef6f3);position:sticky;top:0">' +
           '<th style="padding:6px 4px;text-align:center;width:36px"></th>' +
           '<th style="padding:6px 8px;text-align:left">Nama Siswa</th>' +
           '<th style="padding:6px 8px;text-align:left;width:90px">NIS</th>' +

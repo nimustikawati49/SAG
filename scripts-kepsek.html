@@ -60,24 +60,24 @@ function _renderRekapSekolah_(data) {
   var html = '';
 
   // ── Header info sekolah ──
-  html += '<div style="background:linear-gradient(135deg,#1e3a8a,#6366f1);color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:20px">' +
+  html += '<div style="background:linear-gradient(135deg,#124a63,#0f6b56);color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:20px">' +
     '<h2 style="margin:0 0 6px;font-size:20px;font-weight:800">🏫 ' + _esc(data.sekolah || 'Sekolah') + '</h2>' +
     '<div style="font-size:13px;opacity:.85">Tahun: <b>' + _esc(data.tahun_pelajaran || '-') + '</b> &nbsp;·&nbsp; Semester: <b>' + _esc(data.semester || '-') + '</b></div>' +
     '<div style="font-size:12px;opacity:.7;margin-top:4px">Bulan aktif: ' + _esc(data.bulanLabel || '') + '</div>' +
     '</div>';
 
   // ── Panduan singkat (sekali render, di atas KPI) ──
-  html += '<div class="card" style="background:#f8fafc;border-left:6px solid #6366f1;margin-bottom:16px;font-size:12.5px;line-height:1.7">' +
+  html += '<div class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #0f6b56;margin-bottom:16px;font-size:12.5px;line-height:1.7">' +
     '<b>📌 Cara pakai:</b> Dashboard ini read-only — semua angka diambil otomatis dari jurnal &amp; absensi guru di sekolah Anda (yang kode_sekolah-nya sama dengan akun Kepsek ini, diatur SuperAdmin). ' +
     '<b>Early Warning</b> untuk top 3 siswa S/I/A terbanyak tiap kelas, <b>Raport Absensi</b> untuk rekap kehadiran umum per kelas, dan <b>Export Excel</b> untuk unduh rekap ini.' +
     '</div>';
 
   // ── KPI Cards ──
   var kpis = [
-    { label: 'Total Guru Aktif',    value: data.totalGuru,       icon: '👨‍🏫', color: '#3b82f6' },
-    { label: 'Guru Mengisi Jurnal', value: data.guruAktif,       icon: '✅', color: '#22c55e' },
-    { label: 'Jurnal Bulan Ini',    value: data.totalJurnalBulan,icon: '📘', color: '#6366f1' },
-    { label: 'Total Siswa',         value: data.totalSiswa,       icon: '🎓', color: '#f97316' }
+    { label: 'Total Guru Aktif',    value: data.totalGuru,       icon: '👨‍🏫', color: '#2b7391' },
+    { label: 'Guru Mengisi Jurnal', value: data.guruAktif,       icon: '✅', color: '#2f9464' },
+    { label: 'Jurnal Bulan Ini',    value: data.totalJurnalBulan,icon: '📘', color: '#0f6b56' },
+    { label: 'Total Siswa',         value: data.totalSiswa,       icon: '🎓', color: '#c9692b' }
   ];
   html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin-bottom:24px">';
   kpis.forEach(function(k) {
@@ -99,14 +99,14 @@ function _renderRekapSekolah_(data) {
     if (!kelasTertinggi || r.persenTuntas > kelasTertinggi.persenTuntas) kelasTertinggi = r;
   });
   html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px">';
-  html += '<div class="card stat" style="border-top:3px solid #22c55e;padding:14px 16px"><div class="label">📈 Kelas Tertinggi Tuntas</div><div class="value" style="color:#22c55e">' + ((kelasTertinggi && kelasTertinggi.kelas) || '-') + '</div><div class="muted" style="font-size:12px">' + (((kelasTertinggi && kelasTertinggi.persenTuntas) || 0) + '% tuntas') + '</div></div>';
+  html += '<div class="card stat" style="border-top:3px solid #2f9464;padding:14px 16px"><div class="label">📈 Kelas Tertinggi Tuntas</div><div class="value" style="color:var(--t-2f9464,#2f9464)">' + ((kelasTertinggi && kelasTertinggi.kelas) || '-') + '</div><div class="muted" style="font-size:12px">' + (((kelasTertinggi && kelasTertinggi.persenTuntas) || 0) + '% tuntas') + '</div></div>';
   html += '</div>';
 
   // ── Export ──
   html += '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">' +
-    '<button onclick="_exportRekapSekolahExcel_()" style="background:linear-gradient(135deg,#059669,#34d399);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">📥 Export Excel</button>' +
-    '<button onclick="loadEarlyWarning()" style="background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">⚠️ Early Warning</button>' +
-    '<button onclick="loadRaportAbsensi()" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">📋 Raport Absensi</button>' +
+    '<button onclick="_exportRekapSekolahExcel_()" style="background:linear-gradient(135deg,#1f7a55,#7fc9a2);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">📥 Export Excel</button>' +
+    '<button onclick="loadEarlyWarning()" style="background:linear-gradient(135deg,#c9692b,#dd8a50);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">⚠️ Early Warning</button>' +
+    '<button onclick="loadRaportAbsensi()" style="background:linear-gradient(135deg,#2b84a3,#6fb4cc);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">📋 Raport Absensi</button>' +
     '<button onclick="loadRekapSekolah(true)" class="ghost" style="font-size:13px;padding:8px 14px;border-radius:10px">🔄 Refresh</button>' +
     '</div>';
 
@@ -143,11 +143,11 @@ function _renderRekapSekolah_(data) {
   } else {
     data.guruList.forEach(function(g) {
       var statusBg =
-        g.statusJurnal === 'aktif'       ? '#dcfce7' :
-        g.statusJurnal === 'tidak_aktif' ? '#fef9c3' : '#fee2e2';
+        g.statusJurnal === 'aktif'       ? '#e0f1e7' :
+        g.statusJurnal === 'tidak_aktif' ? '#fbefdc' : '#fbe9e7';
       var statusColor =
-        g.statusJurnal === 'aktif'       ? '#166534' :
-        g.statusJurnal === 'tidak_aktif' ? '#854d0e' : '#991b1b';
+        g.statusJurnal === 'aktif'       ? '#14613f' :
+        g.statusJurnal === 'tidak_aktif' ? '#7d4a05' : '#8f2a22';
       var statusLabel =
         g.statusJurnal === 'aktif'       ? '✅ Aktif' :
         g.statusJurnal === 'tidak_aktif' ? '⚠️ Tdk Aktif' : '❌ Belum';
@@ -157,7 +157,7 @@ function _renderRekapSekolah_(data) {
       html += '<tr>' +
         '<td style="padding:8px 10px;overflow:hidden">' +
           '<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px" title="' + _esc(g.nama) + '">' + _esc(g.nama) + '</div>' +
-          '<div style="font-size:11px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + _esc(g.email) + '">' + _esc(g.email) + '</div>' +
+          '<div style="font-size:11px;color:var(--t-566761,#566761);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + _esc(g.email) + '">' + _esc(g.email) + '</div>' +
         '</td>' +
         '<td style="padding:8px 6px;text-align:center"><b style="font-size:15px">' + g.totalJurnalBulan + '</b></td>' +
         '<td style="padding:8px 6px;text-align:center;font-size:13px">' + g.totalJurnal + '</td>' +
@@ -225,19 +225,19 @@ function _renderRekapGuruWali_(data) {
   if (!container) return;
 
   var html = '';
-  html += '<div style="background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:20px">' +
+  html += '<div style="background:linear-gradient(135deg,#176a60,#2c9486);color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:20px">' +
     '<h2 style="margin:0 0 6px;font-size:20px;font-weight:800">👨‍🏫 Rekap Jurnal Guru Wali</h2>' +
     '<div style="font-size:13px;opacity:.85">Tahun Pelajaran: <b>' + _esc(data.activeTahun || '-') + '</b></div>' +
     '</div>';
 
-  html += '<div class="card" style="background:#f8fafc;border-left:6px solid #14b8a6;margin-bottom:16px;font-size:12.5px;line-height:1.7">' +
+  html += '<div class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #2c9486;margin-bottom:16px;font-size:12.5px;line-height:1.7">' +
     '<b>📌 Cara pakai:</b> Rekap ini khusus guru yang berperan sebagai GURU WALI di sekolah Anda dan jurnal pendampingan siswa binaan mereka (beda dari jurnal mengajar mapel biasa). Klik nama guru di tabel untuk lihat detail jurnalnya.' +
     '</div>';
 
   html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px">';
-  html += '<div class="card stat" style="border-top:3px solid #3b82f6;padding:14px 16px"><div class="label">👨‍🏫 Total Guru Wali</div><div class="value">' + data.totalGuru + '</div></div>';
-  html += '<div class="card stat" style="border-top:3px solid #22c55e;padding:14px 16px"><div class="label">✅ Sudah Mengisi Jurnal</div><div class="value" style="color:#22c55e">' + data.guruSudahMengisi + '</div></div>';
-  html += '<div class="card stat" style="border-top:3px solid #ef4444;padding:14px 16px"><div class="label">❌ Belum Mengisi</div><div class="value" style="color:#ef4444">' + (data.totalGuru - data.guruSudahMengisi) + '</div></div>';
+  html += '<div class="card stat" style="border-top:3px solid #2b7391;padding:14px 16px"><div class="label">👨‍🏫 Total Guru Wali</div><div class="value">' + data.totalGuru + '</div></div>';
+  html += '<div class="card stat" style="border-top:3px solid #2f9464;padding:14px 16px"><div class="label">✅ Sudah Mengisi Jurnal</div><div class="value" style="color:var(--t-2f9464,#2f9464)">' + data.guruSudahMengisi + '</div></div>';
+  html += '<div class="card stat" style="border-top:3px solid #cf4a40;padding:14px 16px"><div class="label">❌ Belum Mengisi</div><div class="value" style="color:var(--t-b93a31,#b93a31)">' + (data.totalGuru - data.guruSudahMengisi) + '</div></div>';
   html += '</div>';
 
   html += '<div style="display:flex;gap:10px;margin-bottom:16px">' +
@@ -262,19 +262,19 @@ function _renderRekapGuruWali_(data) {
   } else {
     data.guruList.forEach(function(g) {
       var statusBg =
-        g.statusJurnal === 'aktif'       ? '#dcfce7' :
-        g.statusJurnal === 'tidak_aktif' ? '#fef9c3' : '#fee2e2';
+        g.statusJurnal === 'aktif'       ? '#e0f1e7' :
+        g.statusJurnal === 'tidak_aktif' ? '#fbefdc' : '#fbe9e7';
       var statusColor =
-        g.statusJurnal === 'aktif'       ? '#166534' :
-        g.statusJurnal === 'tidak_aktif' ? '#854d0e' : '#991b1b';
+        g.statusJurnal === 'aktif'       ? '#14613f' :
+        g.statusJurnal === 'tidak_aktif' ? '#7d4a05' : '#8f2a22';
       var statusLabel =
         g.statusJurnal === 'aktif'       ? '✅ Aktif' :
         g.statusJurnal === 'tidak_aktif' ? '⚠️ Tdk Aktif' : '❌ Belum';
 
       html += '<tr style="cursor:pointer" onclick="showRgwDetail_(\'' + _esc(g.email).replace(/'/g,"\\'") + '\',\'' + _esc(g.nama).replace(/'/g,"\\'") + '\')">' +
         '<td style="padding:8px 10px;overflow:hidden">' +
-          '<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#4338ca;text-decoration:underline" title="' + _esc(g.nama) + '">' + _esc(g.nama) + '</div>' +
-          '<div style="font-size:11px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + _esc(g.email) + '">' + _esc(g.email) + '</div>' +
+          '<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--t-0f5b4a,#0f5b4a);text-decoration:underline" title="' + _esc(g.nama) + '">' + _esc(g.nama) + '</div>' +
+          '<div style="font-size:11px;color:var(--t-566761,#566761);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + _esc(g.email) + '">' + _esc(g.email) + '</div>' +
         '</td>' +
         '<td style="padding:8px 6px;text-align:center"><b style="font-size:15px">' + g.entriBulanIni + '</b></td>' +
         '<td style="padding:8px 6px;text-align:center;font-size:13px">' + g.totalEntri + '</td>' +
@@ -308,7 +308,7 @@ function showRgwDetail_(email, nama) {
       }
       var html = '<div style="display:grid;gap:10px">';
       entries.forEach(function(e) {
-        html += '<div class="card" style="margin:0;background:#f8fafc;border-left:4px solid #14b8a6;padding:12px 14px">' +
+        html += '<div class="card" style="margin:0;background:var(--b-f6faf8,#f6faf8);border-left:4px solid #2c9486;padding:12px 14px">' +
           '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px">' +
             '<b style="font-size:13px">' + _esc(e.tanggal) + '</b>' +
             '<span class="muted" style="font-size:12px">' + _esc(e.waktu) + ' &middot; ' + _esc(e.fokus_pendampingan) + '</span>' +
@@ -379,13 +379,13 @@ function loadKetuntasanSekolah() {
         '<colgroup><col style="width:8%"><col style="width:18%"><col style="width:24%"><col style="width:24%"><col style="width:26%"></colgroup>' +
         '<thead><tr><th style="padding:7px 8px">No</th><th style="padding:7px 8px;text-align:left">Kelas</th><th style="padding:7px 8px">Ketuntasan</th><th style="padding:7px 8px">Perlu Bimbingan</th><th style="padding:7px 8px">Detail</th></tr></thead><tbody>';
       rows.forEach(function(r, i) {
-        var pctBg = r.persenTuntas >= 80 ? '#dcfce7' : r.persenTuntas >= 60 ? '#fef9c3' : '#fee2e2';
-        var pctCl = r.persenTuntas >= 80 ? '#166534' : r.persenTuntas >= 60 ? '#854d0e' : '#991b1b';
+        var pctBg = r.persenTuntas >= 80 ? '#e0f1e7' : r.persenTuntas >= 60 ? '#fbefdc' : '#fbe9e7';
+        var pctCl = r.persenTuntas >= 80 ? '#14613f' : r.persenTuntas >= 60 ? '#7d4a05' : '#8f2a22';
         html += '<tr>' +
           '<td style="padding:7px 8px;text-align:center">' + (i + 1) + '</td>' +
           '<td style="padding:7px 8px;font-weight:700">' + _esc(r.kelas) + '</td>' +
           '<td style="padding:7px 8px;text-align:center"><span style="background:' + pctBg + ';color:' + pctCl + ';padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700">' + r.persenTuntas + '%</span></td>' +
-          '<td style="padding:7px 8px;text-align:center;color:#991b1b;font-weight:700">' + r.persenPerluBimbingan + '%</td>' +
+          '<td style="padding:7px 8px;text-align:center;color:var(--t-8f2a22,#8f2a22);font-weight:700">' + r.persenPerluBimbingan + '%</td>' +
           '<td style="padding:7px 8px;text-align:center">' +
             (r.siswaBelum && r.siswaBelum.length
               ? '<button onclick="_toggleKtpDetail_(' + i + ')" class="ghost" style="font-size:11px;padding:4px 8px;border-radius:8px">👁️ Lihat</button>'
@@ -406,8 +406,8 @@ function loadKetuntasanSekolah() {
 
 function _renderKtpDetail_(r) {
   if (!r.siswaBelum || !r.siswaBelum.length) return '';
-  return '<div style="background:#fef2f2;border-radius:10px;padding:10px 12px;font-size:12px">' +
-    '<div style="font-weight:700;margin-bottom:6px;color:#991b1b">Perlu Bimbingan (' + r.siswaBelum.length + ' siswa)</div>' +
+  return '<div style="background:var(--b-fdf4f3,#fdf4f3);border-radius:10px;padding:10px 12px;font-size:12px">' +
+    '<div style="font-weight:700;margin-bottom:6px;color:var(--t-8f2a22,#8f2a22)">Perlu Bimbingan (' + r.siswaBelum.length + ' siswa)</div>' +
     '<div>' + r.siswaBelum.map(_esc).join(', ') + '</div>' +
     '</div>';
 }
@@ -420,14 +420,14 @@ function _toggleKtpDetail_(i) {
 
 function _renderKepsekCharts_(d, section) {
   var isDark  = document.body.classList.contains('dark');
-  var fg      = isDark ? '#e2e8f0' : '#1f2937';
-  var fgMuted = isDark ? '#94a3b8' : '#6b7280';
+  var fg      = isDark ? '#dfe8e5' : '#12211d';
+  var fgMuted = isDark ? '#8fa39b' : '#566761';
   var gridClr = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)';
-  var cardBg  = isDark ? '#1e293b' : '#ffffff';
+  var cardBg  = isDark ? '#1a2c27' : '#ffffff';
 
   section.innerHTML =
     '<div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">' +
-      '<div style="width:3px;height:20px;background:linear-gradient(180deg,#6366f1,#8b5cf6);border-radius:2px"></div>' +
+      '<div style="width:3px;height:20px;background:linear-gradient(180deg,#0f6b56,#47788f);border-radius:2px"></div>' +
       '<h3 style="margin:0;font-size:15px;font-weight:700;color:' + fg + '">Grafik Aktivitas Sekolah</h3>' +
     '</div>' +
     '<div class="dash-grid">' +
@@ -456,11 +456,11 @@ function _renderKepsekCharts_(d, section) {
         datasets: [{
           label: 'Jurnal Masuk',
           data: d.weekly || [],
-          borderColor: '#6366f1',
-          backgroundColor: 'rgba(99,102,241,0.10)',
+          borderColor: '#0f6b56',
+          backgroundColor: 'rgba(15,107,86,0.10)',
           fill: true,
           tension: 0.42,
-          pointBackgroundColor: '#6366f1',
+          pointBackgroundColor: '#0f6b56',
           pointBorderColor: '#fff',
           pointBorderWidth: 2,
           pointRadius: 5,
@@ -496,8 +496,8 @@ function _renderKepsekCharts_(d, section) {
         labels: ['Hadir (H)', 'Sakit (S)', 'Izin (I)', 'Alpha (A)'],
         datasets: [{
           data: [abs.H || 0, abs.S || 0, abs.I || 0, abs.A || 0],
-          backgroundColor: ['#22c55e', '#facc15', '#60a5fa', '#f87171'],
-          hoverBackgroundColor: ['#16a34a', '#eab308', '#3b82f6', '#ef4444'],
+          backgroundColor: ['#2f9464', '#dba63c', '#7ab3cb', '#e08379'],
+          hoverBackgroundColor: ['#1f7a55', '#d2a526', '#2b7391', '#cf4a40'],
           borderWidth: 0,
           hoverOffset: 8
         }]
@@ -542,16 +542,16 @@ function _renderEarlyWarning_(data, section) {
     section.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
         '<h3 style="margin:0;font-size:15px">⚠️ Early Warning Siswa</h3>' +
-        '<button onclick="_exportEWExcel_()" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600">📥 Excel</button>' +
+        '<button onclick="_exportEWExcel_()" style="background:#1f7a55;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600">📥 Excel</button>' +
       '</div>' +
-      '<div class="alert-banner" style="background:#dcfce7;border-color:#22c55e;color:#166534">✅ Tidak ada siswa dengan Sakit/Izin/Alpa tercatat.</div>';
+      '<div class="alert-banner" style="background:var(--b-e0f1e7,#e0f1e7);border-color:#2f9464;color:var(--t-14613f,#14613f)">✅ Tidak ada siswa dengan Sakit/Izin/Alpa tercatat.</div>';
     return;
   }
 
   var totalKelas = data.length;
   var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-    '<h3 style="margin:0;font-size:15px">⚠️ Early Warning Siswa <span style="background:#fee2e2;color:#991b1b;border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px">' + totalKelas + ' kelas</span></h3>' +
-    '<button onclick="_exportEWExcel_()" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600">📥 Excel</button>' +
+    '<h3 style="margin:0;font-size:15px">⚠️ Early Warning Siswa <span style="background:var(--b-fbe9e7,#fbe9e7);color:var(--t-8f2a22,#8f2a22);border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px">' + totalKelas + ' kelas</span></h3>' +
+    '<button onclick="_exportEWExcel_()" style="background:#1f7a55;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600">📥 Excel</button>' +
     '</div>' +
     '<p class="muted" style="font-size:12px;margin:0 0 12px">Top 3 siswa dengan Sakit/Izin/Alpa terbanyak di tiap kelas pada tahun pelajaran &amp; semester aktif, digabung dari semua mapel &amp; guru di sekolah ini (1 hari dihitung 1x walau tercatat di beberapa mapel).</p>' +
     '<div style="width:100%;overflow:hidden"><table style="table-layout:fixed;width:100%;border-collapse:collapse">' +
@@ -559,13 +559,13 @@ function _renderEarlyWarning_(data, section) {
     '<thead><tr><th style="padding:7px 8px;text-align:left">Kelas</th><th style="padding:7px 8px;text-align:left">Nama Siswa</th><th style="padding:7px 8px;text-align:left">Persentase Absensi</th></tr></thead><tbody>';
 
   var LABEL_ = { S: 'Sakit', I: 'Izin', A: 'Alpa' };
-  var WARNA_ = { S: '#854d0e', I: '#1e40af', A: '#991b1b' };
+  var WARNA_ = { S: '#7d4a05', I: '#124a63', A: '#8f2a22' };
 
   data.forEach(function(kls) {
     var namaLis = kls.siswa.map(function(s) { return '<li style="text-align:left">' + _esc(s.nama || s.nis) + '</li>'; }).join('');
     var statLis = kls.siswa.map(function(s) {
       var d = s.dominant || { kategori: 'A', jumlah: 0 };
-      return '<li style="text-align:left"><span style="color:' + (WARNA_[d.kategori] || '#374151') + ';font-weight:700">' +
+      return '<li style="text-align:left"><span style="color:' + (WARNA_[d.kategori] || 'var(--t-2f403a,#2f403a)') + ';font-weight:700">' +
         (LABEL_[d.kategori] || d.kategori) + ': ' + d.jumlah + '</span></li>';
     }).join('');
     html += '<tr>' +
@@ -610,8 +610,8 @@ function _renderRaportAbsensi_(rows, section) {
   var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
     '<h3 style="margin:0;font-size:15px">📋 Raport Absensi (per Kelas)</h3>' +
     '<div style="display:flex;gap:8px">' +
-      '<button onclick="_exportRaportExcel_()" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600">📥 Excel</button>' +
-      '<button onclick="_printRaport_()" style="background:#6366f1;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600">🖨️ Print/PDF</button>' +
+      '<button onclick="_exportRaportExcel_()" style="background:#1f7a55;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600">📥 Excel</button>' +
+      '<button onclick="_printRaport_()" style="background:#0f6b56;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600">🖨️ Print/PDF</button>' +
     '</div>' +
     '</div>' +
     '<div style="width:100%;overflow:hidden"><table id="raportTable" style="table-layout:fixed;width:100%;border-collapse:collapse">' +
@@ -621,15 +621,15 @@ function _renderRaportAbsensi_(rows, section) {
 
   rows.forEach(function(r) {
     var pct  = r.persenHadir;
-    var pBg  = pct >= 80 ? '#dcfce7' : pct >= 60 ? '#fef9c3' : '#fee2e2';
-    var pClr = pct >= 80 ? '#166534' : pct >= 60 ? '#854d0e' : '#991b1b';
+    var pBg  = pct >= 80 ? '#e0f1e7' : pct >= 60 ? '#fbefdc' : '#fbe9e7';
+    var pClr = pct >= 80 ? '#14613f' : pct >= 60 ? '#7d4a05' : '#8f2a22';
     html += '<tr>' +
       '<td style="padding:7px 8px;font-weight:700;font-size:13px">' + _esc(r.kelas) + '</td>' +
       '<td style="padding:7px 6px;text-align:center">' + r.totalSiswa + '</td>' +
-      '<td style="padding:7px 4px;text-align:center;color:#166534;font-weight:700">' + r.H + '</td>' +
-      '<td style="padding:7px 4px;text-align:center;color:#854d0e">' + r.S + '</td>' +
-      '<td style="padding:7px 4px;text-align:center;color:#1e40af">' + r.I + '</td>' +
-      '<td style="padding:7px 4px;text-align:center;color:#991b1b;font-weight:700">' + r.A + '</td>' +
+      '<td style="padding:7px 4px;text-align:center;color:var(--t-14613f,#14613f);font-weight:700">' + r.H + '</td>' +
+      '<td style="padding:7px 4px;text-align:center;color:var(--t-7d4a05,#7d4a05)">' + r.S + '</td>' +
+      '<td style="padding:7px 4px;text-align:center;color:var(--t-124a63,#124a63)">' + r.I + '</td>' +
+      '<td style="padding:7px 4px;text-align:center;color:var(--t-8f2a22,#8f2a22);font-weight:700">' + r.A + '</td>' +
       '<td style="padding:7px 4px;text-align:center">' + r.total + '</td>' +
       '<td style="padding:7px 6px;text-align:center"><span style="background:' + pBg + ';color:' + pClr + ';padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700">' + pct + '%</span></td>' +
       '</tr>';
@@ -649,10 +649,10 @@ function _printRaport_() {
   }
   var win = window.open('', '_blank');
   win.document.write('<html><head><title>Raport Absensi per Kelas</title>' +
-    '<style>body{font-family:Arial,sans-serif;padding:24px;font-size:12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 10px;text-align:left}th{background:#f3f4f6;font-weight:700}tr:nth-child(even){background:#f9fafb}</style>' +
+    '<style>body{font-family:Arial,sans-serif;padding:24px;font-size:12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--l-c8d5d0,#c8d5d0);padding:6px 10px;text-align:left}th{background:var(--b-edf3f1,#edf3f1);font-weight:700}tr:nth-child(even){background:var(--b-f6faf8,#f6faf8)}</style>' +
     '</head><body>' +
     '<h2 style="margin-bottom:4px">Raport Absensi per Kelas</h2>' +
-    '<p style="color:#666;margin-bottom:12px">Dicetak: ' + new Date().toLocaleDateString('id-ID') + '</p>' +
+    '<p style="color:var(--t-566761,#566761);margin-bottom:12px">Dicetak: ' + new Date().toLocaleDateString('id-ID') + '</p>' +
     table.outerHTML +
     '</body></html>');
   win.document.close();

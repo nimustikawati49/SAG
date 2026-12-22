@@ -241,8 +241,8 @@ function haptic(type='light'){
 /* ================= DARK MODE CONTROLLER ================= */
 function applyChartDarkMode(isDark){
   if(typeof Chart === 'undefined') return;
-  const fg   = isDark ? '#d1d5db' : '#374151';
-  const grid = isDark ? '#374151' : '#e5e7eb';
+  const fg   = isDark ? '#c8d5d0' : '#2f403a';
+  const grid = isDark ? '#2f403a' : '#dfe8e5';
   Chart.defaults.color       = fg;
   Chart.defaults.borderColor = grid;
   // Update any live chart instances
@@ -484,31 +484,31 @@ function checkLicenseStatusBadge(){
 
       if (info.isActive) {
         if (info.isLifetime) {
-          badge.style.background = '#059669';
+          badge.style.background = '#1f7a55';
           badge.style.color      = '#fff';
           badge.innerText        = '♾️ Lifetime';
         } else if (info.isTrial) {
-          badge.style.background = '#7c3aed';
+          badge.style.background = '#2f6a80';
           badge.style.color      = '#fff';
           badge.innerText        = '🎁 Trial: ' + info.daysLeft + ' hari';
           if (info.daysLeft <= 7 && typeof showToast === 'function') {
             showToast('⚠️ Masa trial hampir habis (' + info.daysLeft + ' hari). Aktifkan lisensi aplikasi!', 'warning', 8000);
           }
         } else if (info.daysLeft <= 7) {
-          badge.style.background = '#dc2626';
+          badge.style.background = '#b93a31';
           badge.style.color      = '#fff';
           badge.innerText        = '⛔ Lisensi: ' + info.daysLeft + ' hari';
         } else if (info.daysLeft <= 14) {
-          badge.style.background = '#d97706';
+          badge.style.background = '#a9690d';
           badge.style.color      = '#fff';
           badge.innerText        = '⚠️ Lisensi: ' + info.daysLeft + ' hari';
         } else {
-          badge.style.background = '#059669';
+          badge.style.background = '#1f7a55';
           badge.style.color      = '#fff';
           badge.innerText        = '✅ Lisensi Aktif';
         }
       } else {
-        badge.style.background = '#dc2626';
+        badge.style.background = '#b93a31';
         badge.style.color      = '#fff';
         badge.innerText        = '❌ Lisensi Tidak Aktif';
         // Tampilkan info — tidak minta kode, guru tidak bisa aktivasi sendiri
@@ -528,7 +528,7 @@ function showSoftPopup(title, html){
     bottom:24px;
     right:24px;
     max-width:320px;
-    background:#fff;
+    background:var(--b-fff,#fff);
     border-radius:16px;
     padding:16px;
     box-shadow:0 20px 40px rgba(0,0,0,.35);
@@ -650,14 +650,14 @@ function _renderObStep_(){
   content.innerHTML =
     '<div style="text-align:center;margin-bottom:16px;font-size:48px">' + s.icon + '</div>' +
     '<h3 style="margin:0 0 10px;text-align:center;font-size:16px">' + s.title + '</h3>' +
-    '<p style="color:#6b7280;font-size:13px;line-height:1.6;text-align:center">' + s.body + '</p>';
+    '<p style="color:var(--t-566761,#566761);font-size:13px;line-height:1.6;text-align:center">' + s.body + '</p>';
   // dots
   var dots = document.getElementById('obDots');
   if(dots){
     dots.innerHTML = '';
     for(var i=1;i<=_obTotal;i++){
       var d = document.createElement('div');
-      d.style.cssText = 'width:8px;height:8px;border-radius:50%;background:' + (i===_obStep?'#6366f1':'#d1d5db');
+      d.style.cssText = 'width:8px;height:8px;border-radius:50%;background:' + (i===_obStep?'#0f6b56':'var(--b-c8d5d0,#c8d5d0)');
       dots.appendChild(d);
     }
   }
@@ -693,8 +693,8 @@ function switchPanduan_(role){
     if(el) el.style.display = r===role ? 'block' : 'none';
     var btn = document.getElementById('panduanBtn' + (r==='superadmin'?'SA':r.charAt(0).toUpperCase()+r.slice(1)));
     if(btn){
-      btn.style.background = r===role ? '#ede9fe' : '#f3f4f6';
-      btn.style.color      = r===role ? '#4338ca' : '#374151';
+      btn.style.background = r===role ? 'var(--b-e2f0eb,#e2f0eb)' : 'var(--b-edf3f1,#edf3f1)';
+      btn.style.color      = r===role ? 'var(--t-0f5b4a,#0f5b4a)' : 'var(--t-2f403a,#2f403a)';
       btn.style.fontWeight = r===role ? '600' : '400';
     }
   });

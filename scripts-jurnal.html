@@ -91,7 +91,7 @@ function _fotoZoomShow_(ev, fileId){
   _fotoZoomHide_();
   const img = document.createElement('img');
   img.src = 'https://lh3.googleusercontent.com/d/' + fileId + '=w420-h420';
-  img.style.cssText = 'position:fixed;z-index:99999;border-radius:12px;border:3px solid #fff;'
+  img.style.cssText = 'position:fixed;z-index:99999;border-radius:12px;border:3px solid var(--l-fff,#fff);'
     + 'box-shadow:0 12px 40px rgba(0,0,0,.4);pointer-events:none;max-width:280px;max-height:280px;'
     + 'object-fit:cover;opacity:0;transition:opacity .12s ease';
   document.body.appendChild(img);
@@ -216,7 +216,7 @@ function renderRiwayatPagination(){
     box.innerHTML += `
       <button class="ghost"
         onclick="loadRiwayat(${i})"
-        style="${i===riwayatPage?'font-weight:700;background:#dbeafe':''}">
+        style="${i===riwayatPage?'font-weight:700;background:var(--b-dbe9f1,#dbe9f1)':''}">
         ${i}
       </button>
     `;
@@ -325,8 +325,8 @@ function updateFab_(tabId) {
   if (tabId === 'jurnalku') {
     fab.textContent = '+';
     fab.title = 'Tambah Jurnal Baru';
-    fab.style.background = '#22c55e';
-    fab.style.boxShadow = '0 18px 40px rgba(34,197,94,.45)';
+    fab.style.background = '#2f9464';
+    fab.style.boxShadow = '0 18px 40px rgba(47,148,100,.45)';
     fab.classList.remove('hide');
   } else if (tabId === 'inputNilai'
     && typeof nilaiState !== 'undefined'
@@ -335,8 +335,8 @@ function updateFab_(tabId) {
     // Hanya tampil jika data sudah dimuat dan sedang terkunci (belum edit)
     fab.textContent = '+';
     fab.title = 'Input Nilai';
-    fab.style.background = '#6C63FF';
-    fab.style.boxShadow = '0 18px 40px rgba(108,99,255,.45)';
+    fab.style.background = '#0f6b56';
+    fab.style.boxShadow = '0 18px 40px rgba(15,107,86,.45)';
     fab.classList.remove('hide');
   } else {
     fab.classList.add('hide');
@@ -538,7 +538,7 @@ function _tampilFotoSlot_(n, file){
     btn.title = 'Hapus foto ini';
     btn.textContent = '✕';
     btn.style.cssText = 'position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;' +
-      'background:rgba(220,38,38,.9);color:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer;z-index:2;display:none';
+      'background:rgba(185,58,49,.9);color:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer;z-index:2;display:none';
     btn.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation();
       ['foto' + n, 'foto' + n + 'Camera'].forEach(function(id){ const el = document.getElementById(id); if(el) el.value = ''; });
@@ -1067,7 +1067,7 @@ function _bukaJendelaCetakJurnal_(rows, kelas, dari, sampai, kertas){
       photoHtml = '<div style="display:flex;flex-wrap:wrap;gap:3px">' +
         r.foto.map(id =>
           `<img src="https://lh3.googleusercontent.com/d/${id}=w300-h300" ` +
-          `style="width:58px;height:58px;object-fit:cover;border-radius:4px;border:1px solid #d1d5db" ` +
+          `style="width:58px;height:58px;object-fit:cover;border-radius:4px;border:1px solid var(--l-c8d5d0,#c8d5d0)" ` +
           `onerror="this.style.display='none'">`
         ).join('') +
         '</div>';
@@ -1096,22 +1096,22 @@ function _bukaJendelaCetakJurnal_(rows, kelas, dari, sampai, kertas){
       '*{ box-sizing:border-box; }' +
       '@page{ size: ' + ukuran.lebar + 'mm ' + ukuran.tinggi + 'mm; margin: 12mm; }' +
       'html,body{ margin:0; padding:0; }' +
-      'body{ font-family:Arial,sans-serif; font-size:12px; color:#111; background:#e5e7eb; padding:26px 12px; }' +
+      'body{ font-family:Arial,sans-serif; font-size:12px; color:var(--t-12211d,#12211d); background:var(--b-dfe8e5,#dfe8e5); padding:26px 12px; }' +
       '.toolbar{ max-width:' + ukuran.lebar + 'mm; margin:0 auto 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }' +
-      '.toolbar .info{ font-size:12px; color:#374151; }' +
-      '.btn-cetak{ padding:10px 24px; background:#6C63FF; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:14px; }' +
-      '.page{ background:#fff; width:' + ukuran.lebar + 'mm; min-height:' + ukuran.tinggi + 'mm; margin:0 auto; padding:12mm; box-shadow:0 6px 28px rgba(0,0,0,.28); }' +
+      '.toolbar .info{ font-size:12px; color:var(--t-2f403a,#2f403a); }' +
+      '.btn-cetak{ padding:10px 24px; background:#0f6b56; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:14px; }' +
+      '.page{ background:var(--b-fff,#fff); width:' + ukuran.lebar + 'mm; min-height:' + ukuran.tinggi + 'mm; margin:0 auto; padding:12mm; box-shadow:0 6px 28px rgba(0,0,0,.28); }' +
       'h2{ text-align:center; font-size:16px; margin-bottom:4px; }' +
-      'p.sub{ text-align:center; font-size:12px; color:#555; margin:2px 0 16px; }' +
+      'p.sub{ text-align:center; font-size:12px; color:var(--t-566761,#566761); margin:2px 0 16px; }' +
       'table{ width:100%; border-collapse:collapse; margin-top:8px; table-layout:fixed; }' +
-      'th,td{ border:1px solid #bbb; padding:6px 5px; vertical-align:top; font-size:10.5px; overflow-wrap:break-word; word-break:break-word; }' +
-      'th{ background:#eef2ff; font-weight:700; text-align:center; }' +
+      'th,td{ border:1px solid var(--l-c8d5d0,#c8d5d0); padding:6px 5px; vertical-align:top; font-size:10.5px; overflow-wrap:break-word; word-break:break-word; }' +
+      'th{ background:var(--b-eef6f3,#eef6f3); font-weight:700; text-align:center; }' +
       '.ttd-wrap{ margin-top:52px; display:flex; justify-content:flex-end; }' +
       '.ttd-box{ text-align:center; min-width:220px; }' +
       '.ttd-box p{ margin:2px 0; }' +
-      '.garis-ttd{ margin-top:68px; border-top:1px solid #333; padding-top:4px; font-weight:700; }' +
+      '.garis-ttd{ margin-top:68px; border-top:1px solid #2f403a; padding-top:4px; font-weight:700; }' +
       '@media print{' +
-        'body{ background:#fff; padding:0; }' +
+        'body{ background:var(--b-fff,#fff); padding:0; }' +
         '.toolbar{ display:none; }' +
         '.page{ box-shadow:none; margin:0; padding:0; width:auto; min-height:auto; }' +
       '}' +
@@ -1464,11 +1464,11 @@ function doExportByBulan(){
   google.script.run
     .withFailureHandler(err=>{
       endProgress();
-      if(info) info.innerHTML = '<span style="color:#dc2626">❌ '+err.message+'</span>';
+      if(info) info.innerHTML = '<span style="color:var(--t-b93a31,#b93a31)">❌ '+err.message+'</span>';
     })
     .withSuccessHandler(url=>{
       endProgress();
-      if(info) info.innerHTML = '<span style="color:#059669">✅ File siap — tab baru terbuka</span>';
+      if(info) info.innerHTML = '<span style="color:var(--t-1f7a55,#1f7a55)">✅ File siap — tab baru terbuka</span>';
       window.open(url,'_blank');
     })
     .exportJurnalByBulan(parseInt(bulan), parseInt(tahun));
@@ -1570,7 +1570,7 @@ function loadLaporanAbsensi(){
     .withFailureHandler(err=>{
       stopElapsed();
       endProgress();
-      wrap.innerHTML = `<p style="color:#dc2626">❌ ${err.message}</p>`;
+      wrap.innerHTML = `<p style="color:var(--t-b93a31,#b93a31)">❌ ${err.message}</p>`;
     })
     .withSuccessHandler(data=>{
       stopElapsed();
@@ -1610,16 +1610,16 @@ function renderLaporanAbsensi(data, kelas, mode, period){
   data.forEach((s,i) => {
     const warn  = s.persen < 75;
     html += `
-      <tr style="${warn ? 'background:#fef2f2' : ''}">
+      <tr style="${warn ? 'background:var(--b-fdf4f3,#fdf4f3)' : ''}">
         <td>${i+1}</td>
         <td>${s.nis}</td>
         <td class="left">${s.nama}</td>
         <td>${s.jk}</td>
-        <td style="color:#059669;font-weight:600">${s.hadir}</td>
-        <td style="color:#f59e0b">${s.sakit}</td>
-        <td style="color:#3b82f6">${s.izin}</td>
-        <td style="color:#dc2626;font-weight:600">${s.alpha}</td>
-        <td style="font-weight:700;color:${warn ? '#dc2626' : '#059669'}">${s.persen}%</td>
+        <td style="color:var(--t-1f7a55,#1f7a55);font-weight:600">${s.hadir}</td>
+        <td style="color:var(--t-c98a1d,#c98a1d)">${s.sakit}</td>
+        <td style="color:var(--t-2b7391,#2b7391)">${s.izin}</td>
+        <td style="color:var(--t-b93a31,#b93a31);font-weight:600">${s.alpha}</td>
+        <td style="font-weight:700;color:${warn ? 'var(--t-b93a31,#b93a31)' : 'var(--t-1f7a55,#1f7a55)'}">${s.persen}%</td>
       </tr>
     `;
   });

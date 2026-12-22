@@ -548,7 +548,7 @@ function initRekapRapor() {
       _isiKelasRekapRapor_();
     })
     .withFailureHandler(err => {
-      if (wrap) wrap.innerHTML = '<p style="color:#b91c1c">Gagal memuat: ' + ((err && err.message) || err) + '</p>';
+      if (wrap) wrap.innerHTML = '<p style="color:var(--t-8f2a22,#8f2a22)">Gagal memuat: ' + ((err && err.message) || err) + '</p>';
     })
     .getRekapRaporSemester();
 }
@@ -602,7 +602,7 @@ function renderRekapRapor() {
   siswa.forEach((s, i) => {
     const d = delta(s);
     const dTxt = d === null ? '-' : (d > 0 ? '↑ +' + d : (d < 0 ? '↓ ' + d : '= 0'));
-    const dCol = d === null ? '' : (d > 0 ? 'color:#16a34a' : (d < 0 ? 'color:#dc2626' : 'color:#64748b'));
+    const dCol = d === null ? '' : (d > 0 ? 'color:var(--t-1f7a55,#1f7a55)' : (d < 0 ? 'color:var(--t-b93a31,#b93a31)' : 'color:var(--t-566761,#566761)'));
     html += '<tr><td>' + (i + 1) + '</td><td>' + esc(s.nis) + '</td><td class="left">' + esc(s.nama) + '</td>' +
       '<td style="text-align:center">' + esc(s.kelas_kini) + '</td>' +
       periode.map(p => '<td style="text-align:center;font-weight:600">' + (s.nilai[p.key] === undefined ? '-' : Math.round(s.nilai[p.key])) + '</td>').join('') +
@@ -612,7 +612,7 @@ function renderRekapRapor() {
     const v = siswa.map(s => s.nilai[p.key]).filter(x => x !== undefined);
     return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(2) : '-';
   });
-  html += '<tr style="background:#f1f5f9;font-weight:700"><td colspan="4" class="left">Rata-rata</td>' +
+  html += '<tr style="background:var(--b-eef3f1,#eef3f1);font-weight:700"><td colspan="4" class="left">Rata-rata</td>' +
     rata.map(v => '<td style="text-align:center">' + v + '</td>').join('') + '<td></td></tr>';
   html += '</tbody></table></div>';
 
@@ -660,7 +660,7 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
     const val = r[key];
     const warn = isEmpty_(val) && hasAny[key];
     return warn
-      ? '<td style="text-align:center;background:#fef3c7" title="Sebagian besar teman sekelas sudah punya nilai ' + colLabel[key] + ', siswa ini belum">' + fmt(val) + ' ⚠️</td>'
+      ? '<td style="text-align:center;background:var(--b-fbefdc,#fbefdc)" title="Sebagian besar teman sekelas sudah punya nilai ' + colLabel[key] + ', siswa ini belum">' + fmt(val) + ' ⚠️</td>'
       : '<td style="text-align:center">' + fmt(val) + '</td>';
   };
 
@@ -673,7 +673,7 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
     .map(k => ({ label: colLabel[k], jumlah: rows.filter(r => isEmpty_(r[k])).length }))
     .filter(m => m.jumlah > 0);
   if (missingList.length) {
-    summaryHtml = '<div style="background:#fef3c7;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.7">' +
+    summaryHtml = '<div style="background:var(--b-fbefdc,#fbefdc);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.7">' +
       '<b>⚠️ Ringkasan kelengkapan nilai:</b> ' +
       missingList.map(m => esc(m.label) + ' <b>' + m.jumlah + ' siswa</b> belum').join(', ') +
       '.</div>';
@@ -698,11 +698,11 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
     summaryHtml += '<div class="card" style="margin-bottom:14px">' +
       '<div style="font-weight:700;font-size:13px;margin-bottom:10px">📊 Statistik Nilai Murni (sebelum Katrol)</div>' +
       '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:6px">' +
-        statCard('Rata-rata Kelas', rataMurni.toFixed(2), '#6C63FF') +
-        statCard('Nilai Tertinggi', Math.max(...kktpVals).toFixed(2), '#22c55e') +
-        statCard('Nilai Terendah', Math.min(...kktpVals).toFixed(2), '#ef4444') +
-        statCard('Tuntas (≥ KKM ' + kkmMurni + ')', tuntasMurni, '#22c55e') +
-        statCard('Belum Tuntas', kktpVals.length - tuntasMurni, '#ef4444') +
+        statCard('Rata-rata Kelas', rataMurni.toFixed(2), '#0f6b56') +
+        statCard('Nilai Tertinggi', Math.max(...kktpVals).toFixed(2), '#2f9464') +
+        statCard('Nilai Terendah', Math.min(...kktpVals).toFixed(2), '#cf4a40') +
+        statCard('Tuntas (≥ KKM ' + kkmMurni + ')', tuntasMurni, '#2f9464') +
+        statCard('Belum Tuntas', kktpVals.length - tuntasMurni, '#cf4a40') +
         statCard('% KKTP Kelas', rataMurni.toFixed(0) + '%<div class="muted" style="font-size:9.5px;font-weight:400">' + kktpBand.status + ' (' + kktpBand.kode + ')</div>', kktpBand.color) +
       '</div>' +
       // Klarifikasi eksplisit di titik tampilnya, bukan cuma di deskripsi
@@ -732,15 +732,15 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
       : '';
 
     if (remedialList.length) {
-      summaryHtml += '<div style="background:#fef2f2;border-radius:10px;padding:12px 14px;margin-bottom:14px">' +
+      summaryHtml += '<div style="background:var(--b-fdf4f3,#fdf4f3);border-radius:10px;padding:12px 14px;margin-bottom:14px">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
-          '<b style="font-size:13px;color:#991b1b">⚠️ ' + remedialList.length + ' siswa perlu remedial (predikat C/D, urut nilai terendah):</b>' +
+          '<b style="font-size:13px;color:var(--t-8f2a22,#8f2a22)">⚠️ ' + remedialList.length + ' siswa perlu remedial (predikat C/D, urut nilai terendah):</b>' +
           '<button class="ghost" onclick="_salinRemedialRiwayat_()" id="btnSalinRemedialRiwayat" style="font-size:12px">📋 Salin Daftar Nama (untuk WA)</button>' +
         '</div>' +
         '<ul style="margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.6">' +
           remedialList.map(s => {
             const band = _kktpBandDariNilai_(s.nilai);
-            return '<li style="border-left:5px solid ' + band.border + ';padding:4px 10px;margin-bottom:4px;background:#fff">' +
+            return '<li style="border-left:5px solid ' + band.border + ';padding:4px 10px;margin-bottom:4px;background:var(--b-fff,#fff)">' +
               esc(s.nama) + ' — <b style="color:' + band.color + '">' + s.nilai.toFixed(0) + ' (' + band.kode + ')</b></li>';
           }).join('') +
         '</ul>' +
@@ -784,7 +784,7 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
     '<th>UH1</th><th>UH2</th><th>UH3</th>' +
     '<th>PTS</th><th>' + labelUas + '</th>' +
     '<th>Rata Total</th><th>Nilai Akhir Murni</th>' +
-    '<th style="background:#be123c;color:#fff" title="Nilai Rapor tersimpan (setelah Katrol & aturan rapor) — nilai inilah yang diinput ke e-Rapor">Nilai Rapor (Katrol)</th>' +
+    '<th style="background:#1f6480;color:#fff" title="Nilai Rapor tersimpan (setelah Katrol & aturan rapor) — nilai inilah yang diinput ke e-Rapor">Nilai Rapor (Katrol)</th>' +
   '</tr></thead><tbody>';
 
   rows.forEach((r, i) => {
@@ -802,7 +802,7 @@ function _renderMonitoringNilaiTable_(rows, semester, kkm, kelasNm, mapelNm) {
       cell('pts', r) + cell('_uas', r) +
       '<td style="text-align:center">' + fmt(r.nilai_fix) + '</td>' +
       '<td style="text-align:center;font-weight:700">' + fmt(r.nilai_asli) + '</td>' +
-      '<td style="text-align:center;font-weight:700;color:#be123c;background:#fff1f2">' +
+      '<td style="text-align:center;font-weight:700;color:var(--t-1f6480,#1f6480);background:var(--b-fdf4f3,#fdf4f3)">' +
         (isEmpty_(r.nilai_rapor) ? '-' : Math.round(Number(r.nilai_rapor))) + '</td>' +
     '</tr>';
   });
@@ -827,8 +827,8 @@ function updateNilaiKelengkapanInfo_() {
   const rows = nilaiState.rows || [];
   if (!rows.length) {
     el.textContent = 'Kelengkapan: -';
-    el.style.background = '#eef2ff';
-    el.style.color = '#3730a3';
+    el.style.background = 'var(--b-eef6f3,#eef6f3)';
+    el.style.color = 'var(--t-0f5b4a,#0f5b4a)';
     return;
   }
 
@@ -849,14 +849,14 @@ function updateNilaiKelengkapanInfo_() {
 
   el.textContent = `Kelengkapan: ${terisi}/${total} (${persen}%) • Kosong: ${kosong}`;
   if (kosong === 0) {
-    el.style.background = '#dcfce7';
-    el.style.color = '#166534';
+    el.style.background = 'var(--b-e0f1e7,#e0f1e7)';
+    el.style.color = 'var(--t-14613f,#14613f)';
   } else if (persen >= 70) {
-    el.style.background = '#fef3c7';
-    el.style.color = '#92400e';
+    el.style.background = 'var(--b-fbefdc,#fbefdc)';
+    el.style.color = 'var(--t-7d4a05,#7d4a05)';
   } else {
-    el.style.background = '#fee2e2';
-    el.style.color = '#991b1b';
+    el.style.background = 'var(--b-fbe9e7,#fbe9e7)';
+    el.style.color = 'var(--t-8f2a22,#8f2a22)';
   }
 }
 
@@ -926,8 +926,8 @@ function _bukaModalCatatanNilai_(innerHtml) {
   _tutupModalCatatanNilai_();
   const wrap = document.createElement('div');
   wrap.id = 'nilaiCatatanModal';
-  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
-  wrap.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13.5px">' + innerHtml + '</div>';
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(12,29,25,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  wrap.innerHTML = '<div style="background:var(--b-fff,#fff);border-radius:14px;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13.5px">' + innerHtml + '</div>';
   wrap.addEventListener('click', e => { if (e.target === wrap) _tutupModalCatatanNilai_(); });
   document.body.appendChild(wrap);
   const ta = wrap.querySelector('textarea');
@@ -967,7 +967,7 @@ function bukaCatatanKomponen_(komponen) {
     const terdaftar = Object.prototype.hasOwnProperty.call(cat, komponen);
     hapusHtml = adaNilai
       ? '<div class="muted" style="font-size:11.5px;margin-top:10px">Kolom TK' + n + ' tidak bisa dihapus karena sudah ada nilainya. Kosongkan dulu nilainya & simpan kalau memang ingin menghapus kolom.</div>'
-      : (terdaftar ? '<button type="button" id="btnHapusTK" class="ghost" style="margin-top:10px;color:#b91c1c;border-color:#fca5a5">🗑 Hapus kolom TK' + n + '</button>' : '');
+      : (terdaftar ? '<button type="button" id="btnHapusTK" class="ghost" style="margin-top:10px;color:var(--t-8f2a22,#8f2a22);border-color:var(--l-eba79f,#eba79f)">🗑 Hapus kolom TK' + n + '</button>' : '');
   }
   const wrap = _bukaModalCatatanNilai_(
     '<div style="font-weight:700;font-size:15px;margin-bottom:4px">📝 Catatan ' + _escNilai_(_LABEL_KOMPONEN_NILAI_[komponen] || komponen) + '</div>' +
@@ -1032,9 +1032,9 @@ function _renderDaftarCatatanNilai_(tkTampil) {
     box.innerHTML = '<span class="muted">📝 Klik ikon 📝 di judul kolom (TGS, TK, UH) untuk mencatat tugas inti yang diberikan.</span>';
     return;
   }
-  box.innerHTML = '<b style="color:#374151">📝 Catatan tugas:</b> ' + isiList.map(k =>
+  box.innerHTML = '<b style="color:var(--t-2f403a,#2f403a)">📝 Catatan tugas:</b> ' + isiList.map(k =>
     '<span onclick="bukaCatatanKomponen_(\'' + k + '\')" style="cursor:pointer;display:inline-block;margin:2px 8px 2px 0;' +
-    'background:#eef2ff;color:#3730a3;padding:2px 8px;border-radius:999px" title="Klik untuk ubah"><b>' +
+    'background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);padding:2px 8px;border-radius:999px" title="Klik untuk ubah"><b>' +
     _SINGKAT_KOMPONEN_NILAI_[k] + '</b>: ' + _escNilai_(cat[k]) + '</span>').join('');
 }
 
@@ -1042,7 +1042,7 @@ function setNilaiAutosaveInfo_(text, color) {
   const el = document.getElementById('nilaiAutosaveInfo');
   if (!el) return;
   el.textContent = text || 'Autosave: standby';
-  el.style.color = color || '#6b7280';
+  el.style.color = color || 'var(--t-566761,#566761)';
 }
 
 function getNilaiDraftKey_(kelas, mapel, tahun, semester) {
@@ -1098,9 +1098,9 @@ function saveNilaiDraftLocal_() {
     };
     localStorage.setItem(key, JSON.stringify(payload));
     nilaiState.lastAutosaveAt = payload.savedAt;
-    setNilaiAutosaveInfo_('Autosave: tersimpan ' + new Date(payload.savedAt).toLocaleTimeString('id-ID'), '#2563eb');
+    setNilaiAutosaveInfo_('Autosave: tersimpan ' + new Date(payload.savedAt).toLocaleTimeString('id-ID'), '#1f6480');
   } catch (e) {
-    setNilaiAutosaveInfo_('Autosave: gagal menyimpan draft lokal', '#dc2626');
+    setNilaiAutosaveInfo_('Autosave: gagal menyimpan draft lokal', '#b93a31');
   }
 }
 
@@ -1110,7 +1110,7 @@ function clearNilaiDraftLocal_() {
   try { localStorage.removeItem(key); } catch (_) {}
   nilaiState.isDirty = false;
   nilaiState.lastAutosaveAt = 0;
-  setNilaiAutosaveInfo_('Autosave: tersinkron ke server', '#15803d');
+  setNilaiAutosaveInfo_('Autosave: tersinkron ke server', '#14613f');
 }
 
 function clearNilaiDraftManual_() {
@@ -1122,7 +1122,7 @@ function clearNilaiDraftManual_() {
 
   const draft = readNilaiDraftLocal_(nilaiState.kelas, nilaiState.mapel, nilaiState.tahun, nilaiState.semester);
   if (!draft) {
-    setNilaiAutosaveInfo_('Autosave: tidak ada draft lokal', '#6b7280');
+    setNilaiAutosaveInfo_('Autosave: tidak ada draft lokal', '#566761');
     if (typeof showSoftPopup === 'function') showSoftPopup('Info', 'Tidak ada draft lokal untuk dihapus');
     return;
   }
@@ -1133,7 +1133,7 @@ function clearNilaiDraftManual_() {
   try { localStorage.removeItem(key); } catch (_) {}
   nilaiState.lastAutosaveAt = 0;
   nilaiState.isDirty = false;
-  setNilaiAutosaveInfo_('Autosave: draft lokal dihapus', '#6b7280');
+  setNilaiAutosaveInfo_('Autosave: draft lokal dihapus', '#566761');
   if (typeof showSoftPopup === 'function') showSoftPopup('Draft Dihapus', 'Draft autosave lokal berhasil dihapus');
 }
 
@@ -1168,7 +1168,7 @@ function applyNilaiDraftToState_(draft, opts = {}) {
     setNilaiEditMode_(false);
     updateStatistikUI_nilai();
     const infoText = opts.infoText || ('Autosave: draft dipulihkan (' + restored + ' siswa)');
-    setNilaiAutosaveInfo_(infoText, '#92400e');
+    setNilaiAutosaveInfo_(infoText, '#7d4a05');
   }
 
   return restored;
@@ -1177,7 +1177,7 @@ function applyNilaiDraftToState_(draft, opts = {}) {
 function restoreNilaiDraftManual_() {
   const draft = readNilaiDraftLocal_(nilaiState.kelas, nilaiState.mapel, nilaiState.tahun, nilaiState.semester);
   if (!draft || !draft.rows?.length) {
-    setNilaiAutosaveInfo_('Autosave: tidak ada draft lokal', '#6b7280');
+    setNilaiAutosaveInfo_('Autosave: tidak ada draft lokal', '#566761');
     if (typeof showSoftPopup === 'function') showSoftPopup('Info', 'Tidak ada draft lokal untuk dipulihkan');
     return;
   }
@@ -1221,14 +1221,14 @@ function nilaiSnapshotSignature_(rows) {
 function maybeRestoreNilaiDraft_() {
   const draft = readNilaiDraftLocal_(nilaiState.kelas, nilaiState.mapel, nilaiState.tahun, nilaiState.semester);
   if (!draft || !draft.rows?.length) {
-    setNilaiAutosaveInfo_('Autosave: tidak ada draft lokal', '#6b7280');
+    setNilaiAutosaveInfo_('Autosave: tidak ada draft lokal', '#566761');
     return;
   }
 
   const currentSig = nilaiSnapshotSignature_(nilaiState.rows);
   const draftSig   = nilaiSnapshotSignature_(draft.rows);
   if (currentSig === draftSig) {
-    setNilaiAutosaveInfo_('Autosave: draft lokal sama dengan data saat ini', '#6b7280');
+    setNilaiAutosaveInfo_('Autosave: draft lokal sama dengan data saat ini', '#566761');
     return;
   }
 
@@ -1236,12 +1236,12 @@ function maybeRestoreNilaiDraft_() {
   const stamp = savedAt ? savedAt.toLocaleString('id-ID') : 'waktu tidak diketahui';
   const ok = confirm('Ditemukan autosave lokal (' + stamp + '). Pulihkan pengerjaan terakhir?');
   if (!ok) {
-    setNilaiAutosaveInfo_('Autosave: draft tersedia (belum dipulihkan)', '#b45309');
+    setNilaiAutosaveInfo_('Autosave: draft tersedia (belum dipulihkan)', '#a9690d');
     return;
   }
   const restored = applyNilaiDraftToState_(draft);
   if (!restored) {
-    setNilaiAutosaveInfo_('Autosave: draft tidak cocok dengan daftar siswa aktif', '#b45309');
+    setNilaiAutosaveInfo_('Autosave: draft tidak cocok dengan daftar siswa aktif', '#a9690d');
     return;
   }
   if (typeof showSoftPopup === 'function') {
@@ -1518,24 +1518,24 @@ function guruRenderKelolaSiswa_(kelas, rows) {
         '<td style="text-align:center">' + esc(r.nis) + '</td>' +
         '<td class="left">' + esc(r.nama) + '</td>' +
         '<td style="text-align:center">' + esc(r.jk) + '</td>' +
-        '<td style="text-align:center"><button class="ghost" style="font-size:12px;color:#dc2626" ' +
+        '<td style="text-align:center"><button class="ghost" style="font-size:12px;color:var(--t-b93a31,#b93a31)" ' +
           'onclick="guruHapusSiswaUI_(\'' + esc(kelas).replace(/'/g,"\\'") + '\', ' + r.rowNumber + ', \'' + esc(r.nama).replace(/'/g,"\\'") + '\')">🚪 Keluarkan</button></td>' +
         '</tr>';
     });
     tableHtml += '</tbody></table></div>';
   }
 
-  const formHtml = '<div style="border-top:1px solid #e5e7eb;padding-top:12px">' +
+  const formHtml = '<div style="border-top:1px solid var(--l-dfe8e5,#dfe8e5);padding-top:12px">' +
     '<div style="font-weight:600;font-size:13px;margin-bottom:8px">➕ Tambah Siswa ke ' + esc(kelas) + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">' +
       '<div><label style="font-size:11px;display:block;margin-bottom:3px">No Absen</label>' +
-        '<input id="gksNewNoAbsen" type="text" style="width:80px;padding:6px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:13px"></div>' +
+        '<input id="gksNewNoAbsen" type="text" style="width:80px;padding:6px 8px;border-radius:6px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px"></div>' +
       '<div><label style="font-size:11px;display:block;margin-bottom:3px">NIS</label>' +
-        '<input id="gksNewNis" type="text" style="width:110px;padding:6px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:13px"></div>' +
+        '<input id="gksNewNis" type="text" style="width:110px;padding:6px 8px;border-radius:6px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px"></div>' +
       '<div><label style="font-size:11px;display:block;margin-bottom:3px">Nama Lengkap</label>' +
-        '<input id="gksNewNama" type="text" style="width:220px;padding:6px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:13px"></div>' +
+        '<input id="gksNewNama" type="text" style="width:220px;padding:6px 8px;border-radius:6px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px"></div>' +
       '<div><label style="font-size:11px;display:block;margin-bottom:3px">JK</label>' +
-        '<select id="gksNewJk" style="padding:6px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:13px">' +
+        '<select id="gksNewJk" style="padding:6px 8px;border-radius:6px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px">' +
           '<option value="">-</option><option value="L">L</option><option value="P">P</option></select></div>' +
       '<button onclick="guruTambahSiswaUI_(\'' + esc(kelas).replace(/'/g,"\\'") + '\')" style="font-size:13px">💾 Tambah</button>' +
     '</div></div>';
@@ -1601,7 +1601,7 @@ function renderTabelNilai() {
     }
     const n = Number(val);
     if (lowCheck && n < kkm) {
-      return `<span title="Di bawah KKM (${kkm})" style="display:inline-block;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:999px;font-weight:700">${n.toFixed(2)}</span>`;
+      return `<span title="Di bawah KKM (${kkm})" style="display:inline-block;background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);padding:1px 5px;border-radius:999px;font-weight:700">${n.toFixed(2)}</span>`;
     }
     return n.toFixed(2);
   };
@@ -1640,7 +1640,7 @@ function renderTabelNilai() {
   }
 
   if (!nilaiState.rows.length) {
-    tbody.innerHTML = '<tr><td colspan="' + totalCols + '" style="padding:20px;color:#9ca3af;text-align:center">'
+    tbody.innerHTML = '<tr><td colspan="' + totalCols + '" style="padding:20px;color:var(--t-667871,#667871);text-align:center">'
       + '⚠️ Tidak ada data siswa untuk kelas <b>' + (nilaiState.kelas || '-') + '</b>. '
       + 'Pastikan siswa sudah diimport di tab <b>Jurnal → Import Siswa</b> '
       + 'dan email pengupload sesuai akun yang sedang login.</td></tr>';
@@ -1661,7 +1661,7 @@ function renderTabelNilai() {
     const fmtVal   = noteValueHtml(val, { lowCheck: true });
 
     if (isActive) {
-      const lowStyle = isLow ? 'background:#fef3c7;border-color:#f59e0b;' : '';
+      const lowStyle = isLow ? 'background:var(--b-fbefdc,#fbefdc);border-color:#c98a1d;' : '';
       return `<td class="ntd-inp">
         <input type="number" min="0" max="100" step="any" value="${valStr}" placeholder="-"
                onwheel="this.blur()"
@@ -1682,7 +1682,7 @@ function renderTabelNilai() {
     const n   = Number(val);
     const red = redBelowKKM && n < kkm;
     return `<td class="ntd-calc" id="${id}">
-      <span ${red ? `title="Di bawah KKM (${kkm})" style="display:inline-block;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:999px;font-weight:700"` : ''}>${n.toFixed(2)}</span>
+      <span ${red ? `title="Di bawah KKM (${kkm})" style="display:inline-block;background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);padding:1px 5px;border-radius:999px;font-weight:700"` : ''}>${n.toFixed(2)}</span>
     </td>`;
   };
 
@@ -1709,9 +1709,9 @@ function renderTabelNilai() {
         <th rowspan="2">PTS</th>
         <th rowspan="2">${pasPat}</th>
         ${showRata ? '<th rowspan="2">Rata Tugas</th><th rowspan="2">Rata UH</th>'
-          + `<th rowspan="2" style="background:#6b7280" title="Informasi saja — rata-rata dari Rata Tugas &amp; Rata UH (tidak dipakai di rumus Nilai Akhir Murni)">Rata Total ℹ️</th>` : ''}
-        <th rowspan="2" style="background:#4338ca" title="Otomatis (nilai murni, sebelum Katrol) — skema 50:50: (rata-rata semua Tugas, Tugas Kelompok, UH, PTS + ${pasPat}) ÷ 2">Nilai Akhir Murni ℹ️</th>
-        <th rowspan="2" style="background:#be123c" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Bila ada rapor semester lalu: stabil; naik 1 bila nilai lengkap dan nilai semester ini lebih tinggi (rapor lalu di atas 87 tetap stabil; tanda ↑). Maksimal 94; khusus kelas 8: terendah 77, maksimal 90.">Nilai Raport Katrol ℹ️</th>
+          + `<th rowspan="2" style="background:#566761" title="Informasi saja — rata-rata dari Rata Tugas &amp; Rata UH (tidak dipakai di rumus Nilai Akhir Murni)">Rata Total ℹ️</th>` : ''}
+        <th rowspan="2" style="background:#0f5b4a" title="Otomatis (nilai murni, sebelum Katrol) — skema 50:50: (rata-rata semua Tugas, Tugas Kelompok, UH, PTS + ${pasPat}) ÷ 2">Nilai Akhir Murni ℹ️</th>
+        <th rowspan="2" style="background:#1f6480" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Bila ada rapor semester lalu: stabil; naik 1 bila nilai lengkap dan nilai semester ini lebih tinggi (rapor lalu di atas 87 tetap stabil; tanda ↑). Maksimal 94; khusus kelas 8: terendah 77, maksimal 90.">Nilai Raport Katrol ℹ️</th>
       </tr>
       <tr>
         ${kompTh('tgs1')}${kompTh('tgs2')}${kompTh('tgs3')}
@@ -1822,7 +1822,7 @@ function _tandaiRaporLalu_(r, i) {
       + (r._turunLalu ? ' → dibatasi maks rapor lalu + 2' : '')
     : 'Belum ada rapor semester lalu di SAG untuk siswa ini';
   if (r._naikLalu && !el.querySelector('.naik-lalu'))
-    el.insertAdjacentHTML('beforeend', '<sup class="naik-lalu" style="color:#16a34a;font-weight:700"> ↑</sup>');
+    el.insertAdjacentHTML('beforeend', '<sup class="naik-lalu" style="color:var(--t-1f7a55,#1f7a55);font-weight:700"> ↑</sup>');
 }
 // Identik dengan _nilaiRaporFinal_ di api_nilai.js: bila ada rapor semester lalu,
 // Nilai Rapor = rapor lalu (stabil); +1 hanya bila siswa tuntas, rapor lalu ≤ 87,
@@ -1895,7 +1895,7 @@ function nilaiHitungKatrolBatch_UI() {
     // Row background
     const tr = document.getElementById('nilaiTr_' + i);
     if (tr) tr.style.background = (r.nilai_akhir !== null && !isNaN(r.nilai_akhir) && r.nilai_akhir < kkm)
-      ? '#fff0f0' : '';
+      ? '#fdf4f3' : '';
   });
 }
 
@@ -1936,10 +1936,10 @@ function nilaiOnInput(rowIdx, field, val) {
 // seluruh app (kartu Dashboard, legend Keterangan Predikat, baris siswa
 // di Riwayat Nilai) lewat field .border/.bg/.color di sini.
 const KKTP_BANDS_NILAI_UI_ = [
-  { min: 86, max: 100, kode: 'A', status: 'Sudah Mencapai Ketuntasan', color: '#166534', bg: '#dcfce7', border: '#22c55e' },
-  { min: 66, max: 85,  kode: 'B', status: 'Sudah Mencapai Ketuntasan', color: '#854d0e', bg: '#fef9c3', border: '#eab308' },
-  { min: 41, max: 65,  kode: 'C', status: 'Belum Mencapai Ketuntasan', color: '#9a3412', bg: '#ffedd5', border: '#f97316' },
-  { min: 0,  max: 40,  kode: 'D', status: 'Belum Mencapai Ketuntasan', color: '#991b1b', bg: '#fee2e2', border: '#ef4444' }
+  { min: 86, max: 100, kode: 'A', status: 'Sudah Mencapai Ketuntasan', color: 'var(--t-14613f,#14613f)', bg: 'var(--b-e0f1e7,#e0f1e7)', border: '#2f9464' },
+  { min: 66, max: 85,  kode: 'B', status: 'Sudah Mencapai Ketuntasan', color: 'var(--t-7d4a05,#7d4a05)', bg: 'var(--b-fbefdc,#fbefdc)', border: '#d2a526' },
+  { min: 41, max: 65,  kode: 'C', status: 'Belum Mencapai Ketuntasan', color: 'var(--t-7d4a05,#7d4a05)', bg: 'var(--b-fbeee2,#fbeee2)', border: '#c9692b' },
+  { min: 0,  max: 40,  kode: 'D', status: 'Belum Mencapai Ketuntasan', color: 'var(--t-8f2a22,#8f2a22)', bg: 'var(--b-fbe9e7,#fbe9e7)', border: '#cf4a40' }
 ];
 function _kktpBandDariNilai_(n) {
   // Array terurut DESCENDING (86,66,41,0) — band PERTAMA yang min-nya
@@ -1966,7 +1966,7 @@ function _fillStatCards_(prefix, vals, kkm) {
     [prefix + 'Rata', prefix + 'Max', prefix + 'Min', prefix + 'Tuntas', prefix + 'Belum', prefix + 'Kktp', prefix + 'KktpLabel']
       .forEach(id => setEl(id, '-'));
     const kktpEl = document.getElementById(prefix + 'Kktp');
-    if (kktpEl) kktpEl.style.color = '#6b7280';
+    if (kktpEl) kktpEl.style.color = 'var(--t-566761,#566761)';
     return;
   }
   const rata = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -2019,7 +2019,7 @@ function updateGrafikNilai_(vals, kkm) {
     { label: '90–100', min: 90,  max: 101 }
   ];
   const counts = ranges.map(r => vals.filter(v => v >= r.min && v < r.max).length);
-  const colors = ['#ef4444','#f97316','#3b82f6','#22c55e','#6C63FF'];
+  const colors = ['#cf4a40','#c9692b','#2b7391','#2f9464','#0f6b56'];
 
   if (_nilaiChart) _nilaiChart.destroy();
   _nilaiChart = new Chart(canvas, {
@@ -2216,7 +2216,7 @@ function setCetakReady_(ready) {
     statusEl.textContent = ready
       ? '✅ Preview terverifikasi — siap Print / Export'
       : '⚠️ Preview belum diverifikasi';
-    statusEl.style.color = ready ? '#15803d' : '#b45309';
+    statusEl.style.color = ready ? 'var(--t-14613f,#14613f)' : 'var(--t-a9690d,#a9690d)';
   }
 
   const btnPrint = document.getElementById('btnDoCetak');
@@ -2504,12 +2504,12 @@ function doCetakNilai(mode = 'print') {
       '.pg-wrap>thead>tr>td,.pg-wrap>tfoot>tr>td,.pg-wrap>tbody>tr>td{padding:0;border:none;vertical-align:top}' +
       '.pg-space{height:10mm}' +
       '*{margin:0;padding:0;box-sizing:border-box}' +
-      'body{font-family:Arial,sans-serif;font-size:11px;background:#fff;color:#000}' +
+      'body{font-family:Arial,sans-serif;font-size:11px;background:var(--b-fff,#fff);color:var(--t-000,#000)}' +
       // Padding layar = padding cetak, supaya tinggi yang diukur skrip
       // "muat 1 halaman" di bawah sama dengan hasil cetaknya.
       '.page{padding:0 14mm;width:' + pageW + 'mm;max-width:' + pageW + 'mm;margin:0 auto}' +
-      '.preview-note{max-width:' + pageW + 'mm;margin:12px auto 0;background:#fff7ed;border:1px solid #fdba74;' +
-      '  color:#9a3412;padding:10px 14px;border-radius:10px;font-size:12px}' +
+      '.preview-note{max-width:' + pageW + 'mm;margin:12px auto 0;background:var(--b-fdf6ef,#fdf6ef);border:1px solid var(--l-ecbd93,#ecbd93);' +
+      '  color:var(--t-7d4a05,#7d4a05);padding:10px 14px;border-radius:10px;font-size:12px}' +
       'h1{display:none}' +
       '.sekolah{text-align:center;font-size:13px;font-weight:700;margin-bottom:6px;letter-spacing:.5px}' +
       // width:100% + height:auto (bukan max-height+object-fit) supaya kop
@@ -2524,13 +2524,13 @@ function doCetakNilai(mode = 'print') {
       '.info-simple td{padding:1px 4px;vertical-align:top}' +
       '.info-simple .info-label{font-weight:700;white-space:nowrap;padding-right:4px}' +
       '.nilai{width:100%;table-layout:auto;border-collapse:collapse;margin-top:10px;font-size:11px}' +
-      '.nilai th,.nilai td{border:1px solid #555;padding:3px 5px;text-align:center;word-break:break-word}' +
-      '.nilai th{background:#dde0f0;font-weight:700}' +
+      '.nilai th,.nilai td{border:1px solid #566761;padding:3px 5px;text-align:center;word-break:break-word}' +
+      '.nilai th{background:var(--b-dfe8e5,#dfe8e5);font-weight:700}' +
       '.nilai thead{display:table-header-group}' +
       // Ulangi header tabel di setiap halaman cetak & jangan potong 1 baris jadi 2 halaman
       '.nilai tr{page-break-inside:avoid}' +
       '.nilai .tl{text-align:left;min-width:120px}' +
-      '.note-missing{color:#dc2626;font-weight:700}' +
+      '.note-missing{color:var(--t-b93a31,#b93a31);font-weight:700}' +
       // Blok tanda tangan jangan terbelah dua halaman (tanggal di hal. 1,
       // nama/NIP di hal. 2) — pindah utuh ke halaman berikutnya bila perlu.
       '.ttd{margin-top:28px;display:flex;justify-content:flex-end;padding-right:30px;' +
@@ -2539,9 +2539,9 @@ function doCetakNilai(mode = 'print') {
       '.garis{border-bottom:1px solid #000;margin:44px 0 4px}' +
       '.pb{page-break-after:always;height:0}' +
       '.no-print{margin:20px auto;text-align:center;display:block}' +
-      '.btn-pr{padding:10px 28px;background:#6C63FF;color:#fff;border:none;border-radius:8px;' +
+      '.btn-pr{padding:10px 28px;background:#0f6b56;color:#fff;border:none;border-radius:8px;' +
       '  cursor:pointer;font-size:14px;font-weight:600;margin:4px}' +
-      '.btn-pr.alt{background:#fff;color:#4f46e5;border:1px solid #6C63FF}' +
+      '.btn-pr.alt{background:var(--b-fff,#fff);color:var(--t-0f5b4a,#0f5b4a);border:1px solid #0f6b56}' +
       '.btn-pr:disabled{opacity:.6;cursor:wait}' +
       '@media print{' +
       '  .no-print{display:none!important}' +
@@ -2558,7 +2558,7 @@ function doCetakNilai(mode = 'print') {
       (isPreview ? '<div class="preview-note no-print"><b>Mode Preview</b> — Periksa data sebelum dibagikan ke siswa.</div>' : '') +
       pagesHtml +
       '<div class="no-print">' +
-        '<div id="fitNote" style="font-size:12px;color:#555;margin-bottom:8px"></div>' +
+        '<div id="fitNote" style="font-size:12px;color:var(--t-566761,#566761);margin-bottom:8px"></div>' +
         '<button class="btn-pr" onclick="window.print()">🖨️ ' + (isPreview ? 'Konfirmasi Cetak / Simpan PDF' : 'Cetak / Simpan sebagai PDF') + '</button>' +
         // Preview juga jadi pintu Export — sebelumnya jendela preview cuma
         // bisa print/PDF, sedangkan tombol Excel/Sheets di modal ikut
@@ -2985,7 +2985,7 @@ function loadAuditNilai() {
   google.script.run
     .withFailureHandler(function(err) {
       stopElapsed();
-      wrap.innerHTML = '<p style="color:#dc2626">❌ ' + err.message + '</p>';
+      wrap.innerHTML = '<p style="color:var(--t-b93a31,#b93a31)">❌ ' + err.message + '</p>';
     })
     .withSuccessHandler(function(data) {
       stopElapsed();
@@ -3000,7 +3000,7 @@ function loadAuditNilai() {
       data.forEach(function(r) {
         html += '<tr>'
           + '<td style="white-space:nowrap">' + r.timestamp + '</td>'
-          + '<td><span class="badge" style="background:#dbeafe;color:#1e40af">' + r.aksi + '</span></td>'
+          + '<td><span class="badge" style="background:var(--b-dbe9f1,#dbe9f1);color:var(--t-124a63,#124a63)">' + r.aksi + '</span></td>'
           + '<td>' + r.kelas + '</td>'
           + '<td>' + r.mapel + '</td>'
           + '<td>' + r.tahun + '</td>'

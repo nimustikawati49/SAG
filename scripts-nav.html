@@ -60,17 +60,8 @@ function sbGo_(tabId, extra) {
   closeSidebar_(); // auto-close overlay on mobile
 }
 
-/** Toggle sidebar collapse (desktop only — ≥900px) */
-function toggleSbCollapse_() {
-  // Collapse mode only applies on desktop; at tablet (768-900px) CSS handles it; mobile uses overlay
-  if (window.innerWidth < 900) return;
-  const sb = document.getElementById('appSidebar');
-  sb.classList.toggle('sb-collapsed');
-  const collapsed = sb.classList.contains('sb-collapsed');
-  localStorage.setItem('sbCollapsed', collapsed ? '1' : '0');
-  const icon = document.getElementById('sbCollapseIcon');
-  if (icon) icon.textContent = collapsed ? '▶' : '◀';
-}
+/** Kunci / lepas kunci sidebar (lihat scripts-tema.html) */
+function toggleSbCollapse_(){ if (window.tmKunciMenu_) tmKunciMenu_(); }
 
 /** Toggle a submenu group open/closed */
 function toggleSbGroup_(groupId) {
@@ -93,13 +84,6 @@ function restoreSidebarState_() {
   // Guard: run only once even if called from both DOMContentLoaded and fallback
   if (restoreSidebarState_._done) return;
   restoreSidebarState_._done = true;
-  // Restore collapse
-  if (localStorage.getItem('sbCollapsed') === '1') {
-    const sb = document.getElementById('appSidebar');
-    if (sb) sb.classList.add('sb-collapsed');
-    const icon = document.getElementById('sbCollapseIcon');
-    if (icon) icon.textContent = '▶';
-  }
   // Restore open groups
   let openGroups = [];
   try { openGroups = JSON.parse(localStorage.getItem('sbOpenGroups') || '[]'); } catch(e) {}
@@ -162,19 +146,19 @@ function openAkunModal_() {
   if (!m) {
     m = document.createElement('div');
     m.id = 'akunModal';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;' +
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(12,29,25,.55);display:none;' +
       'align-items:center;justify-content:center;z-index:1000002;padding:16px';
     m.innerHTML =
-      '<div class="akun-box" style="background:#fff;color:#1f2937;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;' +
+      '<div class="akun-box" style="background:var(--b-fff,#fff);color:var(--t-12211d,#12211d);width:100%;max-width:420px;max-height:90vh;overflow-y:auto;' +
         'border-radius:16px;padding:20px 20px 16px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-size:14px;line-height:1.55">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
           '<b style="font-size:16px">👤 Masuk dengan Akun Lain</b>' +
-          '<button type="button" onclick="closeAkunModal_()" aria-label="Tutup" style="background:#f3f4f6;color:#111;' +
+          '<button type="button" onclick="closeAkunModal_()" aria-label="Tutup" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-12211d,#12211d);' +
             'border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0">×</button>' +
         '</div>' +
         '<div style="font-size:12.5px;color:inherit;opacity:.72;margin-bottom:12px">Sedang masuk sebagai:<br>' +
-          '<b id="akunModalEmail" style="color:#4f46e5;word-break:break-all">—</b></div>' +
-        '<div style="font-size:12px;background:#fef3c7;color:#92400e;border-radius:10px;padding:9px 11px;margin-bottom:12px;line-height:1.55">' +
+          '<b id="akunModalEmail" style="color:var(--t-0f5b4a,#0f5b4a);word-break:break-all">—</b></div>' +
+        '<div style="font-size:12px;background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);border-radius:10px;padding:9px 11px;margin-bottom:12px;line-height:1.55">' +
           'SAG (Google Apps Script) <b>hanya bisa dibuka bila satu akun Google saja yang masuk</b> di browser. ' +
           'Kalau ada dua akun, muncul “Sorry, unable to open the file”. Di <b>HP &amp; Chromebook</b> akun tersimpan ' +
           'di perangkat sehingga tidak bisa dikeluarkan dari web — pakai <b>Tab Samaran</b>.</div>' +
@@ -182,10 +166,10 @@ function openAkunModal_() {
         // CARA 1 — Tab Samaran (paling pasti; satu-satunya cara di HP/Chromebook)
         '<div style="font-weight:700;font-size:13.5px;margin-bottom:6px">📱 Cara 1 — Tab Samaran (HP, Chromebook, laptop)</div>' +
         '<button type="button" id="akunBtnSalin" onclick="salinLinkSag_()" style="display:block;width:100%;' +
-          'background:#6C63FF;color:#fff;border:none;font-weight:700;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:14px">' +
+          'background:#0f6b56;color:#fff;border:none;font-weight:700;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:14px">' +
           '📋 Salin Link SAG</button>' +
         '<input id="akunLinkSag" readonly onclick="this.select()" style="width:100%;box-sizing:border-box;margin:6px 0 6px;' +
-          'font-size:11px;padding:6px 8px;border:1px solid #d1d5db;border-radius:8px;color:#374151;background:#f9fafb">' +
+          'font-size:11px;padding:6px 8px;border:1px solid var(--l-c8d5d0,#c8d5d0);border-radius:8px;color:var(--t-2f403a,#2f403a);background:var(--b-f6faf8,#f6faf8)">' +
         '<ol style="font-size:11.8px;color:inherit;opacity:.85;margin:0 0 14px;padding-left:18px;line-height:1.6">' +
           '<li>Di Chrome, buka menu <b>⋮</b> → <b>Tab Samaran baru</b> (Incognito). Di laptop: <b>Ctrl+Shift+N</b>.</li>' +
           '<li>Tempel link di kolom alamat, lalu buka.</li>' +
@@ -196,7 +180,7 @@ function openAkunModal_() {
         // CARA 2 — keluar dari semua akun (hanya efektif di laptop/PC biasa)
         '<div style="font-weight:700;font-size:13.5px;margin-bottom:6px">💻 Cara 2 — Keluar semua akun (laptop/PC)</div>' +
         '<a id="akunBtnKeluar" target="_top" rel="noopener" style="display:block;text-decoration:none;text-align:center;' +
-          'background:#fee2e2;color:#b91c1c;font-weight:700;padding:10px 14px;border-radius:10px;margin-bottom:6px">' +
+          'background:var(--b-fbe9e7,#fbe9e7);color:var(--t-8f2a22,#8f2a22);font-weight:700;padding:10px 14px;border-radius:10px;margin-bottom:6px">' +
           '🚪 Keluar &amp; Pilih Akun Lain</a>' +
         '<div style="font-size:11.5px;color:inherit;opacity:.72;margin:0 2px 2px;line-height:1.6">' +
           'Semua akun Google di browser ini keluar (Gmail, Drive, dll. ikut keluar), lalu masuk dengan <b>satu</b> akun. ' +
@@ -208,8 +192,8 @@ function openAkunModal_() {
   const box = m.querySelector('.akun-box');
   if (box) {
     const dark = document.body.classList.contains('dark');
-    box.style.background = dark ? '#1f2937' : '#fff';
-    box.style.color = dark ? '#e5e7eb' : '#1f2937';
+    box.style.background = dark ? '#12211d' : 'var(--b-fff,#fff)';
+    box.style.color = dark ? '#dfe8e5' : 'var(--t-12211d,#12211d)';
   }
   document.getElementById('akunModalEmail').textContent = window._currentUserEmail || '(belum terdeteksi)';
   document.getElementById('akunBtnKeluar').href = _urlKeluarAkun_();
@@ -372,15 +356,15 @@ if (document.readyState === 'interactive' || document.readyState === 'complete')
   banner.id = 'sessionWarnBanner';
   banner.style.cssText = [
     'display:none','position:fixed','bottom:24px','left:50%',
-    'transform:translateX(-50%)','background:#fef3c7','color:#92400e',
-    'border:1.5px solid #f59e0b','border-radius:12px','padding:12px 20px',
+    'transform:translateX(-50%)','background:var(--b-fbefdc,#fbefdc)','color:var(--t-7d4a05,#7d4a05)',
+    'border:1.5px solid #c98a1d','border-radius:12px','padding:12px 20px',
     'font-size:14px','font-weight:600','box-shadow:0 8px 24px rgba(0,0,0,.15)',
     'z-index:999999','display:none','align-items:center','gap:12px','max-width:90vw'
   ].join(';');
   banner.innerHTML =
     '<span>⚠️ Sesi hampir berakhir. Lanjutkan aktivitas?</span>' +
     '<button onclick="resetIdleTimer_()" style="' +
-      'background:#f59e0b;color:#fff;border:none;border-radius:8px;' +
+      'background:#c98a1d;color:#fff;border:none;border-radius:8px;' +
       'padding:6px 14px;cursor:pointer;font-weight:700">Tetap Aktif</button>';
   document.body.appendChild(banner);
 
@@ -441,14 +425,14 @@ function loadBackupTriggerStatus() {
       const el = document.getElementById('backupTriggerStatus');
       if (!el) return;
       if (res && res.active) {
-        el.innerHTML = '<span style="color:#059669;font-weight:700">✅ Trigger aktif — backup berjalan tiap malam pukul 01:00</span>';
+        el.innerHTML = '<span style="color:var(--t-1f7a55,#1f7a55);font-weight:700">✅ Trigger aktif — backup berjalan tiap malam pukul 01:00</span>';
       } else {
-        el.innerHTML = '<span style="color:#dc2626;font-weight:700">⛔ Trigger belum diaktifkan</span>';
+        el.innerHTML = '<span style="color:var(--t-b93a31,#b93a31);font-weight:700">⛔ Trigger belum diaktifkan</span>';
       }
     })
     .withFailureHandler(function(err) {
       const el = document.getElementById('backupTriggerStatus');
-      if (el) el.innerHTML = '<span style="color:#6b7280">\u26A0\uFE0F Gagal cek status backup</span>';
+      if (el) el.innerHTML = '<span style="color:var(--t-566761,#566761)">\u26A0\uFE0F Gagal cek status backup</span>';
       console.warn('[GAS] getBackupTriggerStatus:', err && err.message || err);
     })
     .getBackupTriggerStatus();
@@ -495,14 +479,14 @@ function loadReminderTriggerStatus() {
       const el = document.getElementById('reminderTriggerStatus');
       if (!el) return;
       if (res && res.active) {
-        el.innerHTML = '<span style="color:#059669;font-weight:700">✅ Trigger aktif — reminder dikirim tiap pagi pukul 07:00</span>';
+        el.innerHTML = '<span style="color:var(--t-1f7a55,#1f7a55);font-weight:700">✅ Trigger aktif — reminder dikirim tiap pagi pukul 07:00</span>';
       } else {
-        el.innerHTML = '<span style="color:#dc2626;font-weight:700">⛔ Trigger belum diaktifkan</span>';
+        el.innerHTML = '<span style="color:var(--t-b93a31,#b93a31);font-weight:700">⛔ Trigger belum diaktifkan</span>';
       }
     })
     .withFailureHandler(function(err) {
       const el = document.getElementById('reminderTriggerStatus');
-      if (el) el.innerHTML = '<span style="color:#6b7280">\u26A0\uFE0F Gagal cek status reminder</span>';
+      if (el) el.innerHTML = '<span style="color:var(--t-566761,#566761)">\u26A0\uFE0F Gagal cek status reminder</span>';
       console.warn('[GAS] getReminderTriggerStatus:', err && err.message || err);
     })
     .getReminderTriggerStatus();

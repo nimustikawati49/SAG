@@ -201,7 +201,7 @@
       <span class="sb-label">Notifikasi</span>
       <span id="notifBadge" style="
         display:none;position:absolute;top:6px;right:10px;
-        background:#ef4444;color:#fff;font-size:10px;font-weight:700;
+        background:#cf4a40;color:#fff;font-size:10px;font-weight:700;
         border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center
       ">0</span>
     </button>
@@ -274,8 +274,8 @@
       <span id="metaGuru"></span>
       <span id="badgeSuperAdmin" style="
             display:none;
-            background:#facc15;
-            color:#92400e;
+            background:#dba63c;
+            color:var(--t-7d4a05,#7d4a05);
             font-weight:700;
             padding:4px 10px;
             border-radius:999px;
@@ -287,13 +287,13 @@
       <span id="licenseBadge"
       style="
         display:none;
-        background:#fef3c7;
-        color:#92400e;
+        background:var(--b-fbefdc,#fbefdc);
+        color:var(--t-7d4a05,#7d4a05);
         font-weight:700;
         padding:4px 10px;
         border-radius:999px;
         font-size:12px;
-        box-shadow:0 6px 14px rgba(250,204,21,.45)
+        box-shadow:0 6px 14px rgba(219,166,60,.45)
       ">
       </span>
     </div>
@@ -314,7 +314,7 @@
 ">
   <div style="
     position:relative;
-    background:#fff;
+    background:var(--b-fff,#fff);
     width:90%;
     max-width:560px;
     border-radius:16px;
@@ -327,8 +327,8 @@
         position:absolute;
         top:14px;
         right:14px;
-        background:#eef2ff;
-        color:#4338ca;
+        background:var(--b-eef6f3,#eef6f3);
+        color:var(--t-0f5b4a,#0f5b4a);
         border:none;
         border-radius:50%;
         width:32px;
@@ -339,9 +339,9 @@
       ">×</button>
     <h2 style="margin-top:0">📖 Panduan Penggunaan</h2>
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-      <button onclick="switchPanduan_('guru')" id="panduanBtnGuru" style="background:#ede9fe;color:#4338ca;border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:600">👨‍🏫 Guru</button>
-      <button onclick="switchPanduan_('kepsek')" id="panduanBtnKepsek" style="background:#f3f4f6;color:#374151;border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">🏫 Kepsek</button>
-      <button onclick="switchPanduan_('superadmin')" id="panduanBtnSA" style="background:#f3f4f6;color:#374151;border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">👑 SuperAdmin</button>
+      <button onclick="switchPanduan_('guru')" id="panduanBtnGuru" style="background:var(--b-e2f0eb,#e2f0eb);color:var(--t-0f5b4a,#0f5b4a);border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:600">👨‍🏫 Guru</button>
+      <button onclick="switchPanduan_('kepsek')" id="panduanBtnKepsek" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">🏫 Kepsek</button>
+      <button onclick="switchPanduan_('superadmin')" id="panduanBtnSA" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">👑 SuperAdmin</button>
     </div>
     <div id="panduanGuru">
     <ol style="line-height:1.7;font-size:14px">
@@ -429,10 +429,10 @@
 
 <!-- ===== MODAL: DETAIL JURNAL GURU WALI (KEPSEK) ===== -->
 <div id="rgwDetailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99995;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto">
-  <div style="background:#fff;width:95%;max-width:760px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
+  <div style="background:var(--b-fff,#fff);width:95%;max-width:760px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
-      <h3 style="margin:0">📘 Jurnal Pendampingan: <span id="rgwDetailNama" style="color:#6C63FF"></span></h3>
-      <button onclick="closeRgwDetailModal_()" style="background:#f3f4f6;color:#374151;box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
+      <h3 style="margin:0">📘 Jurnal Pendampingan: <span id="rgwDetailNama" style="color:var(--t-0f6b56,#0f6b56)"></span></h3>
+      <button onclick="closeRgwDetailModal_()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
     </div>
     <div id="rgwDetailBody"><p class="muted">⏳ Memuat...</p></div>
   </div>
@@ -448,7 +448,7 @@
       <h2 style="margin:0">📝 Catatan Khusus Siswa Binaan</h2>
       <p class="muted" style="margin:4px 0 0;font-size:13px">Catat perilaku, prestasi, atau informasi penting — hanya untuk siswa binaan Anda.</p>
     </div>
-    <button onclick="openCatatanModal()" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer">+ Tambah Catatan</button>
+    <button onclick="openCatatanModal()" style="background:linear-gradient(135deg,#c98a1d,#dba63c);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer">+ Tambah Catatan</button>
   </div>
   <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px">
     <select id="catatanKelasSelect" onchange="loadCatatanByKelas()" style="flex:1;max-width:220px">
@@ -463,91 +463,48 @@
 <!-- ====================DASHBOARD============ -->
 <div id="dashboard" class="card tab" data-tabid="dashboard" style="display:none">
 
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:8px">
-    <h2 style="margin:0">📊 Dashboard</h2>
-    <span id="dashSyncTime" style="font-size:11px;color:#9ca3af"></span>
-  </div>
+  
 
-  <!-- ===== PANDUAN DASHBOARD =====
-       Halaman ringkasan — hampir semua angka di sini DITURUNKAN dari
-       JURNAL + ABSENSI yang sudah diisi guru di tab "Jurnal Saya", bukan
-       diisi manual di sini. Kartu ini murni teks bantuan, tidak memanggil
-       server mana pun. -->
-  <details class="card" style="background:#f8fafc;border-left:6px solid #6366f1;margin-bottom:16px" data-remember="dashPanduan">
-    <summary style="cursor:pointer;font-weight:700;font-size:14px">📌 Cara Membaca Dashboard</summary>
-    <ol style="margin:8px 0 0 18px;font-size:13px;line-height:1.7">
-      <li>Kartu <b>KPI</b> (Total Jurnal, Total Kelas, Rata-rata Hadir, Kelas Risiko) dihitung dari jurnal &amp; absensi dalam rentang tanggal <b>Dari – Sampai</b> di bawah — ubah rentangnya lalu klik <b>Terapkan</b> untuk memfilter ulang.</li>
-      <li><b>Kelas Risiko</b> = kelas dengan rata-rata kehadiran di bawah 80% pada rentang tanggal terpilih — cek kelas ini lebih dulu kalau ada.</li>
-      <li><b>🔎 Siswa Berpotensi Belum Ada Nilai</b> &amp; <b>📊 Ketuntasan Kelas</b> di bawah dihitung dari data Input Nilai, terpisah dari rentang tanggal KPI di atas (selalu mengikuti tahun pelajaran &amp; semester aktif).</li>
-      <li>Tahun pelajaran &amp; semester yang dipakai selalu mengikuti periode aktif di tab <b>⚙️ Pengaturan</b> — tidak perlu dipilih ulang di sini.</li>
-    </ol>
-  </details>
-
-  <!-- JADWAL MENGAJAR — jadwal hari ini s.d. akhir minggu, diambil dari
-       JADWAL_SEMESTER (diisi lewat tab Pengaturan). Kosong = guru belum
-       mengisi jadwal mengajarnya. -->
-  <div class="card" style="margin-top:24px">
-    <h3>📅 Jadwal Mengajar</h3>
-    <div id="jadwalGridContainer">
-      <p class="muted">⏳ Memuat jadwal...</p>
+  <!-- PANEL UTAMA — KPI dan jadwal mengajar menjadi satu. Semua id lama
+       (kpiJurnal, dashDari, metaKelas, jadwalGridContainer, dst.) tetap,
+       jadi fungsi pemuat datanya tidak berubah. -->
+  <section class="tm-panel" aria-label="Ringkasan dan jadwal mengajar">
+    <div class="tm-hero">
+      <div class="tm-hero-top">
+        <div>
+          <h2 id="tmSapa">Dashboard</h2>
+          <p id="tmTanggal"></p>
+        </div>
+        <div class="tm-rentang">
+          <label>Dari <input type="date" id="dashDari"></label>
+          <label>Sampai <input type="date" id="dashSampai"></label>
+          <button type="button" onclick="loadDashboardV4()">Terapkan</button>
+        </div>
+      </div>
+      <div class="tm-kpi">
+        <div class="tm-k"><div class="label">Total Jurnal</div><div class="value" id="kpiJurnal">0</div></div>
+        <div class="tm-k"><div class="label">Total Kelas</div><div class="value" id="kpiKelas">0</div></div>
+        <div class="tm-k"><div class="label">Rata-rata Hadir</div><div class="value" id="kpiRata">0%</div></div>
+        <div class="tm-k tm-k-risiko"><div class="label">Kelas Risiko</div><div class="value" id="kpiRisiko">0</div></div>
+        <div class="tm-k"><div class="label">Kelas Diampu</div><div class="value" id="metaKelas">0</div></div>
+        <div class="tm-k"><div class="label">Total Siswa</div><div class="value" id="metaSiswa">0</div></div>
+      </div>
+      <div class="tm-hero-kaki"><span class="muted" id="dashKpiLoadingText"></span><span id="dashSyncTime"></span></div>
     </div>
-  </div>
-
-  <!-- PROFILE SUMMARY — jumlah kelas & siswa yang diampu guru ini,
-       diambil dari data siswa/kelas yang sudah diupload di tab Pengaturan. -->
-  <div class="profile-summary">
-    <div class="profile-card">
-      <div class="profile-title">📚 Kelas Diampu</div>
-      <div class="profile-value" id="metaKelas">0</div>
+    <div class="tm-jadwal">
+      <div class="tm-jadwal-top">
+        <h3>Jadwal Mengajar</h3>
+        <span id="jwInfo" class="tm-jw-info"></span>
+        <div class="tm-jw-alat" id="jwAlat"></div>
+      </div>
+      <div id="jadwalGridContainer">
+        <p class="muted">⏳ Memuat jadwal...</p>
+      </div>
     </div>
+  </section>
 
-    <div class="profile-card">
-      <div class="profile-title">👨‍🎓 Total Siswa</div>
-      <div class="profile-value" id="metaSiswa">0</div>
-    </div>
-  </div>
-
-  <!-- FILTER (tahun/semester selalu mengikuti periode aktif di Setting, tidak perlu dipilih ulang di sini) -->
-  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px">
-    <div>
-      <label>Dari</label>
-      <input type="date" id="dashDari">
-    </div>
-    <div>
-      <label>Sampai</label>
-      <input type="date" id="dashSampai">
-    </div>
-    <div style="align-self:end">
-      <button onclick="loadDashboardV4()">🔎 Terapkan</button>
-    </div>
-  </div>
-
-  <!-- KPI CARDS — lihat "Cara Membaca Dashboard" di atas untuk arti tiap kartu. -->
-  <p class="muted" id="dashKpiLoadingText" style="font-size:12px;margin:0 0 6px"></p>
-  <div class="grid-dashboard">
-    <div class="card stat blue">
-      <div class="label">📘 Total Jurnal</div>
-      <div class="value" id="kpiJurnal">0</div>
-    </div>
-
-    <div class="card stat orange">
-      <div class="label">🏫 Total Kelas</div>
-      <div class="value" id="kpiKelas">0</div>
-    </div>
-
-    <div class="card stat green">
-      <div class="label">📊 Rata-rata Hadir</div>
-      <div class="value" id="kpiRata">0%</div>
-    </div>
-
-    <div class="card stat red">
-      <div class="label">⚠️ Kelas Risiko</div>
-      <div class="value" id="kpiRisiko">0</div>
-    </div>
-  </div>
-
-
-  <!-- ===== KPI SISWA BERPOTENSI BELUM ADA NILAI =====
+  
+<!-- ===== KPI SISWA BERPOTENSI BELUM ADA NILAI =====
        Deteksi dini siswa dengan ≥2 komponen nilai (Tugas Mandiri/Kelompok,
        UH1-3, PTS, ASAS/ASAT) yang masih kosong PADAHAL sudah diisi untuk
        siswa lain di kelas+mapel yang sama (relatif, bukan absolut) —
@@ -577,23 +534,39 @@
     </div>
     <div id="ketuntasanPredikatBox"><p class="muted">Klik "Muat" untuk menampilkan.</p></div>
 
-    <details style="margin-top:14px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px" data-remember="dashKeteranganPredikat">
-      <summary style="cursor:pointer;font-weight:600;font-size:13px;color:#4338ca">ℹ️ Keterangan Predikat & Rentang Nilai</summary>
+    <details style="margin-top:14px;background:var(--b-f6faf8,#f6faf8);border:1px solid var(--l-dfe8e5,#dfe8e5);border-radius:10px;padding:10px 14px" data-remember="dashKeteranganPredikat">
+      <summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--t-0f5b4a,#0f5b4a)">ℹ️ Keterangan Predikat & Rentang Nilai</summary>
       <p class="muted" style="font-size:11px;margin:8px 0 0">Rentang predikat A-D di bawah ini <b>baku/tetap</b>, tidak mengikuti KKM yang Anda atur sendiri di Pengaturan Nilai — dua ukuran yang berbeda, dipakai untuk tujuan berbeda juga (predikat = status ketuntasan KKTP, KKM = batas nilai per mapel).</p>
       <div class="table-wrap" style="margin-top:10px">
         <table style="font-size:12.5px">
           <thead><tr><th>Rentang Nilai</th><th>Predikat</th><th>Status Ketuntasan</th><th style="text-align:left">Tindak Lanjut &amp; Intervensi Guru</th></tr></thead>
           <tbody>
-            <tr><td style="text-align:center;border-left:5px solid #22c55e">86 – 100</td><td style="text-align:center"><b>A</b></td><td>Sudah Mencapai Ketuntasan</td><td class="left">Diberikan pengayaan (misal: analisis data tingkat lanjut atau rumus logika kompleks).</td></tr>
-            <tr><td style="text-align:center;border-left:5px solid #eab308">66 – 85</td><td style="text-align:center"><b>B</b></td><td>Sudah Mencapai Ketuntasan</td><td class="left">Tidak perlu remedial, dapat melanjutkan ke materi berikutnya.</td></tr>
-            <tr><td style="text-align:center;border-left:5px solid #f97316">41 – 65</td><td style="text-align:center"><b>C</b></td><td>Belum Mencapai Ketuntasan</td><td class="left">Remedial pada bagian tertentu (misal: hanya pada teknik visualisasi grafik saja).</td></tr>
-            <tr><td style="text-align:center;border-left:5px solid #ef4444">0 – 40</td><td style="text-align:center"><b>D</b></td><td>Belum Mencapai Ketuntasan</td><td class="left">Remedial di seluruh bagian (pemahaman rumus dasar dan pembuatan grafik).</td></tr>
+            <tr><td style="text-align:center;border-left:5px solid #2f9464">86 – 100</td><td style="text-align:center"><b>A</b></td><td>Sudah Mencapai Ketuntasan</td><td class="left">Diberikan pengayaan (misal: analisis data tingkat lanjut atau rumus logika kompleks).</td></tr>
+            <tr><td style="text-align:center;border-left:5px solid #d2a526">66 – 85</td><td style="text-align:center"><b>B</b></td><td>Sudah Mencapai Ketuntasan</td><td class="left">Tidak perlu remedial, dapat melanjutkan ke materi berikutnya.</td></tr>
+            <tr><td style="text-align:center;border-left:5px solid #c9692b">41 – 65</td><td style="text-align:center"><b>C</b></td><td>Belum Mencapai Ketuntasan</td><td class="left">Remedial pada bagian tertentu (misal: hanya pada teknik visualisasi grafik saja).</td></tr>
+            <tr><td style="text-align:center;border-left:5px solid #cf4a40">0 – 40</td><td style="text-align:center"><b>D</b></td><td>Belum Mencapai Ketuntasan</td><td class="left">Remedial di seluruh bagian (pemahaman rumus dasar dan pembuatan grafik).</td></tr>
           </tbody>
         </table>
       </div>
     </details>
   </details>
 
+<!-- ===== PANDUAN DASHBOARD =====
+       Halaman ringkasan — hampir semua angka di sini DITURUNKAN dari
+       JURNAL + ABSENSI yang sudah diisi guru di tab "Jurnal Saya", bukan
+       diisi manual di sini. Kartu ini murni teks bantuan, tidak memanggil
+       server mana pun. -->
+  <details class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #0f6b56;margin-bottom:16px" data-remember="dashPanduan">
+    <summary style="cursor:pointer;font-weight:700;font-size:14px">📌 Cara Membaca Dashboard</summary>
+    <ol style="margin:8px 0 0 18px;font-size:13px;line-height:1.7">
+      <li>Kartu <b>KPI</b> (Total Jurnal, Total Kelas, Rata-rata Hadir, Kelas Risiko) dihitung dari jurnal &amp; absensi dalam rentang tanggal <b>Dari – Sampai</b> di bawah — ubah rentangnya lalu klik <b>Terapkan</b> untuk memfilter ulang.</li>
+      <li><b>Kelas Risiko</b> = kelas dengan rata-rata kehadiran di bawah 80% pada rentang tanggal terpilih — cek kelas ini lebih dulu kalau ada.</li>
+      <li><b>🔎 Siswa Berpotensi Belum Ada Nilai</b> &amp; <b>📊 Ketuntasan Kelas</b> di bawah dihitung dari data Input Nilai, terpisah dari rentang tanggal KPI di atas (selalu mengikuti tahun pelajaran &amp; semester aktif).</li>
+      <li>Tahun pelajaran &amp; semester yang dipakai selalu mengikuti periode aktif di tab <b>⚙️ Pengaturan</b> — tidak perlu dipilih ulang di sini.</li>
+    </ol>
+  </details>
+
+  
 </div>
 
 
@@ -604,7 +577,7 @@
        dipilih (diambil dari data siswa yang diupload di tab Pengaturan). -->
   <div class="card tab" id="jurnalku" data-tabid="jurnalku" style="display:none">
     <h3>Jurnalku</h3>
-    <div class="card" style="background:#f8fafc;border-left:6px solid #6366f1;margin-bottom:14px">
+    <div class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #0f6b56;margin-bottom:14px">
       <h4 style="margin-top:0">📌 Cara Mengisi Jurnal</h4>
       <ol style="margin:8px 0 0 18px;font-size:13px;line-height:1.7">
         <li>Isi <b>Tanggal</b> &amp; pilih <b>Kelas</b> — daftar siswa kelas itu otomatis muncul di tabel Absensi Kehadiran.</li>
@@ -622,7 +595,7 @@
       <small class="helper">📋 Ada jurnal kelas lain (tingkat sama) yang bisa disalin:</small>
       <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
         <select id="salinJurnalSelect" style="flex:1;min-width:200px"></select>
-        <button type="button" onclick="salinJurnalDariKelasLain_()" style="font-size:12px;padding:8px 14px;border-radius:8px;background:#eef2ff;color:#4338ca;box-shadow:none;font-weight:600">📋 Salin</button>
+        <button type="button" onclick="salinJurnalDariKelasLain_()" style="font-size:12px;padding:8px 14px;border-radius:8px;background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);box-shadow:none;font-weight:600">📋 Salin</button>
       </div>
     </div>
     <label>Jam Mulai - Selesai</label>
@@ -634,7 +607,7 @@
     <small class="helper" id="jamAutoInfo">Otomatis terisi dari Jadwal Mengajar begitu Kelas dipilih — boleh diubah kalau ada penyesuaian.</small>
     <label>Pertemuan Ke</label>
     <select id="pertemuan"></select>
-    <label style="display:flex;align-items:center;justify-content:space-between">Materi <button type="button" onclick="openTemplateJurnal_()" style="font-size:11px;padding:4px 10px;border-radius:8px;background:#eef2ff;color:#4338ca;box-shadow:none;font-weight:600">📋 Pilih Template</button></label>
+    <label style="display:flex;align-items:center;justify-content:space-between">Materi <button type="button" onclick="openTemplateJurnal_()" style="font-size:11px;padding:4px 10px;border-radius:8px;background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);box-shadow:none;font-weight:600">📋 Pilih Template</button></label>
     <textarea id="materi"></textarea>
     <small class="helper">Bisa diisi teks atau link</small>
     <label>Tujuan</label>
@@ -665,7 +638,7 @@
         <div id="existingFotoBox" style="display:none"></div>
         <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px">
           <div class="gw-foto-slot" style="width:120px;height:90px;position:relative;flex-shrink:0">
-            <label for="foto1" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed #c7d2fe;border-radius:12px;cursor:pointer;overflow:hidden;background:#f5f3ff;transition:border-color .2s">
+            <label for="foto1" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed var(--l-bfe0d5,#bfe0d5);border-radius:12px;cursor:pointer;overflow:hidden;background:var(--b-eef6f3,#eef6f3);transition:border-color .2s">
               <div id="fotoPlaceholder1" style="font-size:30px;opacity:.4">📷</div>
               <img id="fotoPreview1" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:10px" alt="Preview foto 1">
               <input type="file" id="foto1" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="previewFotoInput(this,'fotoPreview1','fotoPlaceholder1')">
@@ -675,7 +648,7 @@
             </label>
           </div>
           <div class="gw-foto-slot" style="width:120px;height:90px;position:relative;flex-shrink:0">
-            <label for="foto2" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed #c7d2fe;border-radius:12px;cursor:pointer;overflow:hidden;background:#f5f3ff;transition:border-color .2s">
+            <label for="foto2" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed var(--l-bfe0d5,#bfe0d5);border-radius:12px;cursor:pointer;overflow:hidden;background:var(--b-eef6f3,#eef6f3);transition:border-color .2s">
               <div id="fotoPlaceholder2" style="font-size:30px;opacity:.4">📷</div>
               <img id="fotoPreview2" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:10px" alt="Preview foto 2">
               <input type="file" id="foto2" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="previewFotoInput(this,'fotoPreview2','fotoPlaceholder2')">
@@ -685,7 +658,7 @@
             </label>
           </div>
           <div class="gw-foto-slot" style="width:120px;height:90px;position:relative;flex-shrink:0">
-            <label for="foto3" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed #c7d2fe;border-radius:12px;cursor:pointer;overflow:hidden;background:#f5f3ff;transition:border-color .2s">
+            <label for="foto3" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed var(--l-bfe0d5,#bfe0d5);border-radius:12px;cursor:pointer;overflow:hidden;background:var(--b-eef6f3,#eef6f3);transition:border-color .2s">
               <div id="fotoPlaceholder3" style="font-size:30px;opacity:.4">📷</div>
               <img id="fotoPreview3" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:10px" alt="Preview foto 3">
               <input type="file" id="foto3" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="previewFotoInput(this,'fotoPreview3','fotoPlaceholder3')">
@@ -706,7 +679,7 @@
           Contoh: respon siswa, kendala waktu, rencana perbaikan.
         </small>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button id="btnBatalEditJurnal" onclick="batalEditJurnal_()" style="display:none;background:#f3f4f6;color:#374151;box-shadow:none">↩️ Batal</button>
+      <button id="btnBatalEditJurnal" onclick="batalEditJurnal_()" style="display:none;background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);box-shadow:none">↩️ Batal</button>
       <button id="btnSimpanJurnal" onclick="simpan()">💾 Simpan Jurnal</button>
     </div>
         <div id="progressWrap">
@@ -987,7 +960,7 @@
     <p class="muted" style="font-size:12.5px;margin:0 0 14px">Menu khusus untuk guru yang menjabat WALI KELAS — terpisah dari "Jurnalku" biasa. Di sini Anda mendata sampai 20 "siswa binaan" (siswa perwalian) dan mencatat perkembangan/bimbingan mereka, bukan jurnal mengajar mapel harian.</p>
 
     <!-- 1. INFO GURU WALI -->
-    <div class="card" style="background:#f8fafc;border-left:6px solid #6C63FF;margin-bottom:18px">
+    <div class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #0f6b56;margin-bottom:18px">
       <h4 style="margin-top:0">📋 Informasi Guru Wali</h4>
       <div class="profile-summary">
         <div class="profile-card">
@@ -1008,8 +981,8 @@
     <!-- 1b. IMPORT SISWA BINAAN — dibuat collapsible (details/summary),
          cukup dipakai 1x saat setup awal daftar siswa binaan, jadi tidak
          perlu selalu terbuka mengganggu tampilan tab Guru Wali sehari-hari. -->
-    <details class="card" style="margin-bottom:18px;background:#f8fafc;border-left:6px solid #22c55e" data-remember="waliImportBinaan">
-      <summary style="cursor:pointer;font-weight:700;font-size:15px;color:#166534">📊 Import Data Siswa Binaan <span class="muted" style="font-weight:400;font-size:12px">(klik untuk buka — cukup sekali saat setup awal)</span></summary>
+    <details class="card" style="margin-bottom:18px;background:var(--b-f6faf8,#f6faf8);border-left:6px solid #2f9464" data-remember="waliImportBinaan">
+      <summary style="cursor:pointer;font-weight:700;font-size:15px;color:var(--t-14613f,#14613f)">📊 Import Data Siswa Binaan <span class="muted" style="font-weight:400;font-size:12px">(klik untuk buka — cukup sekali saat setup awal)</span></summary>
       <p class="muted" style="margin-top:14px">
         Download template, isi data siswa, lalu upload kembali.
         Maksimal <b>20 siswa</b> per guru wali.<br>
@@ -1045,10 +1018,10 @@
         </button>
       </div>
 
-      <hr style="margin:20px 0;border:none;border-top:1px dashed #cbd5e1">
+      <hr style="margin:20px 0;border:none;border-top:1px dashed var(--l-c8d5d0,#c8d5d0)">
 
       <!-- Ambil dari Data Siswa yang sudah ada, tanpa upload ulang -->
-      <div style="background:#fff;border:1px dashed #a5b4fc;border-radius:12px;padding:16px">
+      <div style="background:var(--b-fff,#fff);border:1px dashed var(--l-a9d3c5,#a9d3c5);border-radius:12px;padding:16px">
         <h4 style="margin-top:0">🔁 Ambil dari Data Siswa yang Sudah Ada</h4>
         <p class="muted" style="margin-top:0;font-size:13px">
           Sudah upload roster kelas lewat <b>Data Siswa</b> di tab Setting? Pilih kelasnya di sini,
@@ -1062,7 +1035,7 @@
           <button class="ghost" onclick="loadKelasUntukImportBinaan()">🔄 Muat Daftar Kelas</button>
           <span id="binaanImportCounter" class="muted" style="font-size:12px"></span>
         </div>
-        <div id="binaanImportSiswaList" style="max-height:220px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:8px;padding:8px;display:none"></div>
+        <div id="binaanImportSiswaList" style="max-height:220px;overflow-y:auto;border:1px solid var(--l-dfe8e5,#dfe8e5);border-radius:8px;padding:8px;display:none"></div>
         <div class="action-row" style="margin-top:12px">
           <button id="btnAmbilSiswaBinaan" onclick="ambilSiswaBinaanDariKelas()" disabled>
             📥 Ambil Siswa Terpilih
@@ -1109,7 +1082,7 @@
     <div class="card" style="margin-bottom:18px">
       <h4 style="margin-top:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
         📝 Form Input Jurnal Pendampingan
-        <button type="button" onclick="salinJurnalWaliTerakhir_()" style="font-size:12px;padding:6px 12px;border-radius:8px;background:#eef2ff;color:#4338ca;box-shadow:none;font-weight:600">📋 Salin dari Entri Terakhir</button>
+        <button type="button" onclick="salinJurnalWaliTerakhir_()" style="font-size:12px;padding:6px 12px;border-radius:8px;background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);box-shadow:none;font-weight:600">📋 Salin dari Entri Terakhir</button>
       </h4>
 
       <!-- Siswa binaan yang didampingi — digabung dari fitur Catatan Murid
@@ -1119,7 +1092,7 @@
            dicentang, tidak perlu tombol toggle terpisah). -->
       <div style="margin-bottom:16px">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
-          <label style="margin:0">Siswa Binaan yang Didampingi <span style="color:#ef4444">*</span></label>
+          <label style="margin:0">Siswa Binaan yang Didampingi <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
           <div style="display:flex;align-items:center;gap:8px">
             <span id="gwSiswaCounter" class="muted" style="font-size:12px"></span>
             <button type="button" class="ghost" id="gwMuatUlangBtn"
@@ -1129,7 +1102,7 @@
         <small class="helper">Centang 1 siswa untuk pendampingan individu, atau lebih dari 1 untuk kelompok (didampingi bersama di waktu yang sama).</small>
         <button type="button" class="ghost" onclick="_gwToggleCentangSemua_()"
                 style="font-size:12px;padding:4px 10px;margin-top:8px">☑️ Centang / Hapus Semua</button>
-        <div id="gwSiswaBinaanCkList" style="max-height:220px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:8px;padding:8px;margin-top:6px">
+        <div id="gwSiswaBinaanCkList" style="max-height:220px;overflow-y:auto;border:1px solid var(--l-dfe8e5,#dfe8e5);border-radius:8px;padding:8px;margin-top:6px">
           <p class="muted" style="margin:6px;font-size:12px">⏳ Memuat daftar siswa...</p>
         </div>
       </div>
@@ -1137,7 +1110,7 @@
       <div class="setting-grid">
         <!-- KIRI -->
         <div class="setting-col">
-          <label>Tanggal <span style="color:#ef4444">*</span></label>
+          <label>Tanggal <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
           <input type="date" id="gwTanggal"
                  onchange="autoFillHariWali(this.value)">
 
@@ -1147,14 +1120,14 @@
                  style="text-transform:uppercase"
                  readonly>
 
-          <label>Waktu Mulai <span style="color:#ef4444">*</span></label>
+          <label>Waktu Mulai <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
           <input type="time" id="gwWaktuMulai">
 
-          <label>Waktu Selesai <span style="color:#ef4444">*</span></label>
+          <label>Waktu Selesai <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
           <input type="time" id="gwWaktuSelesai">
           <small class="helper">Disimpan sebagai: 09.00 - 09.20</small>
 
-          <label>Fokus Pendampingan <span style="color:#ef4444">*</span></label>
+          <label>Fokus Pendampingan <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
           <select id="gwFokus">
             <option value="Akademik">Akademik</option>
             <option value="Non Akademik">Non Akademik</option>
@@ -1162,7 +1135,7 @@
         </div>
         <!-- KANAN -->
         <div class="setting-col">
-          <label>Topik Pendampingan <span style="color:#ef4444">*</span></label>
+          <label>Topik Pendampingan <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
           <input type="text" id="gwTopik"
                  placeholder="Masukkan topik pendampingan">
 
@@ -1179,7 +1152,7 @@
           <label>📸 Dokumentasi (1–2 Foto)</label>
           <div id="gwFotoArea" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px">
             <div class="gw-foto-slot" style="width:120px;height:90px;position:relative;flex-shrink:0">
-              <label for="gwFotoInput1" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed #c7d2fe;border-radius:12px;cursor:pointer;overflow:hidden;background:#f5f3ff;transition:border-color .2s">
+              <label for="gwFotoInput1" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed var(--l-bfe0d5,#bfe0d5);border-radius:12px;cursor:pointer;overflow:hidden;background:var(--b-eef6f3,#eef6f3);transition:border-color .2s">
                 <div id="gwFotoPlaceholder1" style="font-size:30px;opacity:.4">📷</div>
                 <img id="gwFotoPreview1" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:10px" alt="Foto 1">
                 <input type="file" id="gwFotoInput1" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="gwPickFoto_(1,this)">
@@ -1191,7 +1164,7 @@
                 style="display:none;position:absolute;top:4px;right:4px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer;line-height:18px;text-align:center">×</button>
             </div>
             <div class="gw-foto-slot" style="width:120px;height:90px;position:relative;flex-shrink:0">
-              <label for="gwFotoInput2" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed #c7d2fe;border-radius:12px;cursor:pointer;overflow:hidden;background:#f5f3ff;transition:border-color .2s">
+              <label for="gwFotoInput2" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:2px dashed var(--l-bfe0d5,#bfe0d5);border-radius:12px;cursor:pointer;overflow:hidden;background:var(--b-eef6f3,#eef6f3);transition:border-color .2s">
                 <div id="gwFotoPlaceholder2" style="font-size:30px;opacity:.4">📷</div>
                 <img id="gwFotoPreview2" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:10px" alt="Foto 2">
                 <input type="file" id="gwFotoInput2" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="gwPickFoto_(2,this)">
@@ -1225,13 +1198,13 @@
         </div>
       </div>
       <!-- Filter bar -->
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:10px 12px;background:#f9fafb;border-radius:10px;border:1px solid #f3f4f6">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:10px 12px;background:var(--b-f6faf8,#f6faf8);border-radius:10px;border:1px solid var(--l-edf3f1,#edf3f1)">
         <div>
-          <label style="font-size:11px;color:#6b7280;display:block;margin-bottom:2px">Bulan</label>
+          <label style="font-size:11px;color:var(--t-566761,#566761);display:block;margin-bottom:2px">Bulan</label>
           <input type="month" id="gwFilterBulan" style="font-size:13px" onchange="renderRiwayatGuruWali()">
         </div>
         <div>
-          <label style="font-size:11px;color:#6b7280;display:block;margin-bottom:2px">Fokus</label>
+          <label style="font-size:11px;color:var(--t-566761,#566761);display:block;margin-bottom:2px">Fokus</label>
           <select id="gwFilterFokus" style="font-size:13px" onchange="renderRiwayatGuruWali()">
             <option value="">-- Semua --</option>
             <option>Akademik</option>
@@ -1242,7 +1215,7 @@
           </select>
         </div>
         <button class="ghost" onclick="gwResetFilter_()" style="font-size:12px;align-self:flex-end">✕ Reset</button>
-        <span id="gwFilterCount" style="font-size:12px;color:#6b7280;align-self:flex-end"></span>
+        <span id="gwFilterCount" style="font-size:12px;color:var(--t-566761,#566761);align-self:flex-end"></span>
       </div>
       <!-- pesan bulan berjalan -->
       <div id="gwPesanBulanIni"></div>
@@ -1270,11 +1243,11 @@
     </div>
 
     <!-- ARSIP JURNAL GURU WALI -->
-    <div class="card" style="margin-top:18px;background:#fffbeb;border-left:6px solid #f59e0b">
+    <div class="card" style="margin-top:18px;background:var(--b-fdf7ec,#fdf7ec);border-left:6px solid #c98a1d">
       <h4 style="margin-top:0">📦 Arsip Jurnal Pendampingan</h4>
       <p class="muted" style="margin-top:0">Simpan jurnal guru wali tahun aktif ke Google Drive, lalu bersihkan sheet untuk tahun berikutnya.</p>
       <div id="statusArsipWali" class="muted">⏳ Mengecek status arsip...</div>
-      <div id="warningArsipWali" style="display:none;margin:10px 0;padding:10px 14px;background:#fef3c7;border-radius:8px;color:#92400e;font-size:14px">
+      <div id="warningArsipWali" style="display:none;margin:10px 0;padding:10px 14px;background:var(--b-fbefdc,#fbefdc);border-radius:8px;color:var(--t-7d4a05,#7d4a05);font-size:14px">
         ⚠️ Data jurnal guru wali sudah mencakup <b>3 atau lebih tahun pelajaran</b>. Pertimbangkan untuk mengarsipkan tahun aktif agar sheet tidak terlalu berat.
       </div>
       <div style="margin-top:14px">
@@ -1295,7 +1268,7 @@
 </h3>
   <div id="academicQuickInfo" class="muted" style="margin-bottom:14px">Memuat konfigurasi akademik...</div>
   <!-- ================= PANDUAN ================= -->
-  <div class="card" style="background:#f8fafc;border-left:6px solid #6366f1">
+  <div class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #0f6b56">
     <h4 style="margin-top:0">📌 Langkah Penggunaan</h4>
     <ol style="margin:8px 0 0 18px;font-size:14px;line-height:1.7">
       <li><b>Lengkapi semua data Setting</b></li>
@@ -1312,13 +1285,13 @@
        perlu disentuh lagi). loadDriveConnectStatus_() di scripts-setting.html
        yang mengatur buka/tutup default: TERBUKA kalau belum terhubung
        (perlu tindakan), TERTUTUP kalau sudah terhubung (tinggal info). -->
-  <details class="card setting-guru-only" id="driveConnectCard" style="display:none;border-left:6px solid #f59e0b;background:#fffbeb;margin-top:14px" data-remember="driveConnectCard">
+  <details class="card setting-guru-only" id="driveConnectCard" style="display:none;border-left:6px solid #c98a1d;background:var(--b-fdf7ec,#fdf7ec);margin-top:14px" data-remember="driveConnectCard">
     <summary style="cursor:pointer;font-weight:700;font-size:15px">🔐 Google Drive Pribadi Saya</summary>
-    <div id="driveConnectStatusOk" style="display:none;color:#16a34a;font-weight:600;font-size:13.5px;margin-top:12px">
+    <div id="driveConnectStatusOk" style="display:none;color:var(--t-1f7a55,#1f7a55);font-weight:600;font-size:13.5px;margin-top:12px">
       ✅ Data Anda sudah tersimpan di Google Drive pribadi Anda sendiri — tidak lagi membebani Drive SuperAdmin.
     </div>
     <div id="driveConnectStatusNeeded" style="margin-top:12px">
-      <p id="driveConnectRequiredNote" style="margin:0 0 10px;font-size:12.5px;font-weight:700;color:#b45309;display:none">
+      <p id="driveConnectRequiredNote" style="margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--t-a9690d,#a9690d);display:none">
         ⚠️ Akun Anda sudah aktif — mohon segera hubungkan supaya bisa terus menyimpan data.
       </p>
       <p style="margin:4px 0 10px;font-size:13.5px;line-height:1.7">
@@ -1388,7 +1361,7 @@
   <div class="setting-guru-only" style="margin-top:18px">
     <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
       <div>
-        <label style="font-weight:600;font-size:14px">Mata Pelajaran <span style="color:#ef4444">*</span></label>
+        <label style="font-weight:600;font-size:14px">Mata Pelajaran <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
         <p class="muted" style="margin:2px 0 0;font-size:12px">Centang mapel yang Anda ampu — bisa lebih dari 1</p>
       </div>
       <div style="display:flex;gap:6px">
@@ -1399,8 +1372,8 @@
       </div>
     </div>
     <div id="mapelCheckboxList" onchange="syncMapelSelects()"
-         style="display:flex;flex-wrap:wrap;gap:8px;padding:14px;border:1.5px solid #e5e7eb;
-                border-radius:12px;background:#f9fafb">
+         style="display:flex;flex-wrap:wrap;gap:8px;padding:14px;border:1.5px solid var(--l-dfe8e5,#dfe8e5);
+                border-radius:12px;background:var(--b-f6faf8,#f6faf8)">
       <label class="mapel-pill"><input type="checkbox" class="mapel-cb" value="Pendidikan Agama Hindu dan Budi Pekerti"><span>Pend. Agama Hindu</span></label>
       <label class="mapel-pill"><input type="checkbox" class="mapel-cb" value="Pendidikan Agama Islam dan Budi Pekerti"><span>Pend. Agama Islam</span></label>
       <label class="mapel-pill"><input type="checkbox" class="mapel-cb" value="Pendidikan Agama Kristen dan Budi Pekerti"><span>Pend. Agama Kristen</span></label>
@@ -1426,14 +1399,14 @@
       <label class="mapel-pill"><input type="checkbox" class="mapel-cb" value="Bahasa Bali"><span>Bahasa Bali</span></label>
     </div>
     <!-- Preview mapel terpilih -->
-    <div id="mapelSelectedPreview" style="margin-top:8px;min-height:22px;font-size:12px;color:#6C63FF;font-weight:600"></div>
+    <div id="mapelSelectedPreview" style="margin-top:8px;min-height:22px;font-size:12px;color:var(--t-0f6b56,#0f6b56);font-weight:600"></div>
   </div>
   <!-- ===== KELAS DIAMPU (FULL WIDTH) ===== -->
   <div class="setting-guru-only" style="margin-top:18px">
-    <label style="font-weight:600;font-size:14px">Kelas Diampu <span style="color:#ef4444">*</span></label>
+    <label style="font-weight:600;font-size:14px">Kelas Diampu <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
     <p class="muted" style="margin:2px 0 6px;font-size:12px">Pisahkan dengan koma, contoh: 7A, 7B, 8A — atau pilih jenjang di bawah, kelas akan otomatis terisi.</p>
     <input id="set_kelas_diampu" placeholder="7A, 7B, 8A" oninput="refreshSiswaKelasHint_()">
-    <div style="margin-top:10px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc">
+    <div style="margin-top:10px;padding:12px;border:1px dashed var(--l-c8d5d0,#c8d5d0);border-radius:10px;background:var(--b-f6faf8,#f6faf8)">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <label style="font-size:12px;font-weight:600;margin:0">🧩 Bantu buat daftar kelas (otomatis terisi ke atas)</label>
         <select id="genJenjang" onchange="renderGenTingkat_()">
@@ -1545,7 +1518,7 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
       <div>
         <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Kelas</label>
-        <select id="gksKelasSelect" style="padding:7px 10px;border-radius:8px;border:1px solid #d1d5db;font-size:13px;min-width:160px">
+        <select id="gksKelasSelect" style="padding:7px 10px;border-radius:8px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px;min-width:160px">
           <option value="">⏳ Memuat...</option>
         </select>
       </div>
@@ -1554,7 +1527,7 @@
     <div id="guruKelolaSiswaBox"><div class="muted" style="font-size:12px">Pilih kelas, lalu klik tombol di atas.</div></div>
   </details>
 
-  <div class="card" style="margin:24px 0;background:#f8fafc;border-left:6px solid #0ea5e9">
+  <div class="card" style="margin:24px 0;background:var(--b-f6faf8,#f6faf8);border-left:6px solid #2b84a3">
     <h4 style="margin-top:0">Riwayat &amp; Kenaikan Kelas</h4>
     <p class="muted" style="font-size:12px;margin:0 0 10px">
       Alumni tidak dihapus — status disimpan sebagai ALUMNI pada riwayat kelas dan tetap tampil di histori.
@@ -1637,20 +1610,20 @@
 <details class="card" style="margin-top:16px" ontoggle="if(this.open) loadHariLiburPanelSetting_()" data-remember="settingHariLibur">
   <summary style="cursor:pointer;font-weight:700;font-size:16px">🗓️ Hari Tidak Efektif Belajar <span class="muted" style="font-weight:400;font-size:12px">(klik untuk buka)</span></summary>
   <p class="muted" style="margin:14px 0 10px;font-size:12px">Tandai hari yang tidak efektif untuk mengajar (libur nasional, kegiatan sekolah, dll) — otomatis muncul sebagai "🎉 Tidak Efektif Belajar" di kartu Jadwal Mengajar semua guru di sekolah Anda. Bisa isi rentang tanggal sekaligus (mis. kegiatan sekolah 3 hari) — untuk 1 hari saja, isi Dari & Sampai dengan tanggal yang sama.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;padding:12px;background:#f8fafc;border-radius:10px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;padding:12px;background:var(--b-f6faf8,#f6faf8);border-radius:10px">
     <div>
-      <label style="font-size:12px;color:#6b7280">Dari Tanggal</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">Dari Tanggal</label>
       <input type="date" id="hariLiburDariInputSetting">
     </div>
     <div>
-      <label style="font-size:12px;color:#6b7280">Sampai Tanggal</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">Sampai Tanggal</label>
       <input type="date" id="hariLiburSampaiInputSetting">
     </div>
     <div style="flex:1;min-width:200px">
-      <label style="font-size:12px;color:#6b7280">Keterangan</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">Keterangan</label>
       <input type="text" id="hariLiburKeteranganInputSetting" placeholder="mis. Lomba HUT Sekolah">
     </div>
-    <button onclick="addHariLiburManualUISetting_()" style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">➕ Tambah Hari Tidak Efektif Belajar</button>
+    <button onclick="addHariLiburManualUISetting_()" style="background:linear-gradient(135deg,#1f7a55,#2f9464);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">➕ Tambah Hari Tidak Efektif Belajar</button>
   </div>
   <div style="margin-bottom:8px"><button class="ghost" onclick="loadHariLiburPanelSetting_()" style="font-size:13px">🔄 Muat Ulang</button></div>
   <div id="hariLiburListBoxSetting"><div class="muted">Klik "Muat Ulang" untuk menampilkan daftar.</div></div>
@@ -1660,14 +1633,14 @@
 </div><!-- end .setting-guru-only -->
 
 <div id="academicWizardModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;align-items:center;justify-content:center">
-  <div style="background:#fff;width:min(680px,94vw);max-height:88vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+  <div style="background:var(--b-fff,#fff);width:min(680px,94vw);max-height:88vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.3)">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <h3 id="academicWizardTitle" style="margin:0">Pengaturan Akademik</h3>
       <button class="ghost" onclick="closeAcademicModal()">Tutup</button>
     </div>
     <div style="margin:10px 0 12px">
-      <div style="height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden">
-        <div id="academicWizardProgress" style="height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#22c55e);transition:width .25s"></div>
+      <div style="height:8px;background:var(--b-dfe8e5,#dfe8e5);border-radius:999px;overflow:hidden">
+        <div id="academicWizardProgress" style="height:100%;width:0;background:linear-gradient(90deg,#2b84a3,#2f9464);transition:width .25s"></div>
       </div>
     </div>
     <div id="academicWizardBody"></div>
@@ -1721,8 +1694,8 @@
       <p class="muted" style="margin:4px 0 0;font-size:12px">Read-only — cuma menghitung, tidak mengubah/menghapus apa pun. Dipakai untuk cek sheet mana yang paling besar sebelum bersih-bersih data lama/test.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="ghost" onclick="cleanupUnusedLegacySheetsUI()" style="font-size:12px;color:#0f766e">🧹 Cleanup Sheet Kosong (Central)</button>
-      <button class="ghost" onclick="cleanupUnusedLegacySheetsAllGuruUI()" style="font-size:12px;color:#0f766e">🧹 Cleanup Sheet Kosong (Semua Guru)</button>
+      <button class="ghost" onclick="cleanupUnusedLegacySheetsUI()" style="font-size:12px;color:var(--t-176a60,#176a60)">🧹 Cleanup Sheet Kosong (Central)</button>
+      <button class="ghost" onclick="cleanupUnusedLegacySheetsAllGuruUI()" style="font-size:12px;color:var(--t-176a60,#176a60)">🧹 Cleanup Sheet Kosong (Semua Guru)</button>
       <button class="ghost" onclick="loadCentralDataSizeReport()" style="font-size:12px">🔄 Cek Sekarang</button>
     </div>
   </div>
@@ -1736,22 +1709,22 @@
      seperti sebelumnya. Isi panduan tetap sama, cuma dipindah supaya
      SuperAdmin (bukan cuma developer yang baca source) bisa langsung
      lihat tanpa perlu buka kode. -->
-<div class="card" style="margin-top:16px;border:2px solid #f59e0b">
+<div class="card" style="margin-top:16px;border:2px solid #c98a1d">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
     <div>
       <h3 style="margin:0">🎓 Aktivasi Akun Guru</h3>
       <p class="muted" style="margin:4px 0 0;font-size:12px">Guru baru otomatis dapat masa uji coba 30 hari begitu pertama kali membuka aplikasi — tidak perlu didaftarkan manual dulu. Aktifkan di sini supaya akunnya jadi permanen (lifetime), atau nonaktifkan akun yang sudah aktif. Data yang sudah dibuat guru tidak akan hilang meski statusnya berubah.</p>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span id="trialActivationCount" style="background:#fef9c3;color:#854d0e;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700">0</span>
-      <button onclick="deleteInactiveUsersUI()" class="ghost" style="font-size:12px;color:#dc2626">🗑️ Hapus User Tidak Aktif</button>
+      <span id="trialActivationCount" style="background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700">0</span>
+      <button onclick="deleteInactiveUsersUI()" class="ghost" style="font-size:12px;color:var(--t-b93a31,#b93a31)">🗑️ Hapus User Tidak Aktif</button>
       <button class="ghost" onclick="loadTrialActivationPanel()" style="font-size:12px">🔄</button>
     </div>
   </div>
 
-  <details style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:14px" data-remember="saCaraMembagikan">
-    <summary style="cursor:pointer;font-weight:700;font-size:13px;color:#92400e">📌 Cara Membagikan Sistem Ini ke Sekolah/Guru Lain (klik untuk buka)</summary>
-    <div style="font-size:12.5px;line-height:1.8;margin-top:10px;color:#374151">
+  <details style="background:var(--b-fdf7ec,#fdf7ec);border:1px solid var(--l-ecce8d,#ecce8d);border-radius:10px;padding:10px 14px;margin-bottom:14px" data-remember="saCaraMembagikan">
+    <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--t-7d4a05,#7d4a05)">📌 Cara Membagikan Sistem Ini ke Sekolah/Guru Lain (klik untuk buka)</summary>
+    <div style="font-size:12.5px;line-height:1.8;margin-top:10px;color:var(--t-2f403a,#2f403a)">
       <p style="margin:0 0 8px">Tidak ada tombol "tambah user" manual — akun terdaftar <b>otomatis</b> begitu orangnya login pertama kali. Tahapannya:</p>
       <ol style="margin:0 0 10px 18px">
         <li>Bagikan <b>URL Web App</b> ini ke calon guru/kepsek. Mereka cukup buka link itu pakai akun Google masing-masing — tidak perlu didaftarkan dulu oleh SuperAdmin.</li>
@@ -1761,7 +1734,7 @@
         <li>Klik <b>✅ Aktifkan Penuh</b> supaya akun itu permanen (lifetime, tidak lagi terikat batas 30 hari). Data yang sudah dibuat guru selama masa trial tidak ikut hilang/berubah.</li>
         <li>SETELAH diaktifkan, guru <b>wajib</b> menghubungkan Google Drive pribadinya sendiri lewat menu Pengaturan mereka → kartu "🔐 Google Drive Pribadi Saya" — 3 langkah singkat: buat 1 spreadsheet kosong (mis. lewat <a href="https://sheet.new" target="_blank" rel="noopener">sheet.new</a>), <b>Bagikan (Share)</b> spreadsheet itu ke email SuperAdmin sebagai <b>Editor</b>, lalu tempel link-nya di kartu tsb dan klik Hubungkan. Ini supaya database guru itu memakai kuota Drive-nya sendiri, bukan Drive SuperAdmin. Progresnya kelihatan lewat kolom "Drive" di tabel bawah (✅ Milik sendiri / ⚠️ Drive SA). Masa trial TIDAK digerbang langkah ini, biar bisa dicoba dulu tanpa friksi.</li>
       </ol>
-      <p style="margin:0;color:#6b7280">Lisensi aplikasi (beda dari status akun di atas) berlaku untuk seluruh sistem ini, bukan per akun/sekolah — kalau belum pernah diset sama sekali, otomatis dianggap lifetime aktif, jadi biasanya tidak perlu tindakan tambahan saat membagikan ke sekolah baru.</p>
+      <p style="margin:0;color:var(--t-566761,#566761)">Lisensi aplikasi (beda dari status akun di atas) berlaku untuk seluruh sistem ini, bukan per akun/sekolah — kalau belum pernah diset sama sekali, otomatis dianggap lifetime aktif, jadi biasanya tidak perlu tindakan tambahan saat membagikan ke sekolah baru.</p>
     </div>
   </details>
 
@@ -1785,7 +1758,7 @@
     <div>
       <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Kode/Nama Sekolah</label>
       <input type="text" id="kopSekolahInput" list="kodeSekolahDatalist" placeholder="mis. SMP Negeri 6 Mengwi"
-             style="padding:7px 10px;border-radius:8px;border:1px solid #d1d5db;font-size:13px;min-width:240px">
+             style="padding:7px 10px;border-radius:8px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px;min-width:240px">
     </div>
     <label class="ghost" style="font-size:13px;padding:8px 14px;border-radius:8px;cursor:pointer;display:inline-block">
       📤 Unggah/Ganti Kop
@@ -1808,14 +1781,14 @@
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
     <div>
       <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Guru</label>
-      <select id="ksGuruSelect" onchange="SA_onGuruSelectedForKelolaSiswa_()" style="padding:7px 10px;border-radius:8px;border:1px solid #d1d5db;font-size:13px;min-width:240px">
+      <select id="ksGuruSelect" onchange="SA_onGuruSelectedForKelolaSiswa_()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px;min-width:240px">
         <option value="">⏳ Memuat daftar guru...</option>
       </select>
     </div>
     <div>
       <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Kelas</label>
       <input type="text" id="ksKelasInput" list="ksKelasDatalist" placeholder="mis. 7A"
-             style="padding:7px 10px;border-radius:8px;border:1px solid #d1d5db;font-size:13px;width:140px">
+             style="padding:7px 10px;border-radius:8px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px;width:140px">
       <datalist id="ksKelasDatalist"></datalist>
     </div>
     <button class="ghost" onclick="SA_loadKelolaSiswa_()" style="font-size:13px">🔎 Tampilkan</button>
@@ -1845,20 +1818,20 @@
       <button class="ghost" onclick="loadHariLiburPanel()" style="font-size:13px">🔄 Muat</button>
     </div>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;padding:12px;background:#f8fafc;border-radius:10px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;padding:12px;background:var(--b-f6faf8,#f6faf8);border-radius:10px">
     <div>
-      <label style="font-size:12px;color:#6b7280">Dari Tanggal</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">Dari Tanggal</label>
       <input type="date" id="hariLiburDariInput">
     </div>
     <div>
-      <label style="font-size:12px;color:#6b7280">Sampai Tanggal</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">Sampai Tanggal</label>
       <input type="date" id="hariLiburSampaiInput">
     </div>
     <div style="flex:1;min-width:200px">
-      <label style="font-size:12px;color:#6b7280">Keterangan</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">Keterangan</label>
       <input type="text" id="hariLiburKeteranganInput" placeholder="mis. Libur Semester Genap">
     </div>
-    <button onclick="addHariLiburManualUI()" style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">➕ Tambah Hari Tidak Efektif Belajar</button>
+    <button onclick="addHariLiburManualUI()" style="background:linear-gradient(135deg,#1f7a55,#2f9464);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">➕ Tambah Hari Tidak Efektif Belajar</button>
   </div>
   <div id="hariLiburResult" style="margin-bottom:10px;font-size:13px"></div>
   <div id="hariLiburListBox"><div class="muted">Klik "Muat" untuk menampilkan daftar.</div></div>
@@ -1936,13 +1909,13 @@
      tersembunyi sendiri lewat display:none sampai dibuka), kartu-kartu
      arsipnya sendiri dipindah ke dalam Pengaturan Lanjutan di bawah. -->
 <div id="forwardArsipModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;align-items:center;justify-content:center">
-  <div style="background:#fff;width:90%;max-width:420px;border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+  <div style="background:var(--b-fff,#fff);width:90%;max-width:420px;border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)">
     <h3 style="margin:0 0 12px">📧 Kirim Arsip ke Email</h3>
     <p class="muted" style="margin:0 0 10px;font-size:13px">File: <b id="forwardArsipNama">-</b></p>
-    <input id="forwardArsipEmail" type="email" placeholder="email@tujuan.com" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1.5px solid #d1d5db;border-radius:10px;font-size:13px;margin-bottom:14px">
+    <input id="forwardArsipEmail" type="email" placeholder="email@tujuan.com" style="width:100%;box-sizing:border-box;padding:8px 12px;border:1.5px solid var(--l-c8d5d0,#c8d5d0);border-radius:10px;font-size:13px;margin-bottom:14px">
     <div style="display:flex;gap:10px;justify-content:flex-end">
-      <button onclick="document.getElementById('forwardArsipModal').style.display='none'" style="background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button>
-      <button id="forwardArsipBtn" onclick="_doForwardArsip_()" style="background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">📤 Kirim</button>
+      <button onclick="document.getElementById('forwardArsipModal').style.display='none'" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button>
+      <button id="forwardArsipBtn" onclick="_doForwardArsip_()" style="background:linear-gradient(135deg,#0f6b56,#5fae96);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">📤 Kirim</button>
     </div>
   </div>
 </div>
@@ -1989,7 +1962,7 @@
   <p class="muted">Email yang digunakan sebagai superadmin (akses kontrol penuh sistem). Disimpan di Script Properties — tidak perlu edit kode. Berhati-hati: mengganti ini langsung memindahkan akses SuperAdmin ke akun baru.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
     <div style="flex:1;min-width:200px">
-      <label style="font-size:12px;color:#6b7280">Email SuperAdmin Aktif</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">Email SuperAdmin Aktif</label>
       <input id="inputSuperAdminEmail" style="width:100%" placeholder="email@sekolah.id">
     </div>
     <button onclick="updateSuperAdminEmail()">💾 Simpan</button>
@@ -2004,7 +1977,7 @@
       <h3 style="margin:0">📢 Broadcast Notifikasi</h3>
       <p class="muted" style="margin:4px 0 0;font-size:12px">Kirim pengumuman ke semua guru aktif.</p>
     </div>
-    <button onclick="openBroadcastModal()" style="background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">📢 Kirim Broadcast</button>
+    <button onclick="openBroadcastModal()" style="background:linear-gradient(135deg,#0f6b56,#5fae96);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">📢 Kirim Broadcast</button>
   </div>
   <div id="saNotifHistory"><div class="muted">⏳ Memuat riwayat notifikasi…</div></div>
 </div>
@@ -2025,7 +1998,7 @@
       <h3 style="margin:0">⚙️ Pengaturan Lanjutan</h3>
       <p class="muted" style="margin:4px 0 0;font-size:12px">Arsip jurnal tahunan, registry, mode storage, summary sync, dan release/update — panel teknis, biasanya jarang perlu dibuka.</p>
     </div>
-    <span id="saAdvancedToggleIcon" style="font-size:18px;color:#6b7280">▾</span>
+    <span id="saAdvancedToggleIcon" style="font-size:18px;color:var(--t-566761,#566761)">▾</span>
   </div>
 </div>
 <div id="saAdvancedPanels" style="display:none">
@@ -2038,7 +2011,7 @@
      3 panel teknis lain di bawah. Kalau kosong, itu artinya belum ada
      guru yang mengarsipkan jurnal tahunannya, bukan berarti fiturnya
      tidak berfungsi. -->
-<div id="arsipStorageWarning" style="display:none;background:#fef9c3;border:1.5px solid #fde68a;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px">
+<div id="arsipStorageWarning" style="display:none;background:var(--b-fbefdc,#fbefdc);border:1.5px solid var(--l-ecce8d,#ecce8d);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px">
   ⚠️ <b>Peringatan Storage:</b> Folder arsip telah menggunakan <b id="arsipWarnUsed">-</b> MB, melebihi batas <b id="arsipWarnThreshold">-</b> MB. Pertimbangkan untuk menghapus arsip lama.
 </div>
 <div class="card" style="margin-top:16px">
@@ -2047,7 +2020,7 @@
       <h3 style="margin:0">📦 Arsip Semua Guru</h3>
       <p class="muted" style="margin:4px 0 0;font-size:12px">Arsip jurnal dari seluruh guru. Total pemakaian Drive: <b id="arsipTotalMB">⏳</b></p>
     </div>
-    <button onclick="loadArsipDriveUsage()" style="background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;border:none;border-radius:10px;padding:7px 14px;font-size:12px;cursor:pointer;font-weight:600">🔄 Refresh</button>
+    <button onclick="loadArsipDriveUsage()" style="background:linear-gradient(135deg,#0f6b56,#5fae96);color:#fff;border:none;border-radius:10px;padding:7px 14px;font-size:12px;cursor:pointer;font-weight:600">🔄 Refresh</button>
   </div>
   <div id="arsipAllUserBox">
     <p class="muted">⏳ Memuat arsip...</p>
@@ -2081,27 +2054,27 @@
 <div class="card" style="margin-top:16px">
   <h3>📁 Konfigurasi Folder Arsip</h3>
   <p class="muted" style="font-size:13px">Tentukan folder Google Drive tujuan penyimpanan arsip jurnal. Biarkan kosong untuk menggunakan folder default <b>JURNAL_ARSIP</b> di My Drive.</p>
-  <div id="arsipFolderInfo" style="margin-bottom:10px;font-size:13px;color:#374151">⏳ Memuat konfigurasi...</div>
+  <div id="arsipFolderInfo" style="margin-bottom:10px;font-size:13px;color:var(--t-2f403a,#2f403a)">⏳ Memuat konfigurasi...</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
     <div style="flex:1;min-width:220px">
-      <label style="font-size:12px;color:#6b7280">URL atau Folder ID Google Drive</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">URL atau Folder ID Google Drive</label>
       <input id="arsipFolderInput" type="text" placeholder="https://drive.google.com/drive/folders/... atau folder ID" style="width:100%;box-sizing:border-box">
     </div>
-    <button onclick="saveArsipFolderConfig()" style="background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">💾 Simpan</button>
+    <button onclick="saveArsipFolderConfig()" style="background:linear-gradient(135deg,#0f6b56,#5fae96);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:600">💾 Simpan</button>
     <button onclick="resetArsipFolderConfig()" class="ghost" style="font-size:13px;padding:8px 14px">↩️ Reset Default</button>
   </div>
-  <div style="border-top:1px solid #e5e7eb;padding-top:12px">
-    <label style="font-size:12px;color:#6b7280">Threshold Peringatan Storage (MB)</label>
+  <div style="border-top:1px solid var(--l-dfe8e5,#dfe8e5);padding-top:12px">
+    <label style="font-size:12px;color:var(--t-566761,#566761)">Threshold Peringatan Storage (MB)</label>
     <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
-      <input id="arsipWarnMbInput" type="number" min="50" max="10000" placeholder="500" style="width:120px;padding:6px 10px;border:1.5px solid #d1d5db;border-radius:8px;font-size:13px">
+      <input id="arsipWarnMbInput" type="number" min="50" max="10000" placeholder="500" style="width:120px;padding:6px 10px;border:1.5px solid var(--l-c8d5d0,#c8d5d0);border-radius:8px;font-size:13px">
       <span class="muted" style="font-size:12px">MB — tampilkan warning jika arsip melebihi batas ini</span>
-      <button onclick="saveArsipFolderConfig()" style="padding:6px 14px;background:#f59e0b;color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-weight:600">💾</button>
+      <button onclick="saveArsipFolderConfig()" style="padding:6px 14px;background:#c98a1d;color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-weight:600">💾</button>
     </div>
   </div>
 </div>
 
 <!-- ===== DEPLOYMENT TRACKER ===== -->
-<div class="card" style="margin-top:16px;border:1.5px solid #bfdbfe;background:linear-gradient(180deg,#eff6ff,#ffffff)">
+<div class="card" style="margin-top:16px;border:1.5px solid var(--l-b9d3e0,#b9d3e0);background:linear-gradient(180deg,var(--b-eef5f8,#eef5f8),var(--b-ffffff,#ffffff))">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
     <div>
       <h3 style="margin:0">🗂️ Central Registry Hub</h3>
@@ -2122,22 +2095,22 @@
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
     <div style="min-width:220px">
-      <label style="font-size:12px;color:#6b7280">Mode Storage</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761)">Mode Storage</label>
       <select id="storageModeSelect" style="width:100%">
         <option value="central">Central</option>
         <option value="per_guru">Per Guru</option>
       </select>
     </div>
-    <button onclick="saveStorageModeConfig()" style="background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer">💾 Simpan Mode</button>
+    <button onclick="saveStorageModeConfig()" style="background:linear-gradient(135deg,#0f6b56,#5fae96);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer">💾 Simpan Mode</button>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
     <div class="muted" id="resourceMapInfo" style="font-size:12px">⏳ Memuat resource map...</div>
-    <button onclick="openResourceMapModal()" style="background:linear-gradient(135deg,#059669,#34d399);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600">+ Resource Map</button>
+    <button onclick="openResourceMapModal()" style="background:linear-gradient(135deg,#1f7a55,#7fc9a2);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600">+ Resource Map</button>
   </div>
   <div id="resourceMapList"><div class="muted">⏳ Memuat…</div></div>
 </div>
 
-<div class="card" style="margin-top:16px;border:1.5px solid #bbf7d0;background:linear-gradient(180deg,#f0fdf4,#ffffff)">
+<div class="card" style="margin-top:16px;border:1.5px solid var(--l-b9dfca,#b9dfca);background:linear-gradient(180deg,var(--b-eff8f3,#eff8f3),var(--b-ffffff,#ffffff))">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
     <div>
       <h3 style="margin:0">🔄 Summary Sync Pusat</h3>
@@ -2148,15 +2121,15 @@
   <div id="centralSummarySyncBox"><div class="muted">⏳ Memuat summary sync…</div></div>
 </div>
 
-<div class="card" style="margin-top:16px;border:1.5px solid #ddd6fe;background:linear-gradient(180deg,#f5f3ff,#ffffff)">
+<div class="card" style="margin-top:16px;border:1.5px solid var(--l-bfe0d5,#bfe0d5);background:linear-gradient(180deg,var(--b-eef6f3,#eef6f3),var(--b-ffffff,#ffffff))">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
     <div>
       <h3 style="margin:0">🚀 Release & Update Pipeline</h3>
       <p class="muted" style="margin:4px 0 0;font-size:12px">Kelola release versi dan approval update per deployment tanpa mengubah database guru secara paksa.</p>
     </div>
     <div style="display:flex;gap:8px">
-      <button onclick="openAppReleaseModal()" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600">+ Release</button>
-      <button onclick="openUpdateApprovalModal()" style="background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600">+ Approval Update</button>
+      <button onclick="openAppReleaseModal()" style="background:linear-gradient(135deg,#2f6a80,#47788f);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600">+ Release</button>
+      <button onclick="openUpdateApprovalModal()" style="background:linear-gradient(135deg,#1f6480,#2b7391);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600">+ Approval Update</button>
       <button onclick="loadUpdatePipeline()" class="ghost" style="font-size:13px">🔄</button>
     </div>
   </div>
@@ -2167,52 +2140,52 @@
 </div><!-- end #saAdvancedPanels -->
 
 <div id="appReleaseModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;align-items:center;justify-content:center">
-  <div style="background:#fff;width:92%;max-width:560px;border-radius:18px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.35)">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0">🚀 Release Aplikasi</h3><button onclick="closeAppReleaseModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button></div>
+  <div style="background:var(--b-fff,#fff);width:92%;max-width:560px;border-radius:18px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.35)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0">🚀 Release Aplikasi</h3><button onclick="closeAppReleaseModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button></div>
     <input id="relId" type="hidden">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-      <div><label style="font-size:12px;color:#6b7280">Versi</label><input id="relVersion" type="text" placeholder="v4.0.0" style="width:100%"></div>
-      <div><label style="font-size:12px;color:#6b7280">Schema Version</label><input id="relSchema" type="text" placeholder="4" style="width:100%"></div>
-      <div><label style="font-size:12px;color:#6b7280">Channel</label><select id="relChannel" style="width:100%"><option value="stable">stable</option><option value="beta">beta</option><option value="pilot">pilot</option></select></div>
-      <div><label style="font-size:12px;color:#6b7280">Status</label><select id="relStatus" style="width:100%"><option value="draft">draft</option><option value="published">published</option><option value="deprecated">deprecated</option></select></div>
-      <div><label style="font-size:12px;color:#6b7280">Allow Migration</label><select id="relMigration" style="width:100%"><option value="true">true</option><option value="false">false</option></select></div>
-      <div style="grid-column:1/-1"><label style="font-size:12px;color:#6b7280">Manifest JSON</label><textarea id="relManifest" style="width:100%;min-height:72px"></textarea></div>
-      <div style="grid-column:1/-1"><label style="font-size:12px;color:#6b7280">Catatan</label><textarea id="relCatatan" style="width:100%;min-height:72px"></textarea></div>
+      <div><label style="font-size:12px;color:var(--t-566761,#566761)">Versi</label><input id="relVersion" type="text" placeholder="v4.0.0" style="width:100%"></div>
+      <div><label style="font-size:12px;color:var(--t-566761,#566761)">Schema Version</label><input id="relSchema" type="text" placeholder="4" style="width:100%"></div>
+      <div><label style="font-size:12px;color:var(--t-566761,#566761)">Channel</label><select id="relChannel" style="width:100%"><option value="stable">stable</option><option value="beta">beta</option><option value="pilot">pilot</option></select></div>
+      <div><label style="font-size:12px;color:var(--t-566761,#566761)">Status</label><select id="relStatus" style="width:100%"><option value="draft">draft</option><option value="published">published</option><option value="deprecated">deprecated</option></select></div>
+      <div><label style="font-size:12px;color:var(--t-566761,#566761)">Allow Migration</label><select id="relMigration" style="width:100%"><option value="true">true</option><option value="false">false</option></select></div>
+      <div style="grid-column:1/-1"><label style="font-size:12px;color:var(--t-566761,#566761)">Manifest JSON</label><textarea id="relManifest" style="width:100%;min-height:72px"></textarea></div>
+      <div style="grid-column:1/-1"><label style="font-size:12px;color:var(--t-566761,#566761)">Catatan</label><textarea id="relCatatan" style="width:100%;min-height:72px"></textarea></div>
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button onclick="closeAppReleaseModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button><button id="relSubmitBtn" onclick="submitAppRelease()" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff;border:none;border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:600">💾 Simpan</button></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button onclick="closeAppReleaseModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button><button id="relSubmitBtn" onclick="submitAppRelease()" style="background:linear-gradient(135deg,#2f6a80,#47788f);color:#fff;border:none;border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:600">💾 Simpan</button></div>
   </div>
 </div>
 
 <div id="updateApprovalModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;align-items:center;justify-content:center">
-  <div style="background:#fff;width:92%;max-width:560px;border-radius:18px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.35)">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0">🛡 Approval Update Deployment</h3><button onclick="closeUpdateApprovalModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button></div>
+  <div style="background:var(--b-fff,#fff);width:92%;max-width:560px;border-radius:18px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.35)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0">🛡 Approval Update Deployment</h3><button onclick="closeUpdateApprovalModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-      <div><label style="font-size:12px;color:#6b7280">Deployment</label><select id="updDeployment" style="width:100%"></select></div>
-      <div><label style="font-size:12px;color:#6b7280">Release Target</label><select id="updRelease" style="width:100%"></select></div>
-      <div style="grid-column:1/-1"><label style="font-size:12px;color:#6b7280">Catatan Approval</label><textarea id="updCatatan" style="width:100%;min-height:72px"></textarea></div>
+      <div><label style="font-size:12px;color:var(--t-566761,#566761)">Deployment</label><select id="updDeployment" style="width:100%"></select></div>
+      <div><label style="font-size:12px;color:var(--t-566761,#566761)">Release Target</label><select id="updRelease" style="width:100%"></select></div>
+      <div style="grid-column:1/-1"><label style="font-size:12px;color:var(--t-566761,#566761)">Catatan Approval</label><textarea id="updCatatan" style="width:100%;min-height:72px"></textarea></div>
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button onclick="closeUpdateApprovalModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button><button id="updSubmitBtn" onclick="submitUpdateApproval()" style="background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:none;border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:600">✅ Approve</button></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button onclick="closeUpdateApprovalModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button><button id="updSubmitBtn" onclick="submitUpdateApproval()" style="background:linear-gradient(135deg,#1f6480,#2b7391);color:#fff;border:none;border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:600">✅ Approve</button></div>
   </div>
 </div>
 
 <div id="resourceMapModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;align-items:center;justify-content:center">
-  <div style="background:#fff;width:92%;max-width:640px;border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 60px rgba(0,0,0,.35)">
+  <div style="background:var(--b-fff,#fff);width:92%;max-width:640px;border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 60px rgba(0,0,0,.35)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <h3 style="margin:0">🧩 Resource Map Guru</h3>
-      <button onclick="closeResourceMapModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button>
+      <button onclick="closeResourceMapModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button>
     </div>
     <input id="rmId" type="hidden">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
       <div>
-        <label style="font-size:12px;color:#6b7280">Deployment</label>
+        <label style="font-size:12px;color:var(--t-566761,#566761)">Deployment</label>
         <select id="rmDeployment" style="width:100%"></select>
       </div>
       <div>
-        <label style="font-size:12px;color:#6b7280">Email Guru</label>
+        <label style="font-size:12px;color:var(--t-566761,#566761)">Email Guru</label>
         <input id="rmEmail" type="email" style="width:100%" placeholder="guru@domain.com">
       </div>
       <div>
-        <label style="font-size:12px;color:#6b7280">Tipe Resource</label>
+        <label style="font-size:12px;color:var(--t-566761,#566761)">Tipe Resource</label>
         <select id="rmType" style="width:100%">
           <option value="data_spreadsheet">Data Spreadsheet</option>
           <option value="arsip_folder">Arsip Folder</option>
@@ -2224,32 +2197,32 @@
         </select>
       </div>
       <div>
-        <label style="font-size:12px;color:#6b7280">Resource ID</label>
+        <label style="font-size:12px;color:var(--t-566761,#566761)">Resource ID</label>
         <input id="rmResourceId" type="text" style="width:100%" placeholder="Spreadsheet ID / Folder ID">
       </div>
       <div>
-        <label style="font-size:12px;color:#6b7280">Nama Resource</label>
+        <label style="font-size:12px;color:var(--t-566761,#566761)">Nama Resource</label>
         <input id="rmResourceName" type="text" style="width:100%" placeholder="Nama tampilan opsional">
       </div>
       <div>
-        <label style="font-size:12px;color:#6b7280">Owner Email</label>
+        <label style="font-size:12px;color:var(--t-566761,#566761)">Owner Email</label>
         <input id="rmOwnerEmail" type="email" style="width:100%" placeholder="pemilik@domain.com">
       </div>
       <div>
-        <label style="font-size:12px;color:#6b7280">Status</label>
+        <label style="font-size:12px;color:var(--t-566761,#566761)">Status</label>
         <select id="rmStatus" style="width:100%">
           <option value="active">active</option>
           <option value="inactive">inactive</option>
         </select>
       </div>
       <div style="grid-column:1/-1">
-        <label style="font-size:12px;color:#6b7280">Catatan</label>
+        <label style="font-size:12px;color:var(--t-566761,#566761)">Catatan</label>
         <textarea id="rmCatatan" style="width:100%;min-height:72px"></textarea>
       </div>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-      <button onclick="closeResourceMapModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button>
-      <button id="rmSubmitBtn" onclick="submitResourceMap()" style="background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;border:none;border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:600">💾 Simpan</button>
+      <button onclick="closeResourceMapModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button>
+      <button id="rmSubmitBtn" onclick="submitResourceMap()" style="background:linear-gradient(135deg,#0f6b56,#5fae96);color:#fff;border:none;border-radius:10px;padding:8px 18px;cursor:pointer;font-weight:600">💾 Simpan</button>
     </div>
   </div>
 </div>
@@ -2274,7 +2247,7 @@
   z-index:99999;
 ">
   <div style="
-    background:#fff;
+    background:var(--b-fff,#fff);
     width:90%;
     max-width:520px;
     border-radius:16px;
@@ -2326,7 +2299,7 @@
   z-index:100000;
 ">
   <div style="
-    background:#fff;
+    background:var(--b-fff,#fff);
     width:90%;
     max-width:380px;
     padding:28px 24px;
@@ -2335,7 +2308,7 @@
     text-align:center;
   ">
     <div style="font-size:48px;margin-bottom:10px">🔒</div>
-    <h3 style="margin:0 0 8px;color:#dc2626">Lisensi Aplikasi Tidak Aktif</h3>
+    <h3 style="margin:0 0 8px;color:var(--t-b93a31,#b93a31)">Lisensi Aplikasi Tidak Aktif</h3>
     <p class="muted" style="font-size:14px;line-height:1.7">
       Masa lisensi aplikasi sudah habis atau belum diaktifkan.<br>
       Silakan hubungi <b>Admin Sekolah</b> untuk perpanjangan.
@@ -2357,10 +2330,10 @@
   justify-content:center;
   z-index:200000;
 ">
-  <div style="background:#fff;border-radius:16px;padding:30px 32px;max-width:420px;width:92%;box-shadow:0 8px 40px rgba(0,0,0,.25);">
+  <div style="background:var(--b-fff,#fff);border-radius:16px;padding:30px 32px;max-width:420px;width:92%;box-shadow:0 8px 40px rgba(0,0,0,.25);">
     <h3 style="margin:0 0 6px">🎉 Arsip Berhasil!</h3>
     <p id="infoArsipModal" class="muted" style="margin-bottom:18px;"></p>
-    <p style="margin:0 0 10px;font-size:14px;color:#374151">Silahkan masukkan <strong>tahun pelajaran</strong> dan <strong>semester baru</strong> untuk memulai pencatatan jurnal berikutnya.</p>
+    <p style="margin:0 0 10px;font-size:14px;color:var(--t-2f403a,#2f403a)">Silahkan masukkan <strong>tahun pelajaran</strong> dan <strong>semester baru</strong> untuk memulai pencatatan jurnal berikutnya.</p>
     <label>Tahun Pelajaran Baru</label>
     <input id="inputTahunBaru" type="text" placeholder="contoh: 2025-2026" style="margin-bottom:10px">
     <label>Semester</label>
@@ -2369,7 +2342,7 @@
       <option value="Ganjil">Ganjil</option>
       <option value="Genap">Genap</option>
     </select>
-    <button onclick="simpanTahunBaruUI()" style="width:100%;padding:12px;background:#6C63FF;color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-weight:600">
+    <button onclick="simpanTahunBaruUI()" style="width:100%;padding:12px;background:#0f6b56;color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-weight:600">
       ✅ Simpan & Mulai Tahun Ajaran Baru
     </button>
   </div>
@@ -2377,29 +2350,29 @@
 
 <!-- =========== TAB: INPUT NILAI (ADMIN / SUPERADMIN ONLY) =========== -->
 <style>
-  .nil-pill{padding:6px 16px;border-radius:20px;border:2px solid #d1d5db;background:#f9fafb;
+  .nil-pill{padding:6px 16px;border-radius:20px;border:2px solid var(--l-c8d5d0,#c8d5d0);background:var(--b-f6faf8,#f6faf8);
     cursor:pointer;font-size:12px;font-weight:600;transition:all .15s;white-space:nowrap;
-    color:#4b5563}
-  .nil-pill:hover{border-color:#6C63FF;color:#6C63FF}
-  .nil-pill-active{background:#6C63FF!important;color:#fff!important;border-color:#6C63FF!important}
-  .nil-pill-all{border-color:#22c55e;color:#22c55e}
-  .nil-pill-all.nil-pill-active{background:#22c55e!important;border-color:#22c55e!important}
+    color:var(--t-42534d,#42534d)}
+  .nil-pill:hover{border-color:#0f6b56;color:var(--t-0f6b56,#0f6b56)}
+  .nil-pill-active{background:#0f6b56!important;color:#fff!important;border-color:#0f6b56!important}
+  .nil-pill-all{border-color:#2f9464;color:var(--t-2f9464,#2f9464)}
+  .nil-pill-all.nil-pill-active{background:#2f9464!important;border-color:#2f9464!important}
   .ntd-inp{padding:3px 2px;text-align:center;overflow:hidden}
-  .ntd-inp input{width:100%;min-width:0;box-sizing:border-box;padding:4px 2px;border:1.5px solid #d1d5db;border-radius:5px;text-align:center;font-size:12px}
-  .ntd-inp input:focus{border-color:#6C63FF;outline:none}
-  .ntd-calc{background:#f0f4ff;font-weight:600;font-size:12px;padding:5px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ntd-inp input{width:100%;min-width:0;box-sizing:border-box;padding:4px 2px;border:1.5px solid var(--l-c8d5d0,#c8d5d0);border-radius:5px;text-align:center;font-size:12px}
+  .ntd-inp input:focus{border-color:#0f6b56;outline:none}
+  .ntd-calc{background:var(--b-eef6f3,#eef6f3);font-weight:600;font-size:12px;padding:5px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ntd-plain{font-size:12px;padding:5px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ntd-nama{font-size:12px;padding:5px 4px 5px 8px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:0}
-  body.dark .nil-pill{background:#1f2937;border-color:#4b5563;color:#e5e7eb}
-  body.dark .ntd-calc{background:#1e293b}
+  body.dark .nil-pill{background:#12211d;border-color:#42534d;color:#dfe8e5}
+  body.dark .ntd-calc{background:#1a2c27}
   #tabelNilai{width:100%;border-collapse:collapse;table-layout:fixed}
-  #tabelNilai th{background:#6C63FF;color:#fff;padding:6px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:sticky;top:0;z-index:2;font-size:11px}
-  #tabelNilai td{border-bottom:1px solid #e5e7eb}
-  #tabelNilai tr.row-kkm{background:#fff0f0}
-  #tabelNilai tr.row-nildata-empty{background:#fffbeb}
-  body.dark #tabelNilai th{background:#4f46e5}
-  body.dark #tabelNilai td{border-bottom-color:#374151}
-  body.dark .ntd-inp input{background:#1f2937;color:#e5e7eb;border-color:#4b5563}
+  #tabelNilai th{background:#0f6b56;color:#fff;padding:6px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:sticky;top:0;z-index:2;font-size:11px}
+  #tabelNilai td{border-bottom:1px solid var(--l-dfe8e5,#dfe8e5)}
+  #tabelNilai tr.row-kkm{background:var(--b-fdf4f3,#fdf4f3)}
+  #tabelNilai tr.row-nildata-empty{background:var(--b-fdf7ec,#fdf7ec)}
+  body.dark #tabelNilai th{background:#0f5b4a}
+  body.dark #tabelNilai td{border-bottom-color:#2f403a}
+  body.dark .ntd-inp input{background:#12211d;color:#dfe8e5;border-color:#42534d}
   body.dark #tabelNilai tr.row-nildata-empty{background:#3f3418}
 </style>
 <!-- Tab ini sudah punya panduan cukup lengkap bawaan (kartu "ℹ️ Panduan
@@ -2408,7 +2381,7 @@
 <div id="inputNilai" class="card tab" data-tabid="inputNilai" style="display:none">
   <h2>📊 Daftar Nilai Siswa</h2>
   <p class="muted" style="margin-bottom:10px">Bisa diakses semua akun guru terdaftar (tidak khusus admin/superadmin) — untuk input, pengolahan, dan cetak daftar nilai.</p>
-  <details class="card" style="background:#f8fafc;border-left:6px solid #6366f1;margin-bottom:16px;font-size:12.5px;line-height:1.75" data-remember="inputNilaiPanduan">
+  <details class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #0f6b56;margin-bottom:16px;font-size:12.5px;line-height:1.75" data-remember="inputNilaiPanduan">
     <summary style="cursor:pointer;font-weight:700;font-size:14px">ℹ️ Panduan Singkat</summary>
     <b>Kolom yang tersedia:</b>
     <ul style="margin:4px 0 10px 18px">
@@ -2470,33 +2443,33 @@
   <div id="nilaiMainSection" style="display:none">
 
     <!-- Status Bar (sticky saat scroll) -->
-    <div style="position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e5e7eb;
+    <div style="position:sticky;top:0;z-index:20;background:var(--b-fff,#fff);border-bottom:1px solid var(--l-dfe8e5,#dfe8e5);
                 padding:10px 14px;margin-bottom:12px;border-radius:0 0 10px 10px;
                 display:flex;align-items:center;gap:10px;flex-wrap:wrap;
                 box-shadow:0 2px 8px rgba(0,0,0,.07)">
       <div style="flex:1;min-width:180px;font-size:13px">
-        Kelas: <b id="nilaiInfoKelas" style="color:#6C63FF"></b>
+        Kelas: <b id="nilaiInfoKelas" style="color:var(--t-0f6b56,#0f6b56)"></b>
         <span class="muted" style="margin:0 6px">|</span>
         Mapel: <b id="nilaiInfoMapel"></b>
         <span class="muted" style="margin:0 6px">|</span>
         <span id="nilaiInfoSemTahun" class="muted"></span>
         <span class="muted" style="margin:0 6px">|</span>
-        <span id="nilaiAutosaveInfo" style="font-size:12px;color:#6b7280">Autosave: standby</span>
+        <span id="nilaiAutosaveInfo" style="font-size:12px;color:var(--t-566761,#566761)">Autosave: standby</span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <span id="nilaiLockBadge"
-          style="background:#fef3c7;color:#92400e;border-radius:20px;
+          style="background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);border-radius:20px;
                  padding:5px 14px;font-size:12px;font-weight:700">🔒 Terkunci</span>
         <span id="nilaiEditBadge"
-          style="display:none;background:#d1fae5;color:#065f46;border-radius:20px;
+          style="display:none;background:var(--b-e0f1e7,#e0f1e7);color:var(--t-14613f,#14613f);border-radius:20px;
                  padding:5px 14px;font-size:12px;font-weight:700">✏️ Mode Edit</span>
         <button id="btnEditNilai" onclick="editNilai()"
-          style="background:#6C63FF;color:#fff;border:none;border-radius:8px;
+          style="background:#0f6b56;color:#fff;border:none;border-radius:8px;
                  padding:7px 18px;cursor:pointer;font-weight:600;font-size:13px">
           ✏️ Input Nilai</button>
         <div id="btnsEditNilai" style="display:none;gap:8px;flex-wrap:wrap">
           <button id="btnSimpanNilai" onclick="simpanSemuaNilai()"
-            style="background:#22c55e;color:#fff;border:none;border-radius:8px;
+            style="background:#2f9464;color:#fff;border:none;border-radius:8px;
                    padding:7px 18px;cursor:pointer;font-weight:700;font-size:13px">💾 Simpan</button>
           <button class="ghost" onclick="cancelEditNilai()">❌ Cancel</button>
           <button class="ghost" onclick="restoreNilaiDraftManual_()">♻️ Pulihkan Draft</button>
@@ -2521,7 +2494,7 @@
 
     <!-- Pilih Komponen Nilai (hanya saat edit mode) — di atas tabel agar mudah diakses -->
     <div id="nilaiKomponenCard" class="card" style="display:none;margin-bottom:10px;padding:12px 16px">
-      <div style="font-weight:600;font-size:13px;margin-bottom:8px;color:#374151">
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px;color:var(--t-2f403a,#2f403a)">
         Pilih komponen nilai yang diinput:
         <span class="muted" style="font-weight:normal;font-size:12px;margin-left:6px">
           Pilih satu komponen untuk fokus, atau <b>Semua</b> untuk edit bebas</span>
@@ -2549,17 +2522,17 @@
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
         <h3 style="margin:0">📝 Tabel Nilai</h3>
         <span class="muted" style="font-size:12px">Baris merah = nilai akhir di bawah KKM</span>
-        <span id="nilaiKelengkapanInfo" style="font-size:12px;background:#eef2ff;color:#3730a3;padding:3px 10px;border-radius:8px">
+        <span id="nilaiKelengkapanInfo" style="font-size:12px;background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);padding:3px 10px;border-radius:8px">
           Kelengkapan: -
         </span>
         <span class="muted" style="font-size:12px">Tip: klik sel komponen (mis. TGS1), lalu Ctrl+V 1 kolom dari Excel untuk isi ke bawah otomatis</span>
         <span id="nilaiEditHint" style="display:none;font-size:12px;
-          background:#fff3cd;color:#856404;padding:3px 10px;border-radius:8px">
+          background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);padding:3px 10px;border-radius:8px">
           ✏️ Mode edit aktif – klik komponen di atas untuk fokus satu kolom
         </span>
       </div>
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;
-        padding:7px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;font-size:12px">
+        padding:7px 12px;background:var(--b-f6faf8,#f6faf8);border:1px solid var(--l-dfe8e5,#dfe8e5);border-radius:10px;font-size:12px">
         <button type="button" onclick="bukaTambahTugasKelompok_()" style="padding:5px 12px;font-size:12px">➕ Tambah Tugas Kelompok</button>
         <span class="muted" style="font-weight:600">Tampilkan kolom:</span>
         <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
@@ -2578,8 +2551,8 @@
             <th colspan="3">Ulangan Harian</th>
             <th rowspan="2">PTS</th>
             <th rowspan="2">ASAS</th>
-            <th rowspan="2" style="background:#4338ca">Nilai Akhir Murni</th>
-            <th rowspan="2" style="background:#be123c">Nilai Raport Katrol</th>
+            <th rowspan="2" style="background:#0f5b4a">Nilai Akhir Murni</th>
+            <th rowspan="2" style="background:#1f6480">Nilai Raport Katrol</th>
           </tr>
           <tr>
             <th>TGS1</th><th>TGS2</th><th>TGS3</th>
@@ -2587,7 +2560,7 @@
           </tr>
         </thead>
         <tbody id="tabelNilaiBody">
-          <tr><td colspan="13" style="padding:24px;color:#9ca3af;text-align:center">
+          <tr><td colspan="13" style="padding:24px;color:var(--t-667871,#667871);text-align:center">
             Pilih filter dan klik &quot;Muat Data Siswa&quot;</td></tr>
         </tbody>
       </table>
@@ -2595,9 +2568,9 @@
 
     <!-- Tombol aksi duplikat di bawah tabel (edit mode) -->
     <div id="btnsEditNilaiBawah" style="display:none;gap:10px;flex-wrap:wrap;
-         padding:12px 0 4px;border-top:1px solid #e5e7eb;margin-bottom:14px">
+         padding:12px 0 4px;border-top:1px solid var(--l-dfe8e5,#dfe8e5);margin-bottom:14px">
       <button onclick="simpanSemuaNilai()"
-        style="background:#22c55e;color:#fff;border:none;border-radius:8px;
+        style="background:#2f9464;color:#fff;border:none;border-radius:8px;
                padding:8px 24px;cursor:pointer;font-weight:700;font-size:14px">💾 Simpan Nilai</button>
       <button class="ghost" onclick="lockNilai()">🔒 Kunci</button>
       <button class="ghost" onclick="cancelEditNilai()">❌ Cancel</button>
@@ -2606,7 +2579,7 @@
     <!-- Pengaturan Nilai (Katrol & KKM) -->
     <div class="card" style="margin-bottom:14px">
       <h3>⚙️ Pengaturan Nilai (Katrol &amp; KKM)</h3>
-      <div style="background:#eff6ff;border-left:4px solid #3b82f6;color:#1e40af;
+      <div style="background:var(--b-eef5f8,#eef5f8);border-left:4px solid #2b7391;color:var(--t-124a63,#124a63);
         border-radius:8px;padding:10px 14px;font-size:12px;line-height:1.7;margin-top:8px">
         <b>Nilai Akhir Murni</b> memakai <b>skema 50:50</b> (Panduan Pembelajaran &amp; Asesmen): <b>50% rata-rata Sumatif Lingkup Materi</b> (semua nilai TGS, Tugas Kelompok, UH, dan PTS — tiap nilai berbobot sama, yang kosong tidak dihitung) + <b>50% ASAS/ASAT</b>. Kalau ASAS/ASAT belum diisi, sementara dipakai rata-rata Lingkup Materi saja.<br>
         <b>Nilai Raport Katrol</b>: hasil katrol di bawah ini, dibulatkan. Bila ada <b>Nilai Rapor semester lalu</b> (mapel sama, data di SAG), Nilai Rapor <b>tidak pernah turun</b>: siswa yang nilainya <b>belum lengkap / jarang mengumpulkan</b> → <b>stabil</b>; nilai lengkap dan nilai semester ini <b>lebih tinggi</b> dari rapor lalu → <b>naik 1</b> (ditandai ↑); rapor lalu <b>di atas 87</b> → <b>stabil</b>. Nilai Rapor <b>maksimal 94</b>; khusus <b>kelas 8: terendah 77, maksimal 90</b>. Saran rentang semester 1 (kelas 7 Ganjil): Terendah 76, Tertinggi 85.<br>
@@ -2640,27 +2613,27 @@
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px">
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Rata-rata Kelas</div>
-        <div id="nilaiMurniStatRata" style="font-size:22px;font-weight:700;color:#6C63FF">-</div>
+        <div id="nilaiMurniStatRata" style="font-size:22px;font-weight:700;color:var(--t-0f6b56,#0f6b56)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Nilai Tertinggi</div>
-        <div id="nilaiMurniStatMax" style="font-size:22px;font-weight:700;color:#22c55e">-</div>
+        <div id="nilaiMurniStatMax" style="font-size:22px;font-weight:700;color:var(--t-2f9464,#2f9464)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Nilai Terendah</div>
-        <div id="nilaiMurniStatMin" style="font-size:22px;font-weight:700;color:#ef4444">-</div>
+        <div id="nilaiMurniStatMin" style="font-size:22px;font-weight:700;color:var(--t-b93a31,#b93a31)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Tuntas (≥ KKM)</div>
-        <div id="nilaiMurniStatTuntas" style="font-size:22px;font-weight:700;color:#22c55e">-</div>
+        <div id="nilaiMurniStatTuntas" style="font-size:22px;font-weight:700;color:var(--t-2f9464,#2f9464)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Belum Tuntas</div>
-        <div id="nilaiMurniStatBelum" style="font-size:22px;font-weight:700;color:#ef4444">-</div>
+        <div id="nilaiMurniStatBelum" style="font-size:22px;font-weight:700;color:var(--t-b93a31,#b93a31)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px" title="Persentase ketercapaian KKTP dari rata-rata Nilai Murni kelas">% KKTP Kelas</div>
-        <div id="nilaiMurniStatKktp" style="font-size:22px;font-weight:700;color:#6b7280">-</div>
+        <div id="nilaiMurniStatKktp" style="font-size:22px;font-weight:700;color:var(--t-566761,#566761)">-</div>
         <div id="nilaiMurniStatKktpLabel" class="muted" style="font-size:10.5px;margin-top:2px">-</div>
       </div>
     </div>
@@ -2670,27 +2643,27 @@
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px">
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Rata-rata Kelas</div>
-        <div id="nilaiStatRata" style="font-size:22px;font-weight:700;color:#6C63FF">-</div>
+        <div id="nilaiStatRata" style="font-size:22px;font-weight:700;color:var(--t-0f6b56,#0f6b56)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Nilai Tertinggi</div>
-        <div id="nilaiStatMax" style="font-size:22px;font-weight:700;color:#22c55e">-</div>
+        <div id="nilaiStatMax" style="font-size:22px;font-weight:700;color:var(--t-2f9464,#2f9464)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Nilai Terendah</div>
-        <div id="nilaiStatMin" style="font-size:22px;font-weight:700;color:#ef4444">-</div>
+        <div id="nilaiStatMin" style="font-size:22px;font-weight:700;color:var(--t-b93a31,#b93a31)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Tuntas (≥ KKM)</div>
-        <div id="nilaiStatTuntas" style="font-size:22px;font-weight:700;color:#22c55e">-</div>
+        <div id="nilaiStatTuntas" style="font-size:22px;font-weight:700;color:var(--t-2f9464,#2f9464)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px">Belum Tuntas</div>
-        <div id="nilaiStatBelum" style="font-size:22px;font-weight:700;color:#ef4444">-</div>
+        <div id="nilaiStatBelum" style="font-size:22px;font-weight:700;color:var(--t-b93a31,#b93a31)">-</div>
       </div>
       <div class="card" style="text-align:center;padding:12px 6px">
         <div class="muted" style="font-size:11px" title="Persentase ketercapaian KKTP dari rata-rata kelas (lihat Keterangan Predikat & Rentang Nilai)">% KKTP Kelas</div>
-        <div id="nilaiStatKktp" style="font-size:22px;font-weight:700;color:#6b7280">-</div>
+        <div id="nilaiStatKktp" style="font-size:22px;font-weight:700;color:var(--t-566761,#566761)">-</div>
         <div id="nilaiStatKktpLabel" class="muted" style="font-size:10.5px;margin-top:2px">-</div>
       </div>
     </div>
@@ -2719,20 +2692,20 @@
 <div id="modalCetakNilai" style="display:none;position:fixed;inset:0;
   background:rgba(0,0,0,.5);z-index:99990;align-items:flex-start;
   justify-content:center;padding:24px 12px;overflow-y:auto">
-  <div style="background:#fff;border-radius:16px;padding:26px 28px;
+  <div style="background:var(--b-fff,#fff);border-radius:16px;padding:26px 28px;
     max-width:560px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);margin:auto">
 
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
       <h3 style="margin:0">🖨️ Cetak / Export Daftar Nilai</h3>
       <button onclick="closeCetakNilai()"
-        style="background:#f3f4f6;border:none;border-radius:50%;width:30px;height:30px;
+        style="background:var(--b-edf3f1,#edf3f1);border:none;border-radius:50%;width:30px;height:30px;
                font-size:16px;cursor:pointer;font-weight:700">×</button>
     </div>
 
     <!-- Pilih Kelas -->
     <div style="margin-bottom:16px">
       <label style="font-weight:600;display:block;margin-bottom:6px" for="cetakKelasSelect">Kelas yang dicetak:</label>
-      <select id="cetakKelasSelect" onchange="setCetakReady_(false)" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #d1d5db;font-size:13px">
+      <select id="cetakKelasSelect" onchange="setCetakReady_(false)" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px">
         <option value="">⏳ Memuat daftar kelas...</option>
       </select>
     </div>
@@ -2755,7 +2728,7 @@
     <div style="margin-bottom:16px">
       <label style="font-weight:600;display:block;margin-bottom:6px" for="cetakJudulInput">Judul Daftar Nilai:</label>
       <input type="text" id="cetakJudulInput" placeholder="mis. DAFTAR NILAI SUMATIF AKHIR SEMESTER GANJIL TAHUN PELAJARAN 2025/2026"
-             style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #d1d5db;font-size:13px" oninput="setCetakReady_(false)">
+             style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px" oninput="setCetakReady_(false)">
       <p class="muted" style="font-size:11px;margin-top:4px">Kosongkan untuk judul otomatis ("DAFTAR NILAI PTS/ASAS/ASAT").</p>
     </div>
 
@@ -2777,7 +2750,7 @@
 
     <!-- Info kolom -->
     <div style="margin-bottom:18px">
-      <p class="muted" style="font-size:12px;background:#f3f4f6;border-radius:8px;padding:8px 12px">
+      <p class="muted" style="font-size:12px;background:var(--b-edf3f1,#edf3f1);border-radius:8px;padding:8px 12px">
         Nilai yang dipilih di atas diskalakan proporsional per kelas (siswa terendah → Nilai Terendah
         Target, siswa tertinggi → Nilai Tertinggi Target, dari Pengaturan Nilai Katrol &amp; KKM) sebelum
         dicetak, plus kolom <b>Ket</b> (Tuntas/Belum Tuntas berdasarkan Nilai Akhir vs KKM).
@@ -2793,11 +2766,11 @@
       <button id="btnDoCetak" onclick="doCetakNilai()" disabled title="Lakukan preview terlebih dahulu">🖨️ Print / Simpan PDF</button>
       <button class="ghost" onclick="closeCetakNilai()">Batal</button>
     </div>
-    <div id="cetakPreviewStatus" style="margin-top:8px;font-size:12px;font-weight:600;color:#b45309">
+    <div id="cetakPreviewStatus" style="margin-top:8px;font-size:12px;font-weight:600;color:var(--t-a9690d,#a9690d)">
       ⚠️ Preview belum diverifikasi
     </div>
 
-    <div style="margin-top:16px;padding-top:14px;border-top:1px dashed #d1d5db">
+    <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--l-c8d5d0,#c8d5d0)">
       <p class="muted" style="font-size:11.5px;margin-bottom:8px">
         Atau mau datanya saja (bukan hasil cetak), misalnya untuk direkap manual — pilih salah satu:</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -2815,22 +2788,22 @@
      ============================================================ -->
 <style>
   #tabelModul{width:100%;border-collapse:collapse}
-  #tabelModul th{background:#6C63FF;color:#fff;padding:7px 8px;text-align:left;font-size:12px;white-space:nowrap;position:sticky;top:0;z-index:2}
-  #tabelModul td{border-bottom:1px solid #f3f4f6;vertical-align:middle}
-  body.dark #tabelModul th{background:#4f46e5}
-  body.dark #tabelModul td{border-bottom-color:#374151}
+  #tabelModul th{background:#0f6b56;color:#fff;padding:7px 8px;text-align:left;font-size:12px;white-space:nowrap;position:sticky;top:0;z-index:2}
+  #tabelModul td{border-bottom:1px solid var(--l-edf3f1,#edf3f1);vertical-align:middle}
+  body.dark #tabelModul th{background:#0f5b4a}
+  body.dark #tabelModul td{border-bottom-color:#2f403a}
   .modul-jadwal-card{transition:opacity .15s,outline .15s,transform .12s}
   .modul-jadwal-card:hover{transform:translateY(-1px);opacity:1!important}
-  body.dark .modul-assign-item{background:#1f2937;border-color:#374151}
-  body.dark #assignModulModalBox,body.dark #editModulModalBox{background:#1e1b4b;color:#e5e7eb}
-  .modul-skel{height:13px;background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%);background-size:200% 100%;animation:skl .9s ease-in-out infinite;border-radius:6px;margin-bottom:6px}
+  body.dark .modul-assign-item{background:#12211d;border-color:#2f403a}
+  body.dark #assignModulModalBox,body.dark #editModulModalBox{background:#0c3b4a;color:#dfe8e5}
+  .modul-skel{height:13px;background:linear-gradient(90deg,var(--b-dfe8e5,#dfe8e5) 25%,var(--b-edf3f1,#edf3f1) 50%,var(--b-dfe8e5,#dfe8e5) 75%);background-size:200% 100%;animation:skl .9s ease-in-out infinite;border-radius:6px;margin-bottom:6px}
   @keyframes skl{0%{background-position:200% 0}100%{background-position:-200% 0}}
 </style>
 
 <div id="modulAjar" class="card tab" data-tabid="modulAjar" style="display:none">
   <h2>📚 Modul Ajar</h2>
   <p class="muted" style="margin-bottom:12px">Kelola modul ajar Anda — bank materi/RPP per mapel &amp; bab, terpisah dari Jurnal (jurnal mencatat KEGIATAN mengajar harian, modul ini menyimpan BAHAN ajarnya).</p>
-  <div class="card" style="background:#f8fafc;border-left:6px solid #6366f1;margin-bottom:16px;font-size:12.5px;line-height:1.7">
+  <div class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #0f6b56;margin-bottom:16px;font-size:12.5px;line-height:1.7">
     <h4 style="margin-top:0">📌 Cara Pakai</h4>
     <ol style="margin:8px 0 0 18px">
       <li>Pilih <b>Mata Pelajaran</b> &amp; <b>Kelas (Tingkat)</b> — kalau daftarnya kosong, isi &amp; simpan dulu Mata Pelajaran/Kelas Diampu di tab ⚙️ Pengaturan.</li>
@@ -2844,27 +2817,27 @@
     <h3>➕ Tambah Modul Baru</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:14px">
       <div>
-        <label>Mata Pelajaran <span style="color:#ef4444">*</span></label>
+        <label>Mata Pelajaran <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
         <select id="modulMapelSelect">
           <option value="">-- Pilih Mapel --</option>
         </select>
         <small class="helper">Pilih setelah Setting disimpan</small>
       </div>
       <div>
-        <label>Kelas (Tingkat) <span style="color:#ef4444">*</span></label>
+        <label>Kelas (Tingkat) <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
         <select id="modulKelasSelect">
           <option value="">-- Pilih Kelas --</option>
         </select>
         <small class="helper">Per jenjang tingkat (7/8/9), berlaku untuk semua kelas di tingkat itu</small>
       </div>
       <div>
-        <label>Bab <span style="color:#ef4444">*</span></label>
+        <label>Bab <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
         <input type="text" id="modulBabInput" list="modulBabDatalist" placeholder="cth: Bab 1, UTS..." autocomplete="off">
         <datalist id="modulBabDatalist"></datalist>
         <small class="helper">Umumnya 3-4 bab per semester</small>
       </div>
       <div>
-        <label>Judul Modul <span style="color:#ef4444">*</span></label>
+        <label>Judul Modul <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
         <input type="text" id="modulJudulInput" placeholder="Judul modul ajar...">
       </div>
     </div>
@@ -2888,7 +2861,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
       <div style="display:flex;align-items:center;gap:10px">
         <h3 style="margin:0">📋 Semua Modul Ajar</h3>
-        <span id="modulCountBadge" style="display:none;background:#ede9fe;color:#6C63FF;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px"></span>
+        <span id="modulCountBadge" style="display:none;background:var(--b-e2f0eb,#e2f0eb);color:var(--t-0f6b56,#0f6b56);font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px"></span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <select id="filterModulMapel" onchange="renderModulTable_()"><option value="">-- Semua Mapel --</option></select>
@@ -2918,11 +2891,11 @@
   </div>
 </div><!-- end modulAjar tab -->
 
-<footer style="text-align:center;padding:18px 16px 12px;border-top:1px solid #e5e7eb;margin-top:16px;color:#9ca3af;font-size:13px">
+<footer style="text-align:center;padding:18px 16px 12px;border-top:1px solid var(--l-dfe8e5,#dfe8e5);margin-top:16px;color:var(--t-667871,#667871);font-size:13px">
   <div style="margin-bottom:8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-    <a href="https://www.youtube.com/@DwiMustikawati" target="_blank" style="color:#6C63FF;text-decoration:none">▶️ My YouTube</a>
-    <a href="https://www.facebook.com/dwi.mustikawati/" target="_blank" style="color:#6C63FF;text-decoration:none">📘 My Facebook</a>
-    <a href="https://instagram.com/dwimustikawati.nym/" target="_blank" style="color:#6C63FF;text-decoration:none">📸 My Instagram</a>
+    <a href="https://www.youtube.com/@DwiMustikawati" target="_blank" style="color:var(--t-0f6b56,#0f6b56);text-decoration:none">▶️ My YouTube</a>
+    <a href="https://www.facebook.com/dwi.mustikawati/" target="_blank" style="color:var(--t-0f6b56,#0f6b56);text-decoration:none">📘 My Facebook</a>
+    <a href="https://instagram.com/dwimustikawati.nym/" target="_blank" style="color:var(--t-0f6b56,#0f6b56);text-decoration:none">📸 My Instagram</a>
   </div>
   <div>Dwi Mustikawati © 2025</div>
 </footer>
@@ -2932,7 +2905,7 @@
   <div id="editModulModalBox" class="card" style="max-width:520px;width:94%;max-height:90vh;overflow-y:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
       <h3 style="margin:0;font-size:15px">✏️ Edit Modul Ajar</h3>
-      <button onclick="closeEditModulModal_()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#6b7280">✕</button>
+      <button onclick="closeEditModulModal_()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--t-566761,#566761)">✕</button>
     </div>
     <input type="hidden" id="editModulId">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
@@ -2969,7 +2942,7 @@
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <button onclick="submitEditModul_()">💾 Simpan Perubahan</button>
-      <button onclick="closeEditModulModal_()" style="background:none;border:1px solid #d1d5db;color:#374151">Batal</button>
+      <button onclick="closeEditModulModal_()" style="background:none;border:1px solid var(--l-c8d5d0,#c8d5d0);color:var(--t-2f403a,#2f403a)">Batal</button>
       <span id="editModulMsg" style="font-size:13px;font-weight:600"></span>
     </div>
   </div>
@@ -2980,7 +2953,7 @@
   <div id="assignModulModalBox" class="card" style="max-width:500px;width:92%;max-height:82vh;overflow-y:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
       <h3 style="margin:0;font-size:15px">Pilih Modul untuk Jadwal Ini</h3>
-      <button onclick="closeAssignModulModal_()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#6b7280">✕</button>
+      <button onclick="closeAssignModulModal_()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--t-566761,#566761)">✕</button>
     </div>
     <div id="assignModulPickList"></div>
   </div>
@@ -2989,7 +2962,7 @@
 <!-- ===== NOTIFIKASI PANEL ===== -->
 <div id="notifPanel" style="
   display:none;position:fixed;top:0;right:0;width:340px;max-width:96vw;
-  height:100%;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,0.18);
+  height:100%;background:var(--b-fff,#fff);box-shadow:-4px 0 24px rgba(0,0,0,0.18);
   z-index:9999;overflow-y:auto;padding:20px 16px;box-sizing:border-box
 ">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -2997,7 +2970,7 @@
     <button class="ghost" onclick="toggleNotifPanel()" style="font-size:18px;padding:2px 8px">✕</button>
   </div>
   <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
-    <button onclick="readAllNotif()" style="background:#eff6ff;color:#1d4ed8;border:none;border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer">✓ Tandai semua dibaca</button>
+    <button onclick="readAllNotif()" style="background:var(--b-eef5f8,#eef5f8);color:var(--t-124a63,#124a63);border:none;border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer">✓ Tandai semua dibaca</button>
   </div>
   <div id="notifGuruList">
     <div class="muted">Memuat notifikasi…</div>
@@ -3008,21 +2981,21 @@
 "></div>
 <!-- ===== MODAL: LICENSE EXPIRY WARNING (1 SEKOLAH) ===== -->
 <div id="licenseExpiryModal">
-  <div style="background:#fff;width:90%;max-width:400px;border-radius:18px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.4);text-align:center">
+  <div style="background:var(--b-fff,#fff);width:90%;max-width:400px;border-radius:18px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.4);text-align:center">
     <div style="font-size:48px;margin-bottom:8px" id="lemIcon">⚠️</div>
     <h3 id="lemTitle" style="margin:0 0 10px">Peringatan Lisensi Aplikasi</h3>
     <p id="lemBody" class="muted" style="font-size:14px;line-height:1.6"></p>
-    <p style="font-size:12px;color:#9ca3af;margin-top:8px">Hubungi Admin Sekolah atau vendor untuk perpanjangan.</p>
+    <p style="font-size:12px;color:var(--t-667871,#667871);margin-top:8px">Hubungi Admin Sekolah atau vendor untuk perpanjangan.</p>
     <button onclick="closeLicenseExpiryModal_()" style="margin-top:16px;width:100%">✅ Mengerti</button>
   </div>
 </div>
 
 <!-- ===== MODAL: USER AUDIT TRAIL ===== -->
 <div id="userAuditModal">
-  <div style="background:#fff;width:95%;max-width:700px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
+  <div style="background:var(--b-fff,#fff);width:95%;max-width:700px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
-      <h3 style="margin:0">📋 Riwayat Aksi: <span id="userAuditEmail" style="color:#6C63FF"></span></h3>
-      <button onclick="closeUserAuditModal_()" style="background:#f3f4f6;color:#374151;box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
+      <h3 style="margin:0">📋 Riwayat Aksi: <span id="userAuditEmail" style="color:var(--t-0f6b56,#0f6b56)"></span></h3>
+      <button onclick="closeUserAuditModal_()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
     </div>
     <div class="table-wrap">
       <table>
@@ -3035,10 +3008,10 @@
 
 <!-- ===== MODAL: TEMPLATE JURNAL ===== -->
 <div id="templateJurnalModal">
-  <div style="background:#fff;width:92%;max-width:540px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
+  <div style="background:var(--b-fff,#fff);width:92%;max-width:540px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
       <h3 style="margin:0">📋 Pilih Template Jurnal</h3>
-      <button onclick="closeTemplateJurnal_()" style="background:#f3f4f6;color:#374151;box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
+      <button onclick="closeTemplateJurnal_()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
     </div>
     <p class="muted" style="margin-bottom:16px;font-size:13px">Klik template untuk mengisi form Materi, Tujuan, dan Asesmen secara otomatis.</p>
     <div id="templateJurnalList"></div>
@@ -3047,10 +3020,10 @@
 
 <!-- ===== MODAL: DETAIL JURNAL ===== -->
 <div id="detailJurnalModal">
-  <div style="background:#fff;width:92%;max-width:640px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto;max-height:88vh;overflow-y:auto">
+  <div style="background:var(--b-fff,#fff);width:92%;max-width:640px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto;max-height:88vh;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
       <h3 style="margin:0">🔍 Detail Jurnal</h3>
-      <button onclick="tutupDetailJurnal_()" style="background:#f3f4f6;color:#374151;box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
+      <button onclick="tutupDetailJurnal_()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
     </div>
     <div id="detailJurnalBody"></div>
   </div>
@@ -3058,10 +3031,10 @@
 
 <!-- ===== MODAL: CETAK JURNAL ===== -->
 <div id="cetakJurnalModal">
-  <div style="background:#fff;width:92%;max-width:440px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
+  <div style="background:var(--b-fff,#fff);width:92%;max-width:440px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
       <h3 style="margin:0">🖨️ Cetak Jurnal</h3>
-      <button onclick="tutupCetakJurnal_()" style="background:#f3f4f6;color:#374151;box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
+      <button onclick="tutupCetakJurnal_()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
     </div>
     <p class="muted" style="margin-bottom:14px;font-size:13px">Pilih Kelas dan rentang tanggal untuk membuat laporan jurnal yang bisa dicetak/di-PDF-kan.</p>
     <label>Kelas</label>
@@ -3089,10 +3062,10 @@
 
 <!-- ===== MODAL: CETAK JURNAL GURU WALI ===== -->
 <div id="cetakJurnalWaliModal">
-  <div style="background:#fff;width:92%;max-width:440px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
+  <div style="background:var(--b-fff,#fff);width:92%;max-width:440px;border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);margin:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
       <h3 style="margin:0">🖨️ Cetak Jurnal Guru Wali</h3>
-      <button onclick="tutupCetakJurnalWali_()" style="background:#f3f4f6;color:#374151;box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
+      <button onclick="tutupCetakJurnalWali_()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);box-shadow:none;padding:6px 12px;font-size:13px">✕ Tutup</button>
     </div>
     <p class="muted" style="margin-bottom:14px;font-size:13px">Pilih rentang tanggal untuk membuat laporan jurnal pendampingan yang bisa dicetak/di-PDF-kan.</p>
     <div style="display:flex;gap:10px">
@@ -3121,7 +3094,7 @@
 <div id="gwLightbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999999;align-items:center;justify-content:center" onclick="gwCloseLightbox_()">
   <div style="position:relative;max-width:92vw;max-height:90vh">
     <img id="gwLightboxImg" src="" alt="" style="max-width:92vw;max-height:88vh;border-radius:12px;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-    <button onclick="gwCloseLightbox_()" style="position:absolute;top:-14px;right:-14px;background:#fff;color:#374151;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:30px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3)">×</button>
+    <button onclick="gwCloseLightbox_()" style="position:absolute;top:-14px;right:-14px;background:var(--b-fff,#fff);color:var(--t-2f403a,#2f403a);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:30px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3)">×</button>
   </div>
 </div>
 
@@ -3164,13 +3137,13 @@
 }
 </style>
 <div id="landingPage" style="display:none;position:fixed;inset:0;z-index:99998;overflow-y:auto;
-  background: linear-gradient(-45deg,#1a1060,#312e81,#1e3a8a,#0f172a,#3730a3);
+  background: linear-gradient(-45deg,#0c3b4a,#0c3b4a,#124a63,#0f1b18,#0f5b4a);
   background-size:400% 400%;
   animation: lp-bg-shift 10s ease infinite;">
 
   <!-- Decorative blob (single, subtle) -->
   <div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:420px;height:420px;
-    background:radial-gradient(circle,rgba(139,92,246,.22) 0%,transparent 70%);
+    background:radial-gradient(circle,rgba(95,174,150,.22) 0%,transparent 70%);
     border-radius:50%;pointer-events:none;animation:lp-blob 12s ease-in-out infinite;filter:blur(50px)"></div>
 
   <!-- Main content -->
@@ -3178,14 +3151,14 @@
 
     <!-- Logo area — jurnal digital (fitur yang paling sering & paling membantu guru) -->
     <div class="lp-card-enter" style="position:relative;margin-bottom:20px">
-      <div style="position:absolute;inset:-10px;border-radius:26px;background:rgba(139,92,246,.4);animation:lp-pulse-ring 2.5s ease-out infinite"></div>
-      <div class="lp-hero-em" style="position:relative;z-index:1;animation:lp-float 3.5s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 10px 26px rgba(99,102,241,.55))">
+      <div style="position:absolute;inset:-10px;border-radius:26px;background:rgba(95,174,150,.4);animation:lp-pulse-ring 2.5s ease-out infinite"></div>
+      <div class="lp-hero-em" style="position:relative;z-index:1;animation:lp-float 3.5s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 10px 26px rgba(15,107,86,.55))">
         <svg width="72" height="72" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="lpLogoGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#a5b4fc"/>
-              <stop offset="55%" stop-color="#6366f1"/>
-              <stop offset="100%" stop-color="#4338ca"/>
+              <stop offset="0%" stop-color="#a9d3c5"/>
+              <stop offset="55%" stop-color="#0f6b56"/>
+              <stop offset="100%" stop-color="#0f5b4a"/>
             </linearGradient>
           </defs>
           <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#lpLogoGrad)"/>
@@ -3193,13 +3166,13 @@
           <!-- buku/jurnal terbuka -->
           <path d="M32 24c-3.6-2.7-9-3.6-13.5-2.6v20.4c4.5-1 9.9-.1 13.5 2.6 3.6-2.7 9-3.6 13.5-2.6V21.4C41 20.4 35.6 21.3 32 24z"
                 fill="#ffffff"/>
-          <path d="M32 24v20.8" stroke="#c7d2fe" stroke-width="1.4"/>
+          <path d="M32 24v20.8" stroke="#bfe0d5" stroke-width="1.4"/>
           <path d="M21 25.5c2.6-.6 5.6-.3 8 .8M21 30c2.6-.6 5.6-.3 8 .8M21 34.5c2.6-.6 5.6-.3 8 .8"
-                stroke="#a5b4fc" stroke-width="1.2" stroke-linecap="round"/>
+                stroke="#a9d3c5" stroke-width="1.2" stroke-linecap="round"/>
           <path d="M43 25.5c-2.6-.6-5.6-.3-8 .8M43 30c-2.6-.6-5.6-.3-8 .8M43 34.5c-2.6-.6-5.6-.3-8 .8"
-                stroke="#a5b4fc" stroke-width="1.2" stroke-linecap="round"/>
+                stroke="#a9d3c5" stroke-width="1.2" stroke-linecap="round"/>
           <!-- badge centang: jurnal beres, tanpa ribet -->
-          <circle cx="46.5" cy="45.5" r="10.5" fill="#22c55e" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="46.5" cy="45.5" r="10.5" fill="#2f9464" stroke="#ffffff" stroke-width="2.5"/>
           <path d="M42 45.5l3 3 6-6.5" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
@@ -3207,23 +3180,23 @@
 
     <!-- 3 fitur andalan pendukung jurnal: Nilai, Absensi, Guru Wali -->
     <div class="lp-card-enter" style="display:flex;gap:14px;margin-bottom:18px;animation-delay:.08s">
-      <div title="Input Nilai" style="width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(245,158,11,.45))">
+      <div title="Input Nilai" style="width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(201,138,29,.45))">
         <svg width="34" height="34" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="18" cy="18" r="18" fill="#f59e0b"/>
+          <circle cx="18" cy="18" r="18" fill="#c98a1d"/>
           <path d="M18 9.5l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8L18 9.5z" fill="#fff"/>
         </svg>
       </div>
-      <div title="Rekap Absensi" style="width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(16,185,129,.45))">
+      <div title="Rekap Absensi" style="width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(31,122,85,.45))">
         <svg width="34" height="34" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="18" cy="18" r="18" fill="#10b981"/>
+          <circle cx="18" cy="18" r="18" fill="#1f7a55"/>
           <rect x="11.5" y="8.5" width="13" height="19" rx="2.2" fill="#fff"/>
-          <rect x="14.5" y="6.8" width="7" height="3.4" rx="1" fill="#a7f3d0"/>
-          <path d="M14.3 18.3l2.6 2.6 5-5.3" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="14.5" y="6.8" width="7" height="3.4" rx="1" fill="#b9dfca"/>
+          <path d="M14.3 18.3l2.6 2.6 5-5.3" stroke="#1f7a55" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <div title="Guru Wali" style="width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(139,92,246,.45))">
+      <div title="Guru Wali" style="width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(95,174,150,.45))">
         <svg width="34" height="34" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="18" cy="18" r="18" fill="#8b5cf6"/>
+          <circle cx="18" cy="18" r="18" fill="#47788f"/>
           <circle cx="18" cy="14.5" r="4.3" fill="#fff"/>
           <path d="M9.5 27.5c0-4.7 3.8-8.5 8.5-8.5s8.5 3.8 8.5 8.5" fill="#fff"/>
         </svg>
@@ -3240,11 +3213,11 @@
 
     <!-- Auth checking (minimal pill, no big card) -->
     <div class="lp-card-enter" style="animation-delay:.25s;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:10px 18px;max-width:280px;width:100%;box-shadow:0 12px 32px rgba(0,0,0,.25)">
-      <div style="width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:lp-spin .8s linear infinite;flex-shrink:0"></div>
+      <div style="width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--l-fff,#fff);border-radius:50%;animation:lp-spin .8s linear infinite;flex-shrink:0"></div>
       <div style="text-align:left;flex:1">
-        <div style="font-size:12px;font-weight:600;color:#e2e8f0">Memverifikasi akun Anda...</div>
+        <div style="font-size:12px;font-weight:600;color:#dfe8e5">Memverifikasi akun Anda...</div>
         <div style="height:3px;background:rgba(255,255,255,.15);border-radius:999px;margin-top:6px;overflow:hidden">
-          <div id="landingProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#818cf8,#a5b4fc);border-radius:999px;transition:width 2s ease;position:relative">
+          <div id="landingProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#5fae96,#a9d3c5);border-radius:999px;transition:width 2s ease;position:relative">
             <div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);background-size:200px 100%;animation:lp-shimmer 1.5s infinite;border-radius:999px"></div>
           </div>
         </div>
@@ -3260,49 +3233,49 @@
 
 <!-- ===== ONBOARDING WIZARD ===== -->
 <div id="onboardingModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;align-items:center;justify-content:center">
-  <div style="background:#fff;width:90%;max-width:480px;border-radius:20px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative;max-height:90vh;overflow-y:auto">
+  <div style="background:var(--b-fff,#fff);width:90%;max-width:480px;border-radius:20px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative;max-height:90vh;overflow-y:auto">
     <div id="onboardingContent"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
-      <button id="obPrevBtn" onclick="obPrev_()" style="background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:8px 18px;font-size:13px;cursor:pointer;display:none">← Kembali</button>
+      <button id="obPrevBtn" onclick="obPrev_()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:10px;padding:8px 18px;font-size:13px;cursor:pointer;display:none">← Kembali</button>
       <div id="obDots" style="display:flex;gap:8px;align-items:center;flex:1;justify-content:center"></div>
-      <button id="obNextBtn" onclick="obNext_()" style="background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:13px;cursor:pointer;font-weight:600">Lanjut →</button>
+      <button id="obNextBtn" onclick="obNext_()" style="background:linear-gradient(135deg,#0f6b56,#5fae96);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:13px;cursor:pointer;font-weight:600">Lanjut →</button>
     </div>
   </div>
 </div>
 
 <!-- ===== MODAL: BROADCAST NOTIF ===== -->
 <div id="broadcastModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;align-items:center;justify-content:center">
-  <div style="background:#fff;width:90%;max-width:440px;border-radius:20px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)">
+  <div style="background:var(--b-fff,#fff);width:90%;max-width:440px;border-radius:20px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
       <h3 style="margin:0;font-size:16px">📢 Broadcast Notifikasi</h3>
-      <button onclick="closeBroadcastModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button>
+      <button onclick="closeBroadcastModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button>
     </div>
-    <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Judul *</label>
+    <label style="font-size:12px;color:var(--t-566761,#566761);display:block;margin-bottom:4px">Judul *</label>
     <input id="broadJudul" type="text" placeholder="Contoh: Pengumuman UKG Minggu Ini" style="width:100%;margin-bottom:12px;box-sizing:border-box">
-    <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Pesan *</label>
+    <label style="font-size:12px;color:var(--t-566761,#566761);display:block;margin-bottom:4px">Pesan *</label>
     <textarea id="broadPesan" placeholder="Tulis isi pengumuman untuk semua guru..." rows="4" style="width:100%;box-sizing:border-box"></textarea>
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-      <button onclick="closeBroadcastModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button>
-      <button id="broadSubmitBtn" onclick="submitBroadcast()" style="background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer">📢 Kirim ke Semua Guru</button>
+      <button onclick="closeBroadcastModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button>
+      <button id="broadSubmitBtn" onclick="submitBroadcast()" style="background:linear-gradient(135deg,#0f6b56,#5fae96);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer">📢 Kirim ke Semua Guru</button>
     </div>
   </div>
 </div>
 
 <!-- ===== MODAL: CATATAN SISWA ===== -->
 <div id="catatanModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;align-items:center;justify-content:center">
-  <div style="background:#fff;width:90%;max-width:440px;border-radius:20px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)">
+  <div style="background:var(--b-fff,#fff);width:90%;max-width:440px;border-radius:20px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
       <h3 id="catatanModalTitle" style="margin:0;font-size:15px">📝 Tambah Catatan</h3>
-      <button onclick="closeCatatanModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button>
+      <button onclick="closeCatatanModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:1">×</button>
     </div>
 
     <!-- Mode: Individu (masalah serius/khusus) vs Grup (catatan sama untuk beberapa siswa) -->
     <div id="catatanModeRow" style="display:flex;gap:8px;margin-bottom:6px">
       <button type="button" id="catatanModeIndividuBtn" onclick="setCatatanMode_('individu')"
-        style="flex:1;padding:7px 10px;border-radius:10px;border:1.5px solid #f59e0b;background:#fef3c7;color:#92400e;font-size:12px;font-weight:700;cursor:pointer">
+        style="flex:1;padding:7px 10px;border-radius:10px;border:1.5px solid #c98a1d;background:var(--b-fbefdc,#fbefdc);color:var(--t-7d4a05,#7d4a05);font-size:12px;font-weight:700;cursor:pointer">
         👤 Individu</button>
       <button type="button" id="catatanModeGrupBtn" onclick="setCatatanMode_('grup')"
-        style="flex:1;padding:7px 10px;border-radius:10px;border:1.5px solid #e5e7eb;background:#f9fafb;color:#6b7280;font-size:12px;font-weight:700;cursor:pointer">
+        style="flex:1;padding:7px 10px;border-radius:10px;border:1.5px solid var(--l-dfe8e5,#dfe8e5);background:var(--b-f6faf8,#f6faf8);color:var(--t-566761,#566761);font-size:12px;font-weight:700;cursor:pointer">
         👥 Grup</button>
     </div>
     <p id="catatanModeHint" class="muted" style="font-size:11px;margin:0 0 12px">
@@ -3310,23 +3283,23 @@
     </p>
 
     <div id="catatanIndividuBox">
-      <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Siswa *</label>
+      <label style="font-size:12px;color:var(--t-566761,#566761);display:block;margin-bottom:4px">Siswa *</label>
       <select id="catatanNisSel" style="width:100%;margin-bottom:12px"><option value="">-- Pilih Siswa --</option></select>
     </div>
 
     <div id="catatanGrupBox" style="display:none;margin-bottom:12px">
-      <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">
+      <label style="font-size:12px;color:var(--t-566761,#566761);display:block;margin-bottom:4px">
         Pilih Siswa (bisa lebih dari satu) *
         <span id="catatanGrupCounter" class="muted" style="font-weight:400"></span>
       </label>
-      <div id="catatanGrupList" style="max-height:180px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:8px;padding:4px"></div>
+      <div id="catatanGrupList" style="max-height:180px;overflow-y:auto;border:1px solid var(--l-dfe8e5,#dfe8e5);border-radius:8px;padding:4px"></div>
     </div>
 
-    <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Catatan *</label>
+    <label style="font-size:12px;color:var(--t-566761,#566761);display:block;margin-bottom:4px">Catatan *</label>
     <textarea id="catatanTeks" rows="4" placeholder="Tulis catatan untuk siswa ini..." style="width:100%;box-sizing:border-box"></textarea>
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-      <button onclick="closeCatatanModal()" style="background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button>
-      <button id="catatanSubmitBtn" onclick="submitCatatan()" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer">💾 Simpan</button>
+      <button onclick="closeCatatanModal()" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:10px;padding:8px 16px;cursor:pointer">Batal</button>
+      <button id="catatanSubmitBtn" onclick="submitCatatan()" style="background:linear-gradient(135deg,#c98a1d,#dba63c);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer">💾 Simpan</button>
     </div>
   </div>
 </div>

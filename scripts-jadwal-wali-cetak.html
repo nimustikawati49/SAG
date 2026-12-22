@@ -40,7 +40,7 @@ function _gwLoadSiswaBinaanPicker_(){
     .withFailureHandler(function(err){
       if(btn){ btn.disabled = false; btn.textContent = btnOrigText; }
       var msg = '❌ Gagal memuat: ' + (err && err.message ? err.message : 'tidak diketahui');
-      if(box) box.innerHTML = '<p style="margin:6px;font-size:12px;color:#dc2626">' + msg + '</p>';
+      if(box) box.innerHTML = '<p style="margin:6px;font-size:12px;color:var(--t-b93a31,#b93a31)">' + msg + '</p>';
     })
     .getSiswaBinaan(1, 20);
 }
@@ -57,11 +57,11 @@ function _gwRenderSiswaBinaanCkList_(){
     _gwSiswaBinaanList_.map(function(s){
       var namaAttr = _gwEsc_(s.nama_siswa || '');
       return '<tr>' +
-        '<td style="width:32px;text-align:center;padding:5px 4px;border-bottom:1px solid #f1f2f6">' +
+        '<td style="width:32px;text-align:center;padding:5px 4px;border-bottom:1px solid var(--l-eef3f1,#eef3f1)">' +
           '<input type="checkbox" class="gwSiswaCk" value="' + _gwEsc_(s.nis) + '" data-nama="' + namaAttr + '">' +
         '</td>' +
-        '<td style="text-align:left;padding:5px 8px;border-bottom:1px solid #f1f2f6;font-size:12px">' + namaAttr + '</td>' +
-        '<td style="width:80px;padding:5px 8px;border-bottom:1px solid #f1f2f6;font-size:12px;color:#6b7280">' + _gwEsc_(s.nis) + '</td>' +
+        '<td style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--l-eef3f1,#eef3f1);font-size:12px">' + namaAttr + '</td>' +
+        '<td style="width:80px;padding:5px 8px;border-bottom:1px solid var(--l-eef3f1,#eef3f1);font-size:12px;color:var(--t-566761,#566761)">' + _gwEsc_(s.nis) + '</td>' +
       '</tr>';
     }).join('') + '</tbody></table>';
   _gwUpdateSiswaCounter_();
@@ -346,7 +346,7 @@ function renderRiwayatGuruWali(){
     );
     box.innerHTML = adaBulanIni ? '' : `
       <div class="card"
-           style="background:#fff7ed;border-left:6px solid #f97316;
+           style="background:var(--b-fdf6ef,#fdf6ef);border-left:6px solid #c9692b;
                   padding:14px;margin-bottom:14px">
         <b>⚠️ Belum ada kegiatan pendampingan bulan ini</b>
       </div>`;
@@ -380,7 +380,7 @@ function renderRiwayatGuruWali(){
             'onmouseenter="_fotoZoomShow_(event,\'' + fileId + '\')" onmousemove="_fotoZoomMove_(event)" onmouseleave="_fotoZoomHide_()" ' +
             'ontouchstart="_fotoZoomShow_(event,\'' + fileId + '\')" ontouchend="_fotoZoomHide_()" ontouchcancel="_fotoZoomHide_()">' +
             '<img src="https://lh3.googleusercontent.com/d/' + fileId + '=w80-h80" ' +
-            'style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;margin:2px" ' +
+            'style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--l-dfe8e5,#dfe8e5);margin:2px" ' +
             'loading="lazy" alt="Dokumentasi" onerror="this.parentElement.style.display=\'none\'"></a>';
         }).filter(Boolean).join('');
         if(thumbs) dokHtml = '<div style="display:flex;flex-wrap:wrap">' + thumbs + '</div>';

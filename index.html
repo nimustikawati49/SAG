@@ -33,11 +33,11 @@ function qs(name, def = null){
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.mini.min.js"></script>
   <title>Sistem Akademik Guru</title>
   <base target="_self">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Akademik Guru">
-  <meta name="theme-color" content="#6C63FF">
+  <meta name="theme-color" content="#0f5b4a">
   <meta name="description" content="Sistem Akademik Guru — Jurnal, Absensi & Nilai Digital">
   <!-- PWA Manifest (injected as blob URL for Android Chrome install) -->
   <script>
@@ -52,7 +52,7 @@ function qs(name, def = null){
         start_url: window.location.href.split('?')[0],
         display: 'standalone',
         background_color: isDark ? '#121212' : '#ffffff',
-        theme_color: isDark ? '#312e81' : '#6C63FF',
+        theme_color: isDark ? '#0c1513' : '#0f5b4a',
         icons: [
           { src: 'https://www.gstatic.com/images/branding/product/2x/apps_script_48dp.png', sizes: '48x48',  type: 'image/png' },
           { src: 'https://www.gstatic.com/images/branding/product/2x/apps_script_96dp.png', sizes: '96x96',  type: 'image/png' }
@@ -66,15 +66,18 @@ function qs(name, def = null){
       document.head.appendChild(link);
       // Sync theme-color meta with current mode
       var themeEl = document.querySelector('meta[name="theme-color"]');
-      if(themeEl) themeEl.setAttribute('content', isDark ? '#312e81' : '#6C63FF');
+      if(themeEl) themeEl.setAttribute('content', isDark ? '#0c1513' : '#0f5b4a');
     } catch(e) {}
   })();
   </script>
-  <?!= include('styles') ?>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<?!= include('styles') ?>
 </head>
 <body class="auth-wait">
 
 <?!= include('layout') ?>
+<?!= include('styles-tema') ?>
 
 <script>
 window.JurnalApp = window.JurnalApp || {};
@@ -97,5 +100,6 @@ window.SAG_APP_URL = <?!= JSON.stringify(typeof appUrl === 'string' ? appUrl : '
 <?!= include('scripts-catatan') ?>
 <?!= include('scripts-init') ?>
 
+<?!= include('scripts-tema') ?>
 </body>
 </html>

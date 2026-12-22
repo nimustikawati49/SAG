@@ -145,18 +145,18 @@ function _showGuestBlock_(email) {
     // Naik 3 level: bar → overflow div → status box
     var statusBox = pb.parentElement && pb.parentElement.parentElement && pb.parentElement.parentElement.parentElement;
     if (statusBox) {
-      statusBox.style.background = 'rgba(239,68,68,.15)';
-      statusBox.style.border = '1px solid rgba(239,68,68,.4)';
+      statusBox.style.background = 'rgba(207,74,64,.15)';
+      statusBox.style.border = '1px solid rgba(207,74,64,.4)';
       statusBox.innerHTML =
         '<div style="font-size:28px;margin-bottom:10px">🔒</div>' +
-        '<div style="font-size:15px;font-weight:700;color:#fca5a5;margin-bottom:6px">Akun Tidak Terdaftar</div>' +
+        '<div style="font-size:15px;font-weight:700;color:#eba79f;margin-bottom:6px">Akun Tidak Terdaftar</div>' +
         '<div style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.6">' +
-          (email ? '<b style="color:#fcd34d">' + email + '</b><br>' : '') +
+          (email ? '<b style="color:#ecce8d">' + email + '</b><br>' : '') +
           'Email Anda belum terdaftar di sistem ini.' +
         '</div>' +
         // Salah akun Google (mis. akun pribadi, bukan akun belajar.id)?
         // Beri jalan keluar langsung dari layar ini.
-        '<button type="button" onclick="openAkunModal_()" style="margin-top:14px;background:#6C63FF;color:#fff;' +
+        '<button type="button" onclick="openAkunModal_()" style="margin-top:14px;background:#0f6b56;color:#fff;' +
           'border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer">' +
           '🔄 Masuk dengan akun lain</button>';
     }
@@ -181,15 +181,15 @@ function _showGuestBlock_(email) {
         'box-shadow:0 12px 40px rgba(0,0,0,.25)'
       ].join(';');
       infoCard.innerHTML =
-        '<div style="font-size:13px;font-weight:700;color:#a5b4fc;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">📋 Cara Mendapatkan Akses</div>' +
+        '<div style="font-size:13px;font-weight:700;color:#a9d3c5;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">📋 Cara Mendapatkan Akses</div>' +
         '<ol style="margin:0;padding-left:18px;font-size:13px;color:rgba(255,255,255,.8);line-height:1.9">' +
           '<li>Hubungi <b>Administrator</b> atau <b>Kepala Sekolah</b> Anda</li>' +
-          '<li>Berikan email Google Anda: <b style="color:#fcd34d">' + (email || '—') + '</b></li>' +
+          '<li>Berikan email Google Anda: <b style="color:#ecce8d">' + (email || '—') + '</b></li>' +
           '<li>Admin akan mendaftarkan akun dan memberikan akses</li>' +
           '<li>Setelah terdaftar, refresh halaman ini</li>' +
         '</ol>' +
         '<div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);display:flex;gap:10px;flex-wrap:wrap">' +
-          '<button onclick="location.reload()" style="background:rgba(99,102,241,.6);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(8px)">🔄 Sudah Didaftarkan? Refresh</button>' +
+          '<button onclick="location.reload()" style="background:rgba(15,107,86,.6);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(8px)">🔄 Sudah Didaftarkan? Refresh</button>' +
         '</div>';
       card.after ? card.after(infoCard) : card.parentNode.appendChild(infoCard);
     }
@@ -405,12 +405,12 @@ function _showExpiryModal_(level, days) {
   if (level === 'expired') {
     if (icon)  icon.textContent  = '⛔';
     if (title) title.textContent = 'Lisensi Aplikasi Sudah Habis';
-    if (title) title.style.color = '#ef4444';
+    if (title) title.style.color = 'var(--t-b93a31,#b93a31)';
     if (body)  body.textContent  = 'Lisensi aplikasi telah melewati tanggal kedaluwarsa. Segera hubungi Admin Sekolah atau vendor untuk perpanjangan agar semua fitur dapat digunakan kembali.';
   } else {
     if (icon)  icon.textContent  = '⚠️';
     if (title) title.textContent = 'Lisensi Aplikasi Hampir Habis!';
-    if (title) title.style.color = '#d97706';
+    if (title) title.style.color = 'var(--t-a9690d,#a9690d)';
     if (body)  body.textContent  = 'Lisensi aplikasi akan berakhir dalam ' + days + ' hari lagi. Hubungi Admin Sekolah sekarang untuk perpanjangan agar layanan tidak terputus.';
   }
   modal.style.display = 'flex';
