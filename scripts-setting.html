@@ -1126,6 +1126,9 @@ function openAcademicModal(mode){
    =================================================================== */
 function checkJadwalTransition_(tahun, semester){
   if(!tahun || !semester) return;
+  // Periode berganti: tampilkan jadwal milik periode yang baru
+  if(typeof loadJadwalSetting === 'function') loadJadwalSetting();
+  if(typeof loadJadwalMengajar === 'function') loadJadwalMengajar();
   google.script.run
     .withSuccessHandler(function(res){
       if(!res || res.hasCurrent) return; // periode ini sudah punya jadwal, tidak perlu tanya
@@ -1155,13 +1158,13 @@ function openJadwalTransitionModal_(tahun, semester, info){
   t.textContent = 'Jadwal Mengajar Periode Baru';
   p.style.width = '90%';
   b.innerHTML =
-    '<p style="margin:0 0 10px">Anda pindah ke <b>' + _escSetting_(tahun) + ' | ' + _escSetting_(semester) + '</b> dan belum punya jadwal mengajar (kelas &amp; mapel diampu, maupun jadwal hari/jam) di periode ini.</p>' +
+    '<p style="margin:0 0 10px">Anda pindah ke <b>' + _escSetting_(tahun) + ' | ' + _escSetting_(semester) + '</b> dan belum punya jadwal hari/jam mengajar di periode ini.</p>' +
     '<p style="margin:0 0 6px">Jadwal terakhir Anda di <b>' + _escSetting_(prev.tahun_pelajaran || '-') + ' | ' + _escSetting_(prev.semester || '-') + '</b>:</p>' +
     '<div style="background:var(--b-f6faf8,#f6faf8);border:1px solid var(--l-dfe8e5,#dfe8e5);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px">' +
       '<b>Kelas:</b> ' + _escSetting_(kelasTxt) + '<br><b>Mapel:</b> ' + _escSetting_(mapelTxt) +
       '<br><b>Jadwal Hari/Jam:</b> ' + jadwalCount + ' entri' +
     '</div>' +
-    '<p class="muted" style="font-size:12px">Pilih salah satu: lanjutkan jadwal ini (kelas, mapel, & hari/jam) ke periode baru, atau mulai baru dari kosong.</p>';
+    '<p class="muted" style="font-size:12px">Pilih salah satu: lanjutkan jadwal ini ke periode baru lalu ubah yang perlu saja, atau mulai baru dari kosong. Jadwal semester lama tidak berubah.</p>';
   a.innerHTML =
     '<button class="ghost" onclick="_resetJadwalTransition_()">🆕 Mulai Baru</button>' +
     '<button onclick="_continueJadwalTransition_(\'' + _escSetting_(tahun) + '\',\'' + _escSetting_(semester) + '\',\'' + _escSetting_(prev.tahun_pelajaran || '') + '\',\'' + _escSetting_(prev.semester || '') + '\')">🔁 Lanjutkan Jadwal Sebelumnya</button>';
@@ -1178,6 +1181,8 @@ function _continueJadwalTransition_(toTahun, toSemester, fromTahun, fromSemester
       closeAcademicModal();
       refreshAcademicQuickInfo();
       loadSettingForm();
+      if(typeof loadJadwalSetting === 'function') loadJadwalSetting();
+      if(typeof loadJadwalMengajar === 'function') loadJadwalMengajar();
       window._lastTransition = { fromTahun: fromTahun, fromSemester: fromSemester, toTahun: toTahun, toSemester: toSemester };
       showAcademicToast('✅ Jadwal mengajar dilanjutkan (' + (res.copied || 0) + ' kombinasi kelas/mapel, ' + (res.copied_jadwal || 0) + ' entri hari/jam)', 'success');
       setTimeout(function(){
@@ -1190,8 +1195,10 @@ function _continueJadwalTransition_(toTahun, toSemester, fromTahun, fromSemester
 
 function _resetJadwalTransition_(){
   closeAcademicModal();
-  showAcademicToast('Kelas & Mapel Diampu periode ini masih kosong. Isi lewat form Setting di bawah, lalu klik Simpan Setting.', 'info');
-  const el = document.getElementById('set_kelas_diampu');
+  showAcademicToast('Jadwal periode ini masih kosong. Isi di bagian Input Jadwal Mengajar.', 'info');
+  const el = document.getElementById('jadwal_hari');
+  const kotak = el && el.closest('details');
+  if(kotak) kotak.open = true;
   if(el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
@@ -1207,6 +1214,7 @@ function resetJadwalMengajarUI(){
       endProgress();
       refreshAcademicQuickInfo();
       if(typeof loadJadwalSetting === 'function') loadJadwalSetting();
+      if(typeof loadJadwalMengajar === 'function') loadJadwalMengajar();
       showAcademicToast('✅ Jadwal direset (' + (res.deleted || 0) + ' kombinasi kelas/mapel, ' + (res.deleted_jadwal || 0) + ' entri hari/jam)', 'success');
     })
     .withFailureHandler(function(err){ endProgress(); showAcademicToast('Gagal reset jadwal: ' + err.message, 'error'); })

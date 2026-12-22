@@ -36,15 +36,19 @@ function getJamMengajarUntukKelas(kelas, tanggal){
 
   const setting = getSetting();
   const semesterAktif = String(setting.semester || '').trim().toLowerCase();
+  const tahunAktif = String(setting.tahun_pelajaran || '').trim();
 
   const sh = getJadwalSheet_();
   if(!sh) return null;
   const rows = sh.getDataRange().getValues();
+  // Tahun ikut dicek: jadwal "Genap" tahun lalu jangan sampai mengisi jam jurnal tahun ini.
+  const kolTahun = (rows[0] || []).map(h => String(h || '').toLowerCase().trim()).indexOf('tahun_pelajaran');
 
   for(let i = 1; i < rows.length; i++){
     const row = rows[i];
     if(String(row[0] || '').toLowerCase().trim() !== auth.email) continue;
     if(semesterAktif && String(row[1] || '').toLowerCase().trim() !== semesterAktif) continue;
+    if(kolTahun > -1 && tahunAktif && String(row[kolTahun] || '').trim() !== tahunAktif) continue;
     if(String(row[2] || '').toUpperCase().trim() !== hari) continue;
     if(String(row[3] || '').trim() !== String(kelas).trim()) continue;
     const jamMulai = normalizeJam_(row[5]);
@@ -887,6 +891,13 @@ function updateJadwalSemester(row,data){
 
   const startNew = toMinutes_(data.jam_mulai);
   const endNew   = toMinutes_(data.jam_selesai);
+
+  if(!normalizeJam_(data.jam_mulai) || !normalizeJam_(data.jam_selesai)){
+    throw new Error('Jam mulai dan jam selesai wajib diisi');
+  }
+  if(endNew <= startNew){
+    throw new Error('Jam selesai harus setelah jam mulai');
+  }
 
   for(let i=1;i<values.length;i++){
 

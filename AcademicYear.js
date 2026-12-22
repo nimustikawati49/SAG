@@ -353,7 +353,8 @@ function listAcademicYears() {
       tahun_pelajaran: r[1],
       semester: r[2],
       status: r[3],
-      created_at: r[4]
+      // Date tidak bisa dikirim ke halaman (seluruh balasan jadi null), kirim sebagai teks
+      created_at: r[4] instanceof Date ? r[4].toISOString() : String(r[4] || '')
     };
   });
 }
@@ -532,13 +533,20 @@ function saveGuruMengajarSetting(payload) {
   payload = payload || {};
   const tahun = String(payload.tahun_pelajaran || getUserAcademicPeriod(auth.email).tahun_pelajaran || '').trim();
   const semester = String(payload.semester || getUserAcademicPeriod(auth.email).semester || '').trim();
-  const kelasList = Array.isArray(payload.kelas) ? payload.kelas : [];
+  let kelasList = Array.isArray(payload.kelas) ? payload.kelas : [];
   const mapelList = Array.isArray(payload.mapel) ? payload.mapel : [];
 
   const _tSheet = Date.now();
   const sh = sheet('GuruMengajar');
   const rows = sh.getDataRange().getValues();
   logTiming_('saveGuruMengajarSetting > sheet(GuruMengajar)+getDataRange', _tSheet);
+
+  // Kolom Kelas Diampu kosong saat Simpan Setting = tidak diubah: kelas yang
+  // sudah tercatat dipertahankan. Mengosongkan sungguhan lewat Reset Jadwal.
+  if (!kelasList.length && mapelList.length) {
+    kelasList = Array.from(new Set(getGuruMengajarForPeriod_(auth.email, tahun, semester)
+      .map(function(c) { return c.kelas; }).filter(Boolean)));
+  }
 
   // Hapus baris lama milik guru ini di periode ini. deleteRow() satu-satu
   // memang N panggilan API terpisah, tapi jumlah baris yang dihapus di sini
@@ -687,7 +695,7 @@ function checkGuruMengajarTransition(newTahun, newSemester) {
 
   const current = getGuruMengajarForPeriod_(auth.email, tahun, semester);
   const currentJadwal = (typeof getJadwalSemesterForPeriod_ === 'function') ? getJadwalSemesterForPeriod_(auth.email, tahun, semester) : [];
-  if (current.length || currentJadwal.length) {
+  const sudahAda = function() {
     return {
       hasCurrent: true,
       hasPrevious: false,
@@ -695,13 +703,16 @@ function checkGuruMengajarTransition(newTahun, newSemester) {
       mapel: Array.from(new Set(current.map(function(c) { return c.mapel; }).filter(Boolean))),
       jadwal_count: currentJadwal.length
     };
-  }
+  };
+  if (currentJadwal.length) return sudahAda();
 
   const prev = findLatestGuruMengajarPeriod_(auth.email, tahun, semester);
-  if (!prev) return { hasCurrent: false, hasPrevious: false };
+  if (!prev) return current.length ? sudahAda() : { hasCurrent: false, hasPrevious: false };
 
   const prevCombos = getGuruMengajarForPeriod_(auth.email, prev.tahun_pelajaran, prev.semester);
   const prevJadwal = (typeof getJadwalSemesterForPeriod_ === 'function') ? getJadwalSemesterForPeriod_(auth.email, prev.tahun_pelajaran, prev.semester) : [];
+  // Kelas sudah tersimpan tapi jam mengajar belum: tetap tawarkan salin jadwal lama.
+  if (current.length && !prevJadwal.length) return sudahAda();
   return {
     hasCurrent: false,
     hasPrevious: true,
@@ -736,7 +747,9 @@ function continueGuruMengajarToPeriod(payload) {
 
   const sourceCombos = getGuruMengajarForPeriod_(auth.email, fromTahun, fromSemester);
   let copiedGM = 0;
-  if (sourceCombos.length) {
+  // Daftar kelas yang sudah diisi guru di periode tujuan jangan ditimpa.
+  const tujuanTerisi = getGuruMengajarForPeriod_(auth.email, toTahun, toSemester).some(function(c) { return c.kelas; });
+  if (sourceCombos.length && !tujuanTerisi) {
     const sh = sheet('GuruMengajar');
     const rows = sh.getDataRange().getValues();
 

@@ -1370,6 +1370,7 @@ function muatDataNilai(forceLocked = false) {
         nilai_asli    : saved.nilai_asli   ?? null,
         nilai_katrol  : saved.nilai_katrol ?? null,
         nilai_akhir   : saved.nilai_akhir  ?? null,
+        rapor_tetap   : saved.rapor_tetap  ?? '',
       };
     });
 
@@ -1821,6 +1822,7 @@ function _tandaiRaporLalu_(r, i) {
       + (r._naikLalu ? ' → dinaikkan (rapor dijaga stabil / naik 1–2 poin)' : '')
       + (r._turunLalu ? ' → dibatasi maks rapor lalu + 2' : '')
     : 'Belum ada rapor semester lalu di SAG untuk siswa ini';
+  if (_isiNilaiUI_(r.rapor_tetap)) el.title = 'Nilai Rapor ditetapkan guru: ' + r.rapor_tetap + ' (tidak dihitung ulang)';
   if (r._naikLalu && !el.querySelector('.naik-lalu'))
     el.insertAdjacentHTML('beforeend', '<sup class="naik-lalu" style="color:var(--t-1f7a55,#1f7a55);font-weight:700"> ↑</sup>');
 }
@@ -1878,6 +1880,10 @@ function nilaiHitungKatrolBatch_UI() {
       const tanpaAturan = _nilaiRaporFinalUI_(k, rem, null, false);
       r._naikLalu = r.nilai_akhir > tanpaAturan;
       r._turunLalu = r.nilai_akhir < tanpaAturan;
+    }
+    // Nilai Rapor yang ditetapkan guru (kolom rapor_tetap): jangan dihitung ulang
+    if (_isiNilaiUI_(r.rapor_tetap)) {
+      r.nilai_akhir = Number(r.rapor_tetap); r._naikLalu = false; r._turunLalu = false;
     }
 
     // Update DOM cells

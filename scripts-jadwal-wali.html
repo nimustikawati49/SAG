@@ -24,6 +24,10 @@ document.addEventListener('click', function(e){
 // dieksekusi) — lihat komentar di sana. Jangan tambahkan lagi di sini.
 
 function loadJadwalMengajar(){
+  // Jadwal baru saja berubah: buang salinan dashboard lama di browser ini
+  try {
+    Object.keys(sessionStorage).forEach(function(k){ if (k.indexOf('dashCache_') === 0) sessionStorage.removeItem(k); });
+  } catch(e) {}
   // Refresh jadwal dashboard via endpoint khusus agar filter periode aktif
   // konsisten dengan jalur dashboard utama dan tidak ikut menarik bundle
   // dashboard penuh yang lebih lambat.
@@ -280,7 +284,7 @@ function editInline(row){
   const hari  = tr.children[0].innerText;
   const kelas = tr.children[1].innerText;
   const mapel = tr.children[2].innerText;
-  const jam   = tr.children[3].innerText.split(" - ");
+  const jam   = tr.children[3].innerText.split(/\s*[–-]\s*/);  // tabel memakai tanda pisah panjang
 
   tr.innerHTML =
     '<td><select id="edit_hari_'+row+'">'+

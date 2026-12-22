@@ -20,7 +20,7 @@ function sheetNilai_() {
       'pts', 'pas', 'pat',
       'rata_uh', 'rata_tugas', 'nilai_fix', 'nilai_asli', 'nilai_katrol',
       'nilai_remedial', 'nilai_akhir',
-      'tahun', 'semester', 'owner_email'
+      'tahun', 'semester', 'owner_email', 'rapor_tetap'
     ]);
     sh.setFrozenRows(1);
   } else {
@@ -28,7 +28,7 @@ function sheetNilai_() {
     const header  = lastCol > 0
       ? sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').toLowerCase().trim())
       : [];
-    const missing = ['tgsk1', 'tgsk2', 'tgsk3'].filter(c => header.indexOf(c) === -1);
+    const missing = ['tgsk1', 'tgsk2', 'tgsk3', 'rapor_tetap'].filter(c => header.indexOf(c) === -1);
     if (missing.length) {
       sh.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]);
     }
@@ -210,6 +210,13 @@ function _raporLaluMap_(data, mapel, tahun, semester, email) {
   return out;
 }
 
+/** Kolom rapor_tetap = Nilai Rapor yang ditetapkan guru untuk satu siswa di satu
+ *  periode; kalau terisi, dipakai apa adanya dan tidak dihitung ulang. */
+function _raporTetap_(r) {
+  const v = r ? r.rapor_tetap : '';
+  return _isiNilai_(v) && !isNaN(Number(v)) ? Number(v) : null;
+}
+
 function hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester, kelas) {
   raporLalu = raporLalu || {};
   const komponen = _komponenDinilai_(rows, semester);
@@ -225,7 +232,7 @@ function hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester, kel
   return rows.map(r => {
     const asli = r.nilai_asli;
     if (asli === null || asli === undefined || isNaN(asli)) {
-      return { ...r, nilai_katrol: null, nilai_akhir: null };
+      return { ...r, nilai_katrol: null, nilai_akhir: _raporTetap_(r) };
     }
 
     let katrol;
@@ -242,7 +249,8 @@ function hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester, kel
     // Nilai Akhir (Rapor) = bilangan bulat — lihat _nilaiRaporFinal_.
     // Identik dengan nilaiHitungKatrolBatch_UI() di scripts-nilai.html.
     const lalu = raporLalu[String(r.nis || '').trim()];
-    const nilai_akhir = _nilaiRaporFinal_(katrol, remedial, lalu === undefined ? null : lalu,
+    const tetap = _raporTetap_(r);
+    const nilai_akhir = tetap !== null ? tetap : _nilaiRaporFinal_(katrol, remedial, lalu === undefined ? null : lalu,
       _siswaTuntas_(r, komponen), kelas !== undefined ? kelas : r.kelas, asli);
 
     return { ...r, nilai_katrol: katrol, nilai_akhir };
@@ -574,7 +582,8 @@ function getNilaiSiswa(kelas, mapel, tahun, semester) {
       nilai_asli    : r[idx('nilai_asli')],
       nilai_katrol  : r[idx('nilai_katrol')],
       nilai_remedial: r[idx('nilai_remedial')],
-      nilai_akhir   : r[idx('nilai_akhir')]
+      nilai_akhir   : r[idx('nilai_akhir')],
+      rapor_tetap   : idx('rapor_tetap') >= 0 ? r[idx('rapor_tetap')] : ''
     }));
 
   return _saringSiswaAktif_(hasil, kelas, auth.email, tahun, semester);
@@ -853,6 +862,17 @@ function simpanNilaiSiswa(payload) {
   // 3. Hitung katrol + nilai_akhir (butuh semua nilai_asli + rapor semester lalu)
   const allRows = sh.getDataRange().getValues();
   const raporLalu = _raporLaluMap_(allRows, payload.mapel, payload.tahun, semester, auth.email);
+  // Nilai Rapor yang ditetapkan guru diambil dari sheet (bukan kiriman browser),
+  // supaya tidak hilang walau halaman yang terbuka masih versi lama.
+  const hTetap = allRows[0], iT = n => hTetap.indexOf(n), tetapMap = {};
+  allRows.slice(1).forEach(r => {
+    if (String(r[iT('owner_email')]).toLowerCase().trim() !== auth.email) return;
+    if (String(r[iT('kelas')]).trim() !== String(payload.kelas).trim() || String(r[iT('mapel')]).trim() !== String(payload.mapel).trim()) return;
+    if (String(r[iT('tahun')]).trim() !== String(payload.tahun).trim() || String(r[iT('semester')]).trim() !== semester) return;
+    const nis = String(r[iT('nis')] || '').trim();
+    if (nis && _isiNilai_(r[iT('rapor_tetap')])) tetapMap[nis] = r[iT('rapor_tetap')];
+  });
+  rows.forEach(r => { const t = tetapMap[String(r.nis || '').trim()]; r.rapor_tetap = t === undefined ? '' : t; });
   rows = hitungKatrolBatch_(rows, minTarget, maxTarget, raporLalu, semester, payload.kelas);
 
   // 4. Pisahkan data lama yang bukan milik filter ini
@@ -909,7 +929,8 @@ function simpanNilaiSiswa(payload) {
       nilai_akhir   : rnd2_(r.nilai_akhir),
       tahun         : payload.tahun,
       semester      : semester,
-      owner_email   : auth.email
+      owner_email   : auth.email,
+      rapor_tetap   : num_(r.rapor_tetap)
     };
     return hdr.map(colName => rec[colName] !== undefined ? rec[colName] : '');
   });
@@ -2044,6 +2065,7 @@ function _terapkanRaporLaluSaja_(sh, email, mapel, tahunImporKey) {
     const lalu = _raporLaluMap_(data, mapel, r0[ix('tahun')], semester, email);
     objs.forEach((o, n) => {
       const nis = String(o.nis || '').trim();
+      if (_raporTetap_(o) !== null) return;                    // ditetapkan guru
       if (lalu[nis] === undefined || !_isiNilai_(o.nilai_katrol)) return;
       // katrol yang TERSIMPAN (target saat guru Simpan) dipakai apa adanya
       const rem = _isiNilai_(o.nilai_remedial) ? Number(o.nilai_remedial) : null;
