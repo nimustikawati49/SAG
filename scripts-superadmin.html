@@ -638,9 +638,19 @@ function loadDriveStorageInfo(){
     .withSuccessHandler(function(info){
       if(!el) return;
       if(info && info.usedMB !== null){
-        const pctStr   = info.pct    !== null ? ' (' + info.pct + '%)' : '';
-        const limitStr = info.limitGB ? ' / ' + info.limitGB + 'GB' : '';
-        el.textContent = info.usedMB + 'MB' + limitStr + pctStr;
+        // Tulis ringkas (MB/GB/TB/PB) supaya muat di kartu, akun belajar.id kuotanya sangat besar
+        const ringkas = function(mb){
+          const satuan = ['MB','GB','TB','PB'];
+          let n = Number(mb) || 0, i = 0;
+          while (n >= 1024 && i < satuan.length - 1) { n /= 1024; i++; }
+          return n.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' ' + satuan[i];
+        };
+        const rinci = document.createElement('div');
+        rinci.style.cssText = 'font-size:12px;font-weight:500;margin-top:2px';
+        rinci.textContent = (info.limitGB ? 'dari ' + ringkas(info.limitGB * 1024) : '') +
+          (info.pct !== null ? ' (' + info.pct + '%)' : '');
+        el.textContent = ringkas(info.usedMB);
+        el.appendChild(rinci);
       } else {
         el.textContent = '—';
       }
