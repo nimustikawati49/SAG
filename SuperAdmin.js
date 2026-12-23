@@ -86,7 +86,6 @@ function getDaftarArsip(){
       const filesIt = tahunFolder.getFiles();
       while(filesIt.hasNext()){
         const f = filesIt.next();
-        try{ f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }catch(e){}
         result.push({ tahun: tahunName, nama: f.getName(), url: f.getDownloadUrl() });
       }
     }
@@ -97,7 +96,6 @@ function getDaftarArsip(){
       const name = f.getName();
       let tahun = name.replace(safeEmail+'_','').replace(/\.\w+$/,'');
       if(tahun.startsWith('JURNAL_WALI_')) tahun = tahun.replace('JURNAL_WALI_','');
-      try{ f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }catch(e){}
       result.push({ tahun, nama: name, url: f.getDownloadUrl() });
     }
   }catch(e){ console.error('[JGD] getDaftarArsip:', e.message||e); }
@@ -140,7 +138,7 @@ function backupSemesterToSheet(){
   const tz      = Session.getScriptTimeZone();
 
   const jurnalData = sheet('JURNAL').getDataRange().getValues().slice(1);
-  const filtered = jurnalData.filter(r => r[12] === email);
+  const filtered = jurnalData.filter(r => r[12] === email && _jurnalCocokPeriode_(r, setting.tahun_pelajaran, setting.semester));
 
   if(filtered.length === 0){
     throw new Error('Tidak ada jurnal untuk dibackup semester ini');
@@ -186,6 +184,104 @@ function getAuditByEmail(email) {
     action: r[2] || '-',
     detail: r[4] || '-'
   }));
+}
+
+/**
+ * _spreadsheetKeXlsx_(id, nama)
+ * File Google Sheets → blob Excel asli. File.getBlob() untuk Google Sheets
+ * menghasilkan PDF, jadi harus lewat endpoint export. Melempar error kalau
+ * hasilnya bukan Excel, supaya pemanggil tidak lanjut menghapus data.
+ */
+function _spreadsheetKeXlsx_(id, nama){
+  const res = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + id + '/export?format=xlsx', {
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  const bytes = res.getResponseCode() === 200 ? res.getContent() : [];
+  if(!(bytes.length > 4 && bytes[0] === 80 && bytes[1] === 75))
+    throw new Error('File Excel arsip gagal dibuat (kode ' + res.getResponseCode() + '). Tidak ada data yang dihapus, coba lagi.');
+  return Utilities.newBlob(bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', nama);
+}
+
+/**
+ * arsipSemester(tahun, semester)
+ * Simpan salinan Excel satu semester (jurnal, absensi, siswa tidak hadir, nilai
+ * rapor) milik guru yang login ke Drive. TIDAK menghapus/mengubah data apa pun:
+ * semester berikutnya mulai dari 0 karena semua hitungan memakai semester aktif.
+ */
+function arsipSemester(tahun, semester){
+  assertLicenseActive();
+  const auth    = getAuth();
+  const email   = auth.email;
+  const setting = getSetting();
+  const tz      = Session.getScriptTimeZone();
+  tahun    = String(tahun || '').trim();
+  semester = _semesterJurnal_(semester);
+  if(!tahun || !semester) throw new Error('Pilih semester yang akan diarsipkan');
+
+  const jurnal = sheet('JURNAL').getDataRange().getValues().slice(1)
+    .filter(r => String(r[12] || '').toLowerCase().trim() === email && _jurnalCocokPeriode_(r, tahun, semester))
+    .sort((a, b) => new Date(a[1]) - new Date(b[1]));
+  if(!jurnal.length) throw new Error('Belum ada jurnal untuk semester ' + semester + ' ' + tahun);
+
+  const perId = {};
+  jurnal.forEach(r => { perId[String(r[0])] = r; });
+  const absMap = {};
+  const tidakHadir = [];
+  const ket = { S: 'Sakit', I: 'Izin', A: 'Alpha' };
+  const master = getMasterSiswaMapByNis_(); // sekali baca untuk semua nama
+  const namaSiswa = nis => { const m = master[String(nis || '').trim()]; return m ? m.nama : String(nis || '-'); };
+  sheet('ABSENSI').getDataRange().getValues().slice(1).forEach(a => {
+    const j = perId[String(a[0])];
+    if(!j) return;
+    (absMap[String(a[0])] = absMap[String(a[0])] || []).push(a);
+    if(ket[a[3]]) tidakHadir.push([Utilities.formatDate(new Date(j[1]), tz, 'dd/MM/yyyy'), j[2], String(a[2]), namaSiswa(a[2]), ket[a[3]]]);
+  });
+
+  const nData = sheetNilai_().getDataRange().getValues();
+  const h = nData[0].map(x => String(x || '').toLowerCase().trim());
+  const ix = n => h.indexOf(n);
+  const nilai = nData.slice(1).filter(r =>
+    String(r[ix('owner_email')] || '').toLowerCase().trim() === email &&
+    _tahunKey_(r[ix('tahun')]) === _tahunKey_(tahun) &&
+    normalizeSemesterServer_(r[ix('semester')]) === semester
+  ).map(r => [r[ix('kelas')], r[ix('mapel')], String(r[ix('nis')]), r[ix('nama_siswa')], r[ix('nilai_asli')], r[ix('nilai_akhir')]])
+   .sort((a, b) => String(a[0]).localeCompare(String(b[0])) || String(a[3]).localeCompare(String(b[3])));
+
+  const label    = tahun.replace(/[\/\\:*?\[\]]/g, '-') + ' ' + semester;
+  const namaFile = 'Arsip ' + label + '.xlsx';
+  const tempSS   = SpreadsheetApp.create('TEMP_ARSIP_' + label);
+  let ukuran = 0;
+  try{
+    const s1 = tempSS.getActiveSheet().setName('Jurnal');
+    fillArsipJurnalSheet_(s1, jurnal, semester.toUpperCase(), setting, tahun, tz);
+    fillArsipAbsensiSheet_(tempSS.insertSheet('Absensi'), jurnal, semester.toUpperCase(), setting, tahun, tz, absMap);
+    const tabel = function(nama, judul, rows){
+      const s = tempSS.insertSheet(nama);
+      s.getRange(1, 1, 1, judul.length).setValues([judul]).setFontWeight('bold').setBackground('#0f5b4a').setFontColor('#ffffff');
+      if(rows.length) s.getRange(2, 1, rows.length, judul.length).setValues(rows);
+      s.setFrozenRows(1);
+    };
+    tabel('Siswa Tidak Hadir', ['Tanggal','Kelas','NIS','Nama Siswa','Keterangan'], tidakHadir);
+    tabel('Nilai Rapor', ['Kelas','Mapel','NIS','Nama Siswa','Nilai Akhir Murni','Nilai Rapor'], nilai);
+    SpreadsheetApp.flush();
+    const blob = _spreadsheetKeXlsx_(tempSS.getId(), namaFile);
+    ukuran = blob.getBytes().length;
+
+    const ambil = (induk, nama) => { const it = induk.getFoldersByName(nama); return it.hasNext() ? it.next() : induk.createFolder(nama); };
+    const folder = ambil(ambil(_getArsipRootFolder_(), email.replace(/[@.]/g, '_')), label);
+    const lama = [];
+    const itLama = folder.getFilesByName(namaFile);
+    while(itLama.hasNext()) lama.push(itLama.next());
+    folder.createFile(blob);
+    // Arsip ulang: file lama dipindah ke Sampah Drive setelah yang baru jadi
+    lama.forEach(f => { try{ f.setTrashed(true); }catch(e){} });
+  }finally{
+    try{ DriveApp.getFileById(tempSS.getId()).setTrashed(true); }catch(e){}
+  }
+
+  logAudit('ARSIP_SEMESTER', email, semester + ' ' + tahun + ' | ' + jurnal.length + ' jurnal | ' + nilai.length + ' nilai');
+  return { success: true, tahun, semester, jurnal: jurnal.length, nilai: nilai.length, nama: namaFile, ukuran };
 }
 
 function arsipTahunPelajaran(){
@@ -255,9 +351,7 @@ function arsipTahunPelajaran(){
 
     SpreadsheetApp.flush();
 
-    const xlsBlob = DriveApp.getFileById(tempId)
-      .getBlob()
-      .setName('Rekap_' + safeTahun + '.xlsx');
+    const xlsBlob = _spreadsheetKeXlsx_(tempId, 'Rekap_' + safeTahun + '.xlsx');
 
     const rootArsip = _getArsipRootFolder_();
     const safeEmail   = email.replace(/[@.]/g, '_');

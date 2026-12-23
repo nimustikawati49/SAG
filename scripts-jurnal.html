@@ -681,8 +681,72 @@ function salinJurnalDariKelasLain_(){
   if(typeof showToast === 'function') showToast('📋 Disalin dari ' + d.kelas + ' — boleh diedit sebelum simpan', 'success', 3000);
 }
 /* ================= RIWAYAT ================= */
+/* Pilihan semester (Riwayat Jurnal & Arsip Semester) */
+function muatPeriodeJurnal_(){
+  google.script.run.withSuccessHandler(list=>{
+    list = list || [];
+    const nama = p => _escAttr_('Semester ' + p.semester + ' ' + p.tahun);
+    const sel = document.getElementById('riwayatFilterPeriode');
+    if(sel){
+      const lama = sel.value;
+      const aktif = list.find(p => p.aktif);
+      sel.innerHTML = '<option value="">' + (aktif ? nama(aktif) + ' (aktif)' : 'Semester aktif') + '</option>' +
+        list.filter(p => !p.aktif).map(p => '<option value="' + _escAttr_(p.key) + '">' + nama(p) + '</option>').join('') +
+        '<option value="semua">Semua semester</option>';
+      if([...sel.options].some(o => o.value === lama)) sel.value = lama;
+    }
+    const ars = document.getElementById('arsipSemesterPilih');
+    const btn = document.getElementById('btnArsipSemester');
+    const ada = list.filter(p => p.jumlah > 0);
+    if(ars) ars.innerHTML = ada.length
+      ? ada.map(p => '<option value="' + _escAttr_(p.key) + '">' + nama(p) + ' (' + p.jumlah + ' jurnal)</option>').join('')
+      : '<option value="">Belum ada jurnal</option>';
+    if(btn) btn.disabled = !ada.length;
+  }).withFailureHandler(err=>console.error('Gagal memuat semester:', err)).getPeriodeJurnal();
+}
+
+function bukaArsipSemester_(){
+  muatPeriodeJurnal_();
+  muatDaftarArsipSemester_();
+}
+
+function muatDaftarArsipSemester_(){
+  const box = document.getElementById('arsipSemesterList');
+  if(!box) return;
+  if(!box.innerHTML) box.innerHTML = '<p class="muted">⏳ Memuat daftar arsip...</p>';
+  google.script.run
+    .withFailureHandler(err=>{ box.innerHTML = '<p class="muted">❌ Daftar arsip gagal dimuat: ' + _escAttr_(err.message) + '</p>'; })
+    .withSuccessHandler(list=>{
+      box.innerHTML = (list && list.length)
+        ? '<table><thead><tr><th>No</th><th>Periode</th><th>Nama File</th><th>Aksi</th></tr></thead><tbody>' +
+          list.map((a, i) => '<tr><td>' + (i + 1) + '</td><td>' + _escAttr_(a.tahun || '-') + '</td><td class="left">' + _escAttr_(a.nama || '-') +
+            '</td><td><a href="' + _escAttr_(a.url) + '" target="_blank" rel="noopener">📥 Unduh</a></td></tr>').join('') + '</tbody></table>'
+        : '<p class="muted">📭 Belum ada arsip.</p>';
+    })
+    .getDaftarArsip();
+}
+
+function arsipSemesterUI(){
+  const pilih = (document.getElementById('arsipSemesterPilih') || {}).value || '';
+  const btn  = document.getElementById('btnArsipSemester');
+  const info = document.getElementById('infoArsipSemester');
+  if(!pilih) return;
+  const [tahun, semester] = pilih.split('|');
+  btn.disabled = true;
+  info.textContent = '⏳ Membuat arsip, tunggu sampai selesai...';
+  google.script.run
+    .withFailureHandler(err=>{ btn.disabled = false; info.textContent = '❌ Arsip gagal: ' + err.message; })
+    .withSuccessHandler(res=>{
+      btn.disabled = false;
+      info.textContent = '✅ ' + res.nama + ' tersimpan di Drive: ' + res.jurnal + ' jurnal dan ' + res.nilai + ' nilai siswa. Unduh lewat daftar di bawah.';
+      muatDaftarArsipSemester_();
+    })
+    .arsipSemester(tahun, semester);
+}
+
 let _riwayatFilterKelasLoading_ = false;
 function loadRiwayatFilterKelas(){
+  muatPeriodeJurnal_();
   const sel = document.getElementById('riwayatFilterKelas');
   if(!sel || _riwayatFilterKelasLoading_) return;
   // Tandai "sedang memuat" sebelum panggilan async mulai, dan selalu
@@ -711,6 +775,8 @@ function resetRiwayatFilter(){
   });
   const sel = document.getElementById('riwayatFilterKelas');
   if(sel) sel.value = '';
+  const per = document.getElementById('riwayatFilterPeriode');
+  if(per) per.value = '';
   // ✅ Clear persisted filter state
   localStorage.removeItem('riwayatFilter');
   loadRiwayat(1);
@@ -754,7 +820,8 @@ function loadRiwayat(page = 1){
     dari  : (document.getElementById('riwayatFilterDari')   || {}).value || '',
     sampai: (document.getElementById('riwayatFilterSampai') || {}).value || '',
     kelas : (document.getElementById('riwayatFilterKelas')  || {}).value || '',
-    cari  : (document.getElementById('riwayatFilterCari')   || {}).value || ''
+    cari  : (document.getElementById('riwayatFilterCari')   || {}).value || '',
+    periode: (document.getElementById('riwayatFilterPeriode') || {}).value || ''
   };
 
   const tbody = document.getElementById('riwayatBody');

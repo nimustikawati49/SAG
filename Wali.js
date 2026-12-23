@@ -758,9 +758,7 @@ function arsipJurnalGuruWali(){
     }
     SpreadsheetApp.flush();
 
-    const xlsBlob = DriveApp.getFileById(tempId)
-      .getBlob()
-      .setName('JURNAL_WALI_'+safeTahun+'.xlsx');
+    const xlsBlob = _spreadsheetKeXlsx_(tempId, 'JURNAL_WALI_'+safeTahun+'.xlsx');
 
     const rootArsip = DriveApp.getFoldersByName('JURNAL_ARSIP').hasNext()
       ? DriveApp.getFoldersByName('JURNAL_ARSIP').next()

@@ -854,6 +854,49 @@ function _jamKeKeMenit_(jamKeStr){
  * Paginated riwayat jurnal — returns {rows, total, page, pageSize}
  * so the client does NOT need to download the full dataset.
  */
+/** Semester baris jurnal → 'Ganjil' / 'Genap' / '' (juga menerima I/II/1/2) */
+function _semesterJurnal_(v) {
+  const s = String(v || '').toLowerCase().trim();
+  if (s === 'ganjil' || s === 'i' || s === '1') return 'Ganjil';
+  if (s === 'genap' || s === 'ii' || s === '2') return 'Genap';
+  return '';
+}
+
+/** Baris jurnal termasuk periode ini? Baris lama tanpa tahun/semester dianggap cocok. */
+function _jurnalCocokPeriode_(row, tahun, semester) {
+  if (tahun && row[18] && String(row[18]).trim() !== String(tahun).trim()) return false;
+  const sem = _semesterJurnal_(row[13]);
+  const target = _semesterJurnal_(semester);
+  return !(target && sem && sem !== target);
+}
+
+/**
+ * getPeriodeJurnal()
+ * Daftar semester yang punya jurnal milik guru yang login (terbaru dulu),
+ * plus semester aktif — untuk pilihan Semester di Riwayat Jurnal & Arsip Semester.
+ */
+function getPeriodeJurnal() {
+  const auth = getAuth();
+  const setting = getSetting();
+  const aktif = { tahun: String(setting.tahun_pelajaran || '').trim(), semester: _semesterJurnal_(setting.semester) };
+  const peta = {};
+  if (aktif.tahun && aktif.semester) peta[aktif.tahun + '|' + aktif.semester] = 0;
+  const sh = sheet('JURNAL');
+  const rows = sh ? sh.getDataRange().getValues() : [];
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][12] || '').toLowerCase().trim() !== auth.email) continue;
+    const t = String(rows[i][18] || aktif.tahun).trim();
+    const s = _semesterJurnal_(rows[i][13]) || aktif.semester;
+    if (!t || !s) continue;
+    peta[t + '|' + s] = (peta[t + '|' + s] || 0) + 1;
+  }
+  return Object.keys(peta).sort().reverse().map(function(k) {
+    const b = k.split('|');
+    return { key: k, tahun: b[0], semester: b[1], jumlah: peta[k],
+      aktif: b[0] === aktif.tahun && b[1] === aktif.semester };
+  });
+}
+
 function getRiwayatJurnalPaged(page, pageSize, filters) {
   page     = Math.max(1, parseInt(page)     || 1);
   pageSize = Math.max(5, parseInt(pageSize) || 20);
@@ -872,14 +915,19 @@ function getRiwayatJurnalPaged(page, pageSize, filters) {
   // supaya perubahan (simpan/update/hapus jurnal) tetap terlihat cepat
   // (maksimal basi ~30 detik), tanpa perlu invalidasi manual di tiap
   // fungsi yang mengubah data.
-  const _riwayatCacheKey = 'RIWAYAT_' + auth.email + '_' + page + '_' + pageSize + '_' + JSON.stringify(filters);
+  const _setAktif = getSetting();
+  const _riwayatCacheKey = 'RIWAYAT_' + auth.email + '_' + _setAktif.tahun_pelajaran + _setAktif.semester + '_' + page + '_' + pageSize + '_' + JSON.stringify(filters);
   try {
     const _cached = CacheService.getUserCache().get(_riwayatCacheKey);
     if (_cached) return JSON.parse(_cached);
   } catch (eCacheRead) { /* fail-soft, lanjut baca sheet langsung */ }
 
-  const setting     = getSetting();
-  const activeTahun = setting.tahun_pelajaran || '';
+  const setting     = _setAktif;
+  // Semester: kosong = semester aktif, 'semua' = semua, atau '2026/2027|Ganjil'
+  const _per = String(filters.periode || '');
+  const _pilih = _per.split('|');
+  const fTahun = _per === 'semua' ? '' : (_pilih.length === 2 ? _pilih[0] : (setting.tahun_pelajaran || ''));
+  const fSem   = _per === 'semua' ? '' : (_pilih.length === 2 ? _pilih[1] : (setting.semester || ''));
   const ss = getSpreadsheet_();
 
   const shJurnal = ss.getSheetByName('JURNAL');
@@ -895,7 +943,7 @@ function getRiwayatJurnalPaged(page, pageSize, filters) {
   for (let i = 1; i < jurnalData.length; i++) {
     const row = jurnalData[i];
     if (row[12] !== auth.email) continue;
-    if (activeTahun && row[18] && String(row[18]) !== activeTahun) continue;
+    if (!_jurnalCocokPeriode_(row, fTahun, fSem)) continue;
     // --- client filters ---
     if (fDari || fSampai) {
       const tgl = new Date(row[1]);
@@ -1424,6 +1472,7 @@ function getLaporanAbsensiSiswa(mode, kelas, period) {
       const ym = Utilities.formatDate(tgl, tz, 'yyyy-MM');
       return ym === period;
     } else if (mode === 'semester') {
+      if (activeTahun && r[18] && String(r[18]) !== activeTahun) return false;
       const sem = String(r[13] || '').toLowerCase().trim();
       const p   = String(period || '').toLowerCase().trim();
       return sem === p ||

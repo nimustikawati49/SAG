@@ -1612,7 +1612,10 @@ function renderTabelNilai() {
   const showRata = !!nilaiState.colVis.rataDetail;
   // Kolom default: No, NIS, Nama (3) + TGS (3) + UH (3) + PTS + ASAS/ASAT (2)
   // + Nilai Akhir Murni + Nilai Raport Katrol (2). Rata Tugas/UH/Total = opsional.
-  const totalCols = 13 + tkList.length + (showRata ? 3 : 0);
+  // Kolom patokan "Rapor Smt Lalu": tampil bila datanya ada, dan selalu di Genap.
+  const laluMap  = nilaiState.raporLalu || {};
+  const showLalu = isGenap || Object.keys(laluMap).length > 0;
+  const totalCols = 13 + tkList.length + (showRata ? 3 : 0) + (showLalu ? 1 : 0);
 
   // Pill fokus komponen TK hanya untuk kolom TK yang tampil
   document.querySelectorAll('.nil-pill[data-key^="tgsk"]').forEach(b => {
@@ -1631,7 +1634,9 @@ function renderTabelNilai() {
   tkList.forEach(n => colWeights.push(['tk' + n, 4.5]));
   colWeights.push(['uh1', 4.5], ['uh2', 4.5], ['uh3', 4.5], ['pts', 5], ['sas', 5]);
   if (showRata) colWeights.push(['rataTugas', 5], ['rataUh', 5], ['rataTotal', 5.5]);
-  colWeights.push(['totalNilai', 6.5], ['nilaiAkhir', 6.5]);
+  colWeights.push(['totalNilai', 6.5]);
+  if (showLalu) colWeights.push(['raporLalu', 6]);
+  colWeights.push(['nilaiAkhir', 6.5]);
   const totalWeight = colWeights.reduce((s, c) => s + c[1], 0);
   const colgroupEl = document.getElementById('tabelNilaiColgroup');
   if (colgroupEl) {
@@ -1712,6 +1717,7 @@ function renderTabelNilai() {
         ${showRata ? '<th rowspan="2">Rata Tugas</th><th rowspan="2">Rata UH</th>'
           + `<th rowspan="2" style="background:#566761" title="Informasi saja — rata-rata dari Rata Tugas &amp; Rata UH (tidak dipakai di rumus Nilai Akhir Murni)">Rata Total ℹ️</th>` : ''}
         <th rowspan="2" style="background:#0f5b4a" title="Otomatis (nilai murni, sebelum Katrol) — skema 50:50: (rata-rata semua Tugas, Tugas Kelompok, UH, PTS + ${pasPat}) ÷ 2">Nilai Akhir Murni ℹ️</th>
+        ${showLalu ? '<th rowspan="2" style="background:#566761" title="Nilai Rapor semester sebelumnya (yang diinput ke e-Rapor), sebagai patokan. Tidak bisa diubah di sini.">Rapor Smt Lalu ℹ️</th>' : ''}
         <th rowspan="2" style="background:#1f6480" title="Otomatis — Nilai Akhir Murni setelah Katrol (tertinggi dari katrol/remedial, bulat). Bila ada rapor semester lalu: stabil; naik 1 bila nilai lengkap dan nilai semester ini lebih tinggi (rapor lalu di atas 87 tetap stabil; tanda ↑). Maksimal 94; khusus kelas 8: terendah 77, maksimal 90.">Nilai Raport Katrol ℹ️</th>
       </tr>
       <tr>
@@ -1759,6 +1765,7 @@ function renderTabelNilai() {
       ${isGenap ? inputCell(i, 'pat', r.pat, true) : inputCell(i, 'pas', r.pas, true)}
       ${showRata ? calcCell('nRataTGS_' + i, r.rata_tugas) + calcCell('nRataUH_' + i, r.rata_uh) + calcCell('nFix_' + i, r.nilai_fix) : ''}
       ${calcCell('nAsli_'    + i, r.nilai_asli)}
+      ${showLalu ? `<td class="ntd-calc" id="nLalu_${i}">${_isiNilaiUI_(laluMap[String(r.nis || '').trim()]) ? Number(laluMap[String(r.nis || '').trim()]) : '-'}</td>` : ''}
       ${calcCell('nAkhir_'   + i, r.nilai_akhir, true)}
     </tr>`;
   }).join('');

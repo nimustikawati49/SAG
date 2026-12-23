@@ -701,6 +701,12 @@
     <!-- FILTER BAR -->
     <div id="riwayatFilterBar">
       <div>
+        <label>Semester</label>
+        <select id="riwayatFilterPeriode" style="min-width:170px" onchange="loadRiwayat(1)">
+          <option value="">Semester aktif</option>
+        </select>
+      </div>
+      <div>
         <label>Dari Tanggal</label>
         <input type="date" id="riwayatFilterDari" onchange="saveRiwayatFilterState()">
       </div>
@@ -802,6 +808,7 @@
            di SuperAdmin.js), bukan sekadar tanggal hari ini. -->
       <hr style="margin:28px 0">
       <h3>📦 Arsip Jurnal Tahunan</h3>
+      <p class="muted">⚠️ Arsip tahunan <b>menghapus</b> jurnal dan absensi satu tahun dari SAG setelah file Excel dibuat. Arsip per semester (tanpa menghapus) ada di menu <b>Setting → Arsip Jurnal &amp; Nilai</b>.</p>
       <p id="infoArsipRiwayat" class="muted">⏳ Mengecek kelayakan arsip...</p>
       <button id="btnArsipRiwayat" disabled onclick="arsipTahunPelajaranUI()">📦 Arsipkan Jurnal Tahun Pelajaran</button>
       <div class="table-wrap" id="arsipRiwayatList" style="margin-top:14px">
@@ -1538,6 +1545,19 @@
       <button class="ghost superadmin-only" style="display:none" onclick="openAcademicModal('clone')" title="Salin jadwal mengajar SEMUA guru dari satu tahun ke tahun lain (khusus SuperAdmin)">Clone Tahun Pelajaran (Semua Guru)</button>
     </div>
   </div>
+
+  <!-- Arsip per semester: salinan Excel ke Drive guru yang login, tidak menghapus
+       data (arsipSemester di SuperAdmin.js). Tampil untuk guru & superadmin. -->
+  <details class="card setting-guru-only" id="arsipSemesterCard" style="margin:0 0 18px" ontoggle="if(this.open) bukaArsipSemester_()">
+    <summary style="cursor:pointer;font-weight:700;font-size:16px">📦 Arsip Jurnal &amp; Nilai <span class="muted" style="font-weight:400;font-size:12px">(klik untuk buka — simpan satu semester ke Excel)</span></summary>
+    <p class="muted" style="font-size:12.5px;margin:14px 0 12px">Simpan jurnal, absensi, dan nilai rapor satu semester ke file Excel di Google Drive Anda. Data di SAG <b>tidak dihapus</b>. Setelah Semester di atas diganti dan disimpan, jurnal dan nilai semester baru mulai dari 0. Semester lama tetap bisa dilihat di Riwayat Jurnal, Riwayat Nilai, dan Rekap Nilai Rapor.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <select id="arsipSemesterPilih" style="min-width:240px;width:auto" aria-label="Semester yang diarsipkan"></select>
+      <button id="btnArsipSemester" onclick="arsipSemesterUI()">📦 Arsipkan Semester</button>
+    </div>
+    <p id="infoArsipSemester" class="muted" role="status" style="margin:10px 0"></p>
+    <div class="table-wrap" id="arsipSemesterList"></div>
+  </details>
 
   <hr style="margin:32px 0">
 <!-- Isi satu baris per jam mengajar (bisa berkali-kali untuk hari/kelas
