@@ -424,6 +424,7 @@ function loadBackupTriggerStatus() {
     .withSuccessHandler(function(res) {
       const el = document.getElementById('backupTriggerStatus');
       if (!el) return;
+      _tampilkanBackupTerakhir_(res && res.terakhir);
       if (res && res.active) {
         el.innerHTML = '<span style="color:var(--t-1f7a55,#1f7a55);font-weight:700">✅ Trigger aktif — backup berjalan tiap malam pukul 01:00</span>';
       } else {
@@ -436,6 +437,33 @@ function loadBackupTriggerStatus() {
       console.warn('[GAS] getBackupTriggerStatus:', err && err.message || err);
     })
     .getBackupTriggerStatus();
+}
+
+function _tampilkanBackupTerakhir_(h) {
+  const el = document.getElementById('backupTerakhirInfo');
+  if (!el) return;
+  if (!h) { el.textContent = 'Belum ada catatan pencadangan.'; return; }
+  const gagal = h.gagal || [];
+  el.textContent = 'Cadangan terakhir: ' + new Date(h.waktu).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) +
+    ' — ' + h.berhasil + ' dari ' + h.total + ' spreadsheet berhasil' + (gagal.length ? '. Gagal: ' + gagal.join(', ') : '.');
+  el.style.color = gagal.length ? 'var(--t-b93a31,#b93a31)' : '';
+}
+
+function backupSekarangUI() {
+  const btn = document.getElementById('btnBackupSekarang');
+  const el = document.getElementById('backupTerakhirInfo');
+  if (btn) btn.disabled = true;
+  if (el) { el.style.color = ''; el.textContent = 'Sedang mencadangkan, bisa beberapa menit...'; }
+  google.script.run
+    .withSuccessHandler(function(h) {
+      if (btn) btn.disabled = false;
+      _tampilkanBackupTerakhir_(h);
+    })
+    .withFailureHandler(function(err) {
+      if (btn) btn.disabled = false;
+      if (el) { el.style.color = 'var(--t-b93a31,#b93a31)'; el.textContent = 'Gagal mencadangkan: ' + (err.message || err); }
+    })
+    .backupSekarang();
 }
 
 function activateBackupTrigger() {

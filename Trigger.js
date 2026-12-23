@@ -47,70 +47,113 @@ function removeBackupTrigger() {
 
 function getBackupTriggerStatus() {
   if (!isSuperAdmin()) throw new Error('AKSES_DITOLAK');
+  let terakhir = null;
+  try { terakhir = JSON.parse(PropertiesService.getScriptProperties().getProperty('BACKUP_TERAKHIR') || 'null'); } catch (e) {}
   const triggers = ScriptApp.getProjectTriggers();
   for (const t of triggers) {
-    if (t.getHandlerFunction() === 'runDailyBackup_') return { active: true };
+    if (t.getHandlerFunction() === 'runDailyBackup_') return { active: true, terakhir: terakhir };
   }
-  return { active: false };
+  return { active: false, terakhir: terakhir };
+}
+
+const BACKUP_SIMPAN_ = 14; // jumlah cadangan terbaru yang disimpan per spreadsheet
+
+/** Dipanggil otomatis oleh trigger — bukan oleh google.script.run. */
+function runDailyBackup_() { return _backupSemua_('SYSTEM'); }
+
+/** Tombol "Cadangkan Sekarang" di panel SuperAdmin. */
+function backupSekarang() {
+  if (!isSuperAdmin()) throw new Error('AKSES_DITOLAK');
+  return _backupSemua_(getLoginEmail());
 }
 
 /**
- * Dipanggil otomatis oleh trigger — bukan oleh google.script.run.
- *
- * PERBAIKAN: sebelumnya cuma backup getSpreadsheet_() — di mode per_guru
- * ini resolve ke spreadsheet milik PEMILIK SCRIPT (trigger terjadwal
- * berjalan sebagai pemilik script, bukan sebagai guru manapun), jadi
- * hanya spreadsheet SuperAdmin sendiri (biasanya nyaris kosong karena
- * SuperAdmin tidak mengajar) yang ke-backup — data guru yang sebenarnya
- * tidak pernah tersentuh. Sekarang: mode central tetap backup spreadsheet
- * central seperti biasa; mode per_guru membackup spreadsheet PRIBADI
- * tiap guru aktif satu per satu.
+ * Daftar spreadsheet yang harus dicadangkan, tanpa duplikat: spreadsheet pusat
+ * (akun, lisensi), lalu data SEMUA pengguna aktif TERMASUK superadmin —
+ * superadmin bisa juga mengajar, dulu dilewati sehingga datanya tidak tercadang.
  */
-function runDailyBackup_() {
-  const tz    = Session.getScriptTimeZone();
-  const stamp = Utilities.formatDate(new Date(), tz, 'yyyyMMdd_HHmm');
+function _daftarSumberBackup_() {
+  let pemilik = '';
+  try { pemilik = Session.getEffectiveUser().getEmail().toLowerCase().trim(); } catch (e) {}
+  const daftar = [{ id: getCentralSpreadsheet_().getId(), email: pemilik }];
+  if (getStorageMode_() !== 'per_guru') return daftar;
 
-  if (getStorageMode_() !== 'per_guru') {
-    const ss = getCentralSpreadsheet_();
-    const name = 'Backup_' + stamp + '_' + ss.getName();
-    let backupEmail = '';
-    try { backupEmail = Session.getEffectiveUser().getEmail().toLowerCase().trim(); } catch (e) {}
-    const folder = getUserResourceFolder_(backupEmail, 'backup_folder', 'BACKUP_JURNAL');
-    const copy = ss.copy(name);
-    DriveApp.getFileById(copy.getId()).moveTo(folder);
-    logAudit('DAILY_BACKUP', 'SYSTEM', name);
-    return;
+  const ada = {};
+  ada[daftar[0].id] = true;
+  const tambah = function(email) {
+    const id = email ? resolveSpreadsheetIdForUser_(email) : '';
+    if (!id || ada[id]) return;
+    ada[id] = true;
+    daftar.push({ id: id, email: email });
+  };
+  tambah(pemilik);
+  const shUsers = _getCentralSheetByName_('USERS');
+  (shUsers ? shUsers.getDataRange().getValues().slice(1) : []).forEach(function(r) {
+    if (String(r[2] || '').toLowerCase().trim() !== 'active') return;
+    tambah(String(r[0] || '').toLowerCase().trim());
+  });
+  return daftar;
+}
+
+function _backupSemua_(pelaku) {
+  // Penanda di cache, BUKAN LockService: kunci skrip juga dipakai saat guru menyimpan
+  // nilai, jadi pencadangan yang lama bisa menahan simpanan guru lain.
+  const cache = CacheService.getScriptCache();
+  if (cache.get('BACKUP_BERJALAN')) throw new Error('Pencadangan lain sedang berjalan. Coba lagi beberapa menit.');
+  cache.put('BACKUP_BERJALAN', '1', 400);
+  try {
+    const mulai = Date.now();
+    const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd_HHmm');
+    const sumber = _daftarSumberBackup_();
+    const gagal = [];
+    let berhasil = 0, dibuang = 0;
+
+    sumber.forEach(function(s) {
+      // Batas Apps Script 6 menit: berhenti sebelum diputus supaya hasilnya tetap tercatat
+      if (Date.now() - mulai > 5 * 60 * 1000) { gagal.push(s.email + ' (waktu habis)'); return; }
+      try {
+        const file = DriveApp.getFileById(s.id);
+        const folder = getUserResourceFolder_(s.email, 'backup_folder', 'BACKUP_JURNAL');
+        // Potongan ID membedakan dua spreadsheet yang kebetulan bernama sama
+        const akhiran = '_' + file.getName() + ' [' + s.id.slice(-8) + ']';
+        file.makeCopy('Backup_' + stamp + akhiran, folder);
+        berhasil++;
+        dibuang += _buangBackupLama_(folder, akhiran);
+      } catch (e) {
+        gagal.push(s.email);
+        console.error('[BACKUP] Gagal ' + s.email + ': ' + (e.message || e));
+      }
+    });
+
+    const hasil = { waktu: new Date().toISOString(), total: sumber.length, berhasil: berhasil, gagal: gagal, dibuang: dibuang };
+    PropertiesService.getScriptProperties().setProperty('BACKUP_TERAKHIR', JSON.stringify(hasil).slice(0, 8000));
+    logAudit('DAILY_BACKUP', pelaku, berhasil + '/' + sumber.length + ' spreadsheet dicadangkan'
+      + (dibuang ? ' | ' + dibuang + ' cadangan lama ke Sampah' : '') + (gagal.length ? ' | gagal: ' + gagal.join(', ') : ''));
+    return hasil;
+  } finally {
+    cache.remove('BACKUP_BERJALAN');
   }
+}
 
-  const shUsersCentral = _getCentralSheetByName_('USERS');
-  if (!shUsersCentral) return;
-  const userData = shUsersCentral.getDataRange().getValues();
-  let backedUp = 0;
-  const failed = [];
-
-  for (let ui = 1; ui < userData.length; ui++) {
-    const email  = String(userData[ui][0] || '').toLowerCase().trim();
-    const role   = String(userData[ui][1] || '').toLowerCase().trim();
-    const status = String(userData[ui][2] || '').toLowerCase().trim();
-    if (!email || role === 'superadmin' || status !== 'active') continue;
-
-    const sid = resolveSpreadsheetIdForUser_(email);
-    if (!sid) continue; // belum ter-provisioning, tidak ada apa pun untuk di-backup
-
-    try {
-      const ss     = SpreadsheetApp.openById(sid);
-      const name   = 'Backup_' + stamp + '_' + ss.getName();
-      const folder = getUserResourceFolder_(email, 'backup_folder', 'BACKUP_JURNAL');
-      const copy   = ss.copy(name);
-      DriveApp.getFileById(copy.getId()).moveTo(folder);
-      backedUp++;
-    } catch (e) {
-      failed.push(email);
-      console.error('[DAILY_BACKUP] Gagal backup ' + email + ': ' + (e.message || e));
-    }
+/**
+ * Sisakan BACKUP_SIMPAN_ cadangan terbaru dari satu spreadsheet; sisanya ke Sampah
+ * Drive (masih bisa dipulihkan 30 hari). Hanya menyentuh berkas yang namanya PERSIS
+ * pola buatan _backupSemua_ — cadangan manual & cadangan format lama tidak disentuh.
+ */
+function _buangBackupLama_(folder, akhiran) {
+  const cocok = [];
+  const it = folder.getFiles();
+  while (it.hasNext()) {
+    const f = it.next();
+    const nama = f.getName();
+    if (/^Backup_\d{8}_\d{4}_/.test(nama) && nama.slice(20) === akhiran) cocok.push({ f: f, nama: nama });
   }
-
-  logAudit('DAILY_BACKUP', 'SYSTEM', backedUp + ' spreadsheet guru di-backup' + (failed.length ? ' | gagal: ' + failed.join(', ') : ''));
+  cocok.sort(function(a, b) { return a.nama < b.nama ? 1 : -1; });
+  let n = 0;
+  cocok.slice(BACKUP_SIMPAN_).forEach(function(x) {
+    try { x.f.setTrashed(true); n++; } catch (e) { console.error('[BACKUP] Buang lama: ' + (e.message || e)); }
+  });
+  return n;
 }
 
 function getOrCreateFolder_(name) {

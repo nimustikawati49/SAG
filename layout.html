@@ -1947,12 +1947,14 @@
 <div class="card">
   <!-- BACKUP OTOMATIS -->
   <h3>💾 Backup Otomatis</h3>
-  <p class="muted">Trigger harian (pukul 01:00) yang menyalin spreadsheet ke folder <b>BACKUP_JURNAL</b> di Drive guru masing-masing (atau Drive SuperAdmin kalau guru itu belum connect Drive pribadi).</p>
+  <p class="muted">Trigger harian (pukul 01:00) yang menyalin data semua pengguna aktif, termasuk SuperAdmin, dan spreadsheet pusat ke folder <b>BACKUP_JURNAL</b>. Disimpan 14 cadangan terbaru per spreadsheet; yang lebih lama dipindah ke Sampah Drive.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
     <span id="backupTriggerStatus" style="font-size:13px">⏳ Mengecek status...</span>
     <button onclick="activateBackupTrigger()" id="btnSetBackup">✅ Aktifkan Backup Harian</button>
     <button class="ghost" onclick="deactivateBackupTrigger()" id="btnDelBackup">🗑️ Nonaktifkan</button>
+    <button class="ghost" onclick="backupSekarangUI()" id="btnBackupSekarang">💾 Cadangkan Sekarang</button>
   </div>
+  <div id="backupTerakhirInfo" class="muted" style="font-size:13px"></div>
 
   <!-- REMINDER PENGISIAN JURNAL -->
   <h3 style="margin-top:24px">🔔 Reminder Pengisian Jurnal</h3>
