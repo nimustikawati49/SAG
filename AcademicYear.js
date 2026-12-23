@@ -472,6 +472,7 @@ function setUserAcademicPeriod(tahun, semester) {
   for (let i = 1; i < rows.length; i++) {
     const em = String(rows[i][idxEmail > -1 ? idxEmail : 0] || '').toLowerCase().trim();
     if (em !== auth.email) continue;
+    if (String(rows[i][idxTaAktif] || '').trim() !== tahun) _tandaiTahunSiswaLamaAman_(auth.email);
     sh.getRange(i + 1, idxTaAktif + 1).setValue(tahun);
     sh.getRange(i + 1, idxSemAktif + 1).setValue(semester);
     invalidateCache_('SETTING');
@@ -1225,6 +1226,8 @@ function promoteSiswaWizard(payload) {
   if (!fromYear || !fromSem || !toYear || !toSem) {
     throw new Error('Periode lama dan baru wajib diisi');
   }
+
+  _tandaiTahunSiswaLamaAman_(auth.email);
 
   const mapObj = {};
   mapping.forEach(function(m) { mapObj[String(m.from || '').trim()] = String(m.to || '').trim(); });

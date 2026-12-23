@@ -303,7 +303,7 @@
 <!-- ================= END HEADER ================= -->
 
 
-<div id="helperModal" style="
+<div id="helperModal" onclick="if(event.target===this) closeHelperModal()" style="
   position:fixed;
   inset:0;
   background:rgba(0,0,0,.45);
@@ -311,40 +311,37 @@
   align-items:center;
   justify-content:center;
   z-index:99999;
+  padding:16px;
+  box-sizing:border-box;
 ">
-  <div style="
+  <div role="dialog" aria-modal="true" aria-labelledby="helperJudul" style="
     position:relative;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    box-sizing:border-box;
+    max-height:min(520px, 82vh);
     background:var(--b-fff,#fff);
-    width:90%;
-    max-width:560px;
+    width:100%;
+    max-width:440px;
     border-radius:16px;
-    padding:24px;
+    padding:0;
     box-shadow:0 30px 60px rgba(0,0,0,.35);
   ">
-    <!-- TOMBOL X -->
-    <button onclick="closeHelperModal()"
-      style="
-        position:absolute;
-        top:14px;
-        right:14px;
-        background:var(--b-eef6f3,#eef6f3);
-        color:var(--t-0f5b4a,#0f5b4a);
-        border:none;
-        border-radius:50%;
-        width:32px;
-        height:32px;
-        font-size:18px;
-        font-weight:700;
-        cursor:pointer;
-      ">×</button>
-    <h2 style="margin-top:0">📖 Panduan Penggunaan</h2>
-    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <!-- Judul & tombol tutup selalu terlihat; hanya isi panduan yang digulir -->
+    <div style="flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 10px 20px">
+      <h2 id="helperJudul" style="margin:0;font-size:17px">📖 Panduan Penggunaan</h2>
+      <button onclick="closeHelperModal()" aria-label="Tutup panduan" title="Tutup"
+        style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;margin:0;padding:0;width:36px;height:36px;min-width:36px;min-height:36px;border:none;border-radius:50%;background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);font-size:20px;font-weight:700;line-height:1;cursor:pointer">×</button>
+    </div>
+    <div style="flex:0 0 auto;display:flex;gap:8px;padding:0 20px 12px;flex-wrap:wrap;border-bottom:1px solid var(--l-dfe8e5,#dfe8e5)">
       <button onclick="switchPanduan_('guru')" id="panduanBtnGuru" style="background:var(--b-e2f0eb,#e2f0eb);color:var(--t-0f5b4a,#0f5b4a);border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:600">👨‍🏫 Guru</button>
       <button onclick="switchPanduan_('kepsek')" id="panduanBtnKepsek" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">🏫 Kepsek</button>
       <button onclick="switchPanduan_('superadmin')" id="panduanBtnSA" style="background:var(--b-edf3f1,#edf3f1);color:var(--t-2f403a,#2f403a);border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer">👑 SuperAdmin</button>
     </div>
+    <div id="helperIsi" style="flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 8px">
     <div id="panduanGuru">
-    <ol style="line-height:1.7;font-size:14px">
+    <ol style="line-height:1.55;font-size:13px;padding-left:20px;margin:10px 0">
       <li>
         <b>⚙️ Setting</b><br>
         Lengkapi data jurnal (sekolah, tahun, semester, guru, mapel dan logo sekolah format png).
@@ -380,7 +377,7 @@
      </ol>
     </div>
     <div id="panduanKepsek" style="display:none">
-      <ol style="line-height:1.7;font-size:14px">
+      <ol style="line-height:1.55;font-size:13px;padding-left:20px;margin:10px 0">
         <li><b>🏫 Rekap Sekolah</b><br>Lihat rekap aktivitas seluruh guru di sekolah secara real-time.</li>
         <li><b>⚠️ Early Warning</b><br>Top 3 siswa dengan Sakit/Izin/Alpa terbanyak di tiap kelas, gabungan semua mapel.</li>
         <li><b>📈 Charts & Grafik</b><br>Lihat tren jurnal mingguan dan distribusi kehadiran dalam grafik interaktif.</li>
@@ -388,27 +385,23 @@
       </ol>
     </div>
     <div id="panduanSA" style="display:none">
-      <ol style="line-height:1.7;font-size:14px">
+      <ol style="line-height:1.55;font-size:13px;padding-left:20px;margin:10px 0">
         <li><b>👥 Manajemen User</b><br>Tambah, edit, dan nonaktifkan akun guru dari dashboard SuperAdmin.</li>
         <li><b>🔑 Lisensi Aplikasi</b><br>Set dan perpanjang lisensi dari dashboard SuperAdmin untuk akun guru aktif.</li>
         <li><b>📢 Broadcast Notif</b><br>Kirim pengumuman ke seluruh guru via in-app notification.</li>
       </ol>
     </div>
     <!-- TOMBOL NAVIGASI CEPAT -->
-    <div style="
-      display:flex;
-      justify-content:flex-end;
-      gap:8px;
-      margin-top:20px;
-      flex-wrap:wrap;
-    ">
+    <div style="display:flex;gap:8px;margin:14px 0 8px;flex-wrap:wrap">
       <button class="ghost" data-tab="dashboard" onclick="goHelperTab('dashboard')">📊 Dashboard</button>
       <button class="ghost" onclick="goHelperTab('jurnalku')">📘 Jurnalku</button>
       <button class="ghost" onclick="goHelperTab('riwayat')">📑 Riwayat Jurnal</button>
       <button class="ghost" onclick="goHelperTab('rekap')">📊 Rekap Absensi</button>
-      <button data-tab="setting" onclick="showTab('setting'); loadSettingForm()">⚙️ Setting</button>
-      <button onclick="haptic('light'); openJurnalFocus()">+</button>
-      <button onclick="haptic('medium'); simpan()">💾 Simpan</button>
+      <button class="ghost" data-tab="setting" onclick="goHelperTab('setting'); loadSettingForm()">⚙️ Setting</button>
+    </div>
+    </div>
+    <div style="flex:0 0 auto;display:flex;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--l-dfe8e5,#dfe8e5)">
+      <button onclick="closeHelperModal()">Tutup</button>
     </div>
   </div>
 </div>

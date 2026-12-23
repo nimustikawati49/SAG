@@ -1377,6 +1377,10 @@ function runPromosiWizard(){
     .withSuccessHandler(function(res){
       endProgress();
       closeAcademicModal();
+      // Kosongkan dulu supaya terisi ulang dengan kelas tahun aktif; kalau daftar
+      // lama tertinggal, Simpan Setting berikutnya menimpa hasil promosi.
+      const kEl = document.getElementById('set_kelas_diampu');
+      if(kEl) kEl.value = '';
       refreshAcademicQuickInfo();
       if(typeof loadSettingForm === 'function') loadSettingForm();
       var msg = '✅ Promosi selesai. Siswa diproses: ' + (res.processed || 0) +

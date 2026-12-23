@@ -75,6 +75,10 @@ function saveSetting(data){
   });
 
   if(rowIndex > 0){
+    const _lama = values[rowIndex - 1];
+    const _tahunLama = String((idx.tahun_pelajaran_aktif > -1 ? _lama[idx.tahun_pelajaran_aktif] : '') || _lama[idx.tahun] || '').trim();
+    if (_tahunLama && _tahunLama !== payload.tahun) _tandaiTahunSiswaLamaAman_(email);
+
     sh.getRange(rowIndex,1,1,rowData.length).setValues([rowData]);
 
     const taAktifCol = header.indexOf('tahun_pelajaran_aktif');

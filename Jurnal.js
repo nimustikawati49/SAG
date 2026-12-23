@@ -26,6 +26,68 @@ function ensureSiswaTahunKolom_() {
   }
 }
 
+/**
+ * _tandaiTahunSiswaLama_(email)
+ * Isi kolom tahun_pelajaran yang masih KOSONG di roster SISWA milik guru ini.
+ * Baris kosong dianggap cocok di semua tahun, jadi tanpa tanda ini siswa lama
+ * ikut muncul di kelas bernama sama pada tahun ajaran berikutnya. Dipanggil saat
+ * tahun ajaran berganti & saat Promosi Siswa. Tahunnya = tahun TERAKHIR yang
+ * punya jurnal/nilai milik guru ini; belum ada data sama sekali → tidak ditandai
+ * (mis. guru baru yang hanya membetulkan salah pilih tahun).
+ * @returns {number} jumlah baris yang ditandai
+ */
+function _tandaiTahunSiswaLama_(email) {
+  const em = String(email || '').toLowerCase().trim();
+  const sh = sheet('SISWA');
+  if (!em || !sh || sh.getLastRow() < 2) return 0;
+  ensureSiswaTahunKolom_();
+  const rows = sh.getDataRange().getValues();
+  if (String(rows[0][SISWA_TAHUN_COL_] || '').toLowerCase().trim() !== 'tahun_pelajaran') return 0;
+  const kosong = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][5] || '').toLowerCase().trim() !== em) continue;
+    if (!String(rows[i][SISWA_TAHUN_COL_] || '').trim()) kosong.push(i + 1);
+  }
+  if (!kosong.length) return 0;
+
+  let terakhir = '';
+  const catat = function(t) {
+    const k = _tahunKey_(t);
+    if (/^\d{4}-\d{4}$/.test(k) && k > terakhir) terakhir = k;
+  };
+  const shJ = sheet('JURNAL');
+  if (shJ) shJ.getDataRange().getValues().slice(1).forEach(function(r) {
+    if (String(r[12] || '').toLowerCase().trim() === em) catat(r[18]);
+  });
+  const nilai = sheetNilai_().getDataRange().getValues();
+  const h = nilai[0].map(function(x) { return String(x || '').toLowerCase().trim(); });
+  const iOwner = h.indexOf('owner_email'), iTahun = h.indexOf('tahun');
+  nilai.slice(1).forEach(function(r) {
+    if (String(r[iOwner] || '').toLowerCase().trim() === em) catat(r[iTahun]);
+  });
+  if (!terakhir) return 0;
+
+  // Baris berurutan digabung jadi satu rentang supaya penulisannya sekali jalan
+  const kolom = String.fromCharCode(65 + SISWA_TAHUN_COL_);
+  const rentang = [];
+  let awal = kosong[0];
+  kosong.forEach(function(n, i) {
+    if (kosong[i + 1] === n + 1) return;
+    rentang.push(kolom + awal + ':' + kolom + n);
+    awal = kosong[i + 1];
+  });
+  sh.getRangeList(rentang).setValue(terakhir.replace('-', '/'));
+  invalidateCache_('SISWA');
+  logAudit('TANDAI_TAHUN_SISWA', em, terakhir.replace('-', '/') + ' | ' + kosong.length + ' siswa');
+  return kosong.length;
+}
+
+/** Versi aman: kegagalan menandai tidak boleh menggagalkan simpan Setting/Promosi. */
+function _tandaiTahunSiswaLamaAman_(email) {
+  try { return _tandaiTahunSiswaLama_(email); }
+  catch (e) { try { logError_('TANDAI_TAHUN_SISWA', e); } catch (e2) {} return 0; }
+}
+
 /** true jika baris SISWA cocok tahun ajaran aktif. Baris lama tanpa
  * tahun_pelajaran (blank, sebelum migrasi ini) dianggap cocok periode
  * manapun supaya data yang sudah ada tetap tampil seperti biasa. */

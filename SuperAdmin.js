@@ -374,6 +374,9 @@ function arsipTahunPelajaran(){
     if(jurnalIdSet.has(String(absAll[i][0]))) absSheet.deleteRow(i + 1);
   }
 
+  // Sebelum jurnalnya dihapus: tahun siswa ditentukan dari jurnal/nilai yang ada
+  _tandaiTahunSiswaLamaAman_(email);
+
   const jAll = jurnalSheet.getDataRange().getValues();
   for(let i = jAll.length - 1; i >= 1; i--){
     const r = jAll[i];
@@ -463,12 +466,18 @@ function simpanTahunAjaranBaru(tahun, semester){
     if(String(data[i][0]).toLowerCase().trim() !== email) continue;
     if(tIdx   > -1) sh.getRange(i+1, tIdx+1).setValue(tahun);
     if(semIdx > -1) sh.getRange(i+1, semIdx+1).setValue(semester);
+    // Kolom periode aktif yang dibaca getSetting() — wajib ikut diganti
+    const tAktif = hdr.indexOf('tahun_pelajaran_aktif');
+    const sAktif = hdr.indexOf('semester_aktif');
+    if(tAktif > -1) sh.getRange(i+1, tAktif+1).setValue(tahun);
+    if(sAktif > -1) sh.getRange(i+1, sAktif+1).setValue(semester);
     if(lkIdx  > -1) sh.getRange(i+1, lkIdx+1).setValue('LOCKED');
     found = true;
     break;
   }
   if(!found) throw new Error('Setting tidak ditemukan untuk akun ini');
   invalidateCache_('SETTING');
+  invalidateDashboardCache_();
   logAudit('SET_TAHUN_BARU', email, tahun + ' ' + semester);
   return { success: true, tahun, semester };
 }
