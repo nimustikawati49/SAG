@@ -64,11 +64,24 @@ function tampilMenuWaliKelas_(aktif) {
   document.getElementById('menuWaliKelas').style.display = aktif ? '' : 'none';
   document.getElementById('setWaliKelas').checked = !!aktif;
 }
+/** Atribut hidden, bukan style.display: untuk Kepsek grup ini disembunyikan lewat style */
+function tampilMenuGuruWali_(aktif) {
+  window.SAG_GURU_WALI = aktif;
+  document.getElementById('sbgrp-kelas').hidden = !aktif;
+  document.getElementById('setGuruWali').checked = !!aktif;
+}
+function simpanGuruWali_(cb) {
+  cb.disabled = true;
+  server_('aturGuruWali', cb.checked).then(function(aktif) {
+    tampilMenuGuruWali_(aktif);
+    showToast('Menu Guru Wali ' + (aktif ? 'diaktifkan' : 'dinonaktifkan'), 'success');
+  }).catch(function(e) { cb.checked = !cb.checked; pesanGagal_(e); }).then(function() { cb.disabled = false; });
+}
 function simpanWaliKelas_(cb) {
   cb.disabled = true;
   server_('aturWaliKelas', cb.checked).then(function(aktif) {
     tampilMenuWaliKelas_(aktif); muatPilihanWali_();
-    showToast('Menu Wali Kelas ' + (aktif ? 'ditampilkan' : 'disembunyikan'), 'success');
+    showToast('Menu Wali Kelas ' + (aktif ? 'diaktifkan' : 'dinonaktifkan'), 'success');
   }).catch(function(e) { cb.checked = !cb.checked; pesanGagal_(e); }).then(function() { cb.disabled = false; });
 }
 
@@ -373,6 +386,7 @@ function salinCatatanWali_() {
 }
 
 tampilMenuWaliKelas_(window.SAG_WALI_KELAS === true);
+tampilMenuGuruWali_(window.SAG_GURU_WALI !== false);
 (function() {
   var isi = document.getElementById('cwIsi'), ke = function(e) { var b = e.target.closest('.cw-baris'); return b ? +b.dataset.i : -1; };
   isi.addEventListener('focusin', function(e) { var i = ke(e); if (i > -1 && i !== _cw.aktif) _cwAktif_(i); });

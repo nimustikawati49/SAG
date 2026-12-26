@@ -1118,7 +1118,7 @@ function resetFormGuruWali(){
   // reset ke hari ini
   const tglEl = document.getElementById('gwTanggal');
   if(tglEl){
-    tglEl.value = new Date().toISOString().slice(0,10);
+    tglEl.value = hariIni_();
     if(typeof autoFillHariWali === 'function') autoFillHariWali(tglEl.value);
   }
   // reset photo slots — draf foto ikut dihapus HANYA kalau yang direset
@@ -1227,7 +1227,7 @@ function duplikatJurnalWali_(id){
 
   const tglEl = document.getElementById('gwTanggal');
   if(tglEl){
-    tglEl.value = new Date().toISOString().slice(0,10);
+    tglEl.value = hariIni_();
     if(typeof autoFillHariWali === 'function') autoFillHariWali(tglEl.value);
   }
   gwIsiFokus_(x.fokus_pendampingan); gwIsiPihak_(x.pihak);
@@ -1704,7 +1704,7 @@ function loadJurnalGuruWali(){
   // Set default tanggal hari ini
   var tglEl = document.getElementById('gwTanggal');
   if(tglEl && !tglEl.value){
-    tglEl.value = new Date().toISOString().slice(0,10);
+    tglEl.value = hariIni_();
     if(typeof autoFillHariWali === 'function') autoFillHariWali(tglEl.value);
   }
 }

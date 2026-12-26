@@ -131,7 +131,7 @@ function gantiJumlahBarisRiwayat_(){
 }
 
 var _elTanggal = document.getElementById('tanggal');
-if(_elTanggal) _elTanggal.value = new Date().toISOString().slice(0,10);
+if(_elTanggal) _elTanggal.value = hariIni_();
 var _elPertemuan = document.getElementById('pertemuan');
 if(_elPertemuan) for(let i=1;i<=24;i++) _elPertemuan.innerHTML+=`<option>${i}</option>`;
 

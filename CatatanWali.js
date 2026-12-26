@@ -18,6 +18,17 @@ function waliKelasAktif_() {
   try { return _bacaPengaturan_('wali_kelas') === '1'; } catch (e) { return false; }
 }
 
+/** Hampir semua guru menjadi Guru Wali: menunya aktif sampai guru menonaktifkannya */
+function guruWaliAktif_() {
+  try { return _bacaPengaturan_('guru_wali') !== '0'; } catch (e) { return true; }
+}
+
+function aturGuruWali(aktif) {
+  authAdmin_();
+  _simpanPengaturan_('guru_wali', aktif ? '1' : '0');
+  return !!aktif;
+}
+
 function aturWaliKelas(aktif) {
   authAdmin_();
   _simpanPengaturan_('wali_kelas', aktif ? '1' : '');

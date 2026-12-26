@@ -1640,11 +1640,18 @@
 </div>
 
 <div class="card setting-guru-only" style="margin-top:16px">
-  <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:0">
-    <input type="checkbox" id="setWaliKelas" onchange="simpanWaliKelas_(this)" style="width:18px;height:18px;margin:2px 0 0;flex:none">
-    <span>Saya wali kelas<br><span class="muted" style="font-weight:400;font-size:12.5px">Menampilkan menu Wali Kelas untuk menyusun deskripsi rapor siswa dari kata kunci dan mencatat ekstrakurikulernya. Kalau dimatikan, isinya tetap tersimpan.</span></span>
+  <b style="font-size:16px">Guru Wali dan Wali Kelas</b>
+  <label class="skl">
+    <input type="checkbox" role="switch" id="setGuruWali" onchange="simpanGuruWali_(this)">
+    <span class="skl-st" aria-hidden="true"></span>
+    <span class="skl-isi"><b>Guru Wali</b><span class="muted">Menampilkan menu untuk mencatat pendampingan murid binaan. Kalau dinonaktifkan, catatannya tetap tersimpan.</span></span>
   </label>
-  <div id="setKelasWaliKotak" style="margin:12px 0 0 28px" hidden>
+  <label class="skl">
+    <input type="checkbox" role="switch" id="setWaliKelas" onchange="simpanWaliKelas_(this)">
+    <span class="skl-st" aria-hidden="true"></span>
+    <span class="skl-isi"><b>Wali Kelas</b><span class="muted">Menampilkan menu untuk menyusun deskripsi rapor siswa dan mencatat ekstrakurikulernya. Kalau dinonaktifkan, isinya tetap tersimpan.</span></span>
+  </label>
+  <div id="setKelasWaliKotak" style="margin:0 0 4px" hidden>
     <label for="setKelasWali" style="margin:0">Kelas perwalian</label>
     <select id="setKelasWali" onchange="simpanKelasWali_(this)" style="display:block;margin:5px 0;min-width:200px;min-height:42px;width:auto"></select>
     <span class="muted" id="setKelasWaliInfo" role="status" style="font-size:12.5px"></span>

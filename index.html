@@ -28,6 +28,11 @@ function qs(name, def = null){
     return def;
   }
 }
+/** Tanggal hari ini menurut jam perangkat, yyyy-mm-dd. toISOString() memakai UTC: sebelum pukul 08.00 WITA hasilnya kemarin. */
+function hariIni_(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.mini.min.js"></script>
@@ -82,6 +87,7 @@ function qs(name, def = null){
 <script>
 window.JurnalApp = window.JurnalApp || {};
 window.SAG_WALI_KELAS = <?!= waliKelasAktif_() ?>;
+window.SAG_GURU_WALI = <?!= guruWaliAktif_() ?>;
 window.SAG_APP_URL = <?!= JSON.stringify(typeof appUrl === 'string' ? appUrl : '') ?>;
 </script>
 

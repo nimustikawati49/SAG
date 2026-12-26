@@ -1515,7 +1515,7 @@ function loadHariLiburPanelSetting_() {
         el.innerHTML = '<div class="alert-banner info">Belum ada hari tidak efektif belajar tersimpan. Tambah manual lewat form di atas.</div>';
         return;
       }
-      var todayISO = new Date().toISOString().slice(0, 10);
+      var todayISO = hariIni_();
       var html = '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Sumber</th><th>Aksi</th></tr></thead><tbody>';
       rows.forEach(function(r) {
         var isPast = r.tanggal < todayISO;

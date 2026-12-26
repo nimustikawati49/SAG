@@ -343,7 +343,7 @@ function renderRiwayatGuruWali(){
   // --- cek bulan berjalan (pakai data asli, bukan filtered) ---
   const box = document.getElementById('gwPesanBulanIni');
   if(box){
-    const nowYM = new Date().toISOString().slice(0,7);
+    const nowYM = hariIni_().slice(0,7);
     const adaBulanIni = riwayatGuruWaliData.some(
       r => r.iso_tanggal && r.iso_tanggal.slice(0,7) === nowYM
     );
