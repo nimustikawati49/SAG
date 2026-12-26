@@ -1,0 +1,95 @@
+<script>
+/* =========================================================
+   GURU WALI — empat tugas pendampingan: pilihan fokus dan topik di form,
+   jumlah per tugas, dan rekap per murid binaan. Datanya dari riwayat jurnal
+   pendampingan (riwayatGuruWaliData) dan daftar murid (_gwSiswaBinaanList_).
+   ========================================================= */
+var TUGAS_WALI_ = [
+  { nama: 'Pendampingan Akademik', singkat: 'Akademik', ket: 'Memantau perkembangan belajar, membantu memahami materi, dan mengarahkan bimbingan.',
+    topik: ['Memantau perkembangan nilai', 'Kesulitan memahami materi', 'Tugas yang belum dikumpulkan', 'Cara dan jadwal belajar', 'Persiapan ulangan', 'Bimbingan belajar tambahan'] },
+  { nama: 'Kompetensi dan Keterampilan', singkat: 'Kompetensi', ket: 'Mengasah komunikasi, kerja sama, pemecahan masalah, dan potensi murid.',
+    topik: ['Latihan komunikasi', 'Kerja sama dalam kelompok', 'Latihan memecahkan masalah', 'Menggali minat dan bakat', 'Persiapan lomba', 'Pilihan ekstrakurikuler'] },
+  { nama: 'Pembinaan Karakter', singkat: 'Karakter', ket: 'Mengawal disiplin, etika, dan refleksi diri.',
+    topik: ['Kedisiplinan dan kehadiran', 'Sopan santun dan etika', 'Tanggung jawab', 'Refleksi diri', 'Pergaulan dengan teman', 'Penggunaan ponsel'] },
+  { nama: 'Komunikasi dan Koordinasi', singkat: 'Komunikasi', ket: 'Menghubungkan murid, guru mata pelajaran, guru BK, wali kelas, dan orang tua.',
+    topik: ['Koordinasi dengan orang tua', 'Koordinasi dengan guru mata pelajaran', 'Koordinasi dengan guru BK', 'Koordinasi dengan wali kelas', 'Kunjungan rumah'] }
+];
+var PIHAK_WALI_ = ['Orang tua', 'Guru mata pelajaran', 'Guru BK', 'Wali kelas'];
+
+/** Nomor tugas dari isian fokus; catatan lama "Akademik" tetap terhitung. -1 = di luar empat tugas */
+function nomorTugasWali_(fokus) {
+  if (fokus === 'Akademik') return 0;
+  return TUGAS_WALI_.findIndex(function(t) { return t.nama === fokus; });
+}
+
+/** Satu baris per murid: {nama, kelas, tugas: [n, n, n, n], total, terakhir} */
+function rekapGuruWali_(murid, jurnal) {
+  return murid.map(function(m) {
+    var h = { nama: m.nama_siswa, kelas: m.kelas, nis: String(m.nis), tugas: [0, 0, 0, 0], total: 0, terakhir: '' };
+    jurnal.forEach(function(j) {
+      if (String(j.nis_siswa).split(',').map(function(x) { return x.trim(); }).indexOf(h.nis) < 0) return;
+      var n = nomorTugasWali_(j.fokus_pendampingan);
+      if (n > -1) h.tugas[n]++;
+      h.total++;
+      if (j.iso_tanggal > h.terakhir) h.terakhir = j.iso_tanggal;
+    });
+    return h;
+  });
+}
+
+function gwRekap_() {
+  var jurnal = riwayatGuruWaliData || [], murid = _gwSiswaBinaanList_ || [];
+  document.getElementById('gwTugas').innerHTML = TUGAS_WALI_.map(function(t, i) {
+    var n = jurnal.filter(function(j) { return nomorTugasWali_(j.fokus_pendampingan) === i; }).length;
+    return '<div><b>' + t.nama + '</b><p>' + t.ket + '</p><span>' + (n ? n + ' catatan' : 'Belum ada catatan') + '</span><button type="button" class="tautan" onclick="gwCatat_(' + i + ')" aria-label="Catat ' + t.nama + '">Catat</button></div>';
+  }).join('');
+
+  // Pilihan saringan mengikuti isi riwayat, termasuk fokus dari catatan lama
+  var saring = document.getElementById('gwFilterFokus'), dipilih = saring.value;
+  var fokus = TUGAS_WALI_.map(function(t) { return t.nama; });
+  jurnal.forEach(function(j) { if (fokus.indexOf(j.fokus_pendampingan) < 0) fokus.push(j.fokus_pendampingan); });
+  saring.innerHTML = '<option value="">Semua</option>' + fokus.map(function(f) { return '<option' + (f === dipilih ? ' selected' : '') + '>' + _escSetting_(f) + '</option>'; }).join('');
+
+  var isi = document.getElementById('gwRekapIsi');
+  if (!murid.length) { isi.innerHTML = '<p class="muted">Rekap muncul setelah murid binaan ditambahkan.</p>'; return; }
+  var rekap = rekapGuruWali_(murid, jurnal), belum = rekap.filter(function(r) { return !r.total; }).length;
+  isi.innerHTML = '<p class="muted">' + (belum ? belum + ' dari ' + rekap.length + ' murid belum pernah didampingi tahun ini.' : 'Semua murid binaan sudah pernah didampingi tahun ini.') + '</p>' +
+    '<div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Murid</th><th>Kelas</th>' + TUGAS_WALI_.map(function(t) { return '<th>' + t.singkat + '</th>'; }).join('') + '<th>Total</th><th>Terakhir</th></tr></thead><tbody>' +
+    rekap.map(function(r, i) {
+      return '<tr><td>' + (i + 1) + '</td><td class="left">' + _escSetting_(r.nama) + '</td><td>' + _escSetting_(r.kelas) + '</td>' + r.tugas.map(function(n) { return '<td>' + (n || '-') + '</td>'; }).join('') +
+        '<td><b>' + r.total + '</b></td><td style="white-space:nowrap">' + (r.terakhir ? r.terakhir.split('-').reverse().join('/') : 'Belum') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+/** Buka form dengan fokus yang sesuai */
+function gwCatat_(i) {
+  gwIsiFokus_(TUGAS_WALI_[i].nama);
+  document.getElementById('gwForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function gwIsiFokus_(fokus) {
+  var el = document.getElementById('gwFokus');
+  fokus = fokus || TUGAS_WALI_[0].nama;
+  // Fokus dari catatan lama tetap bisa ditampilkan dan disimpan lagi
+  if (!Array.from(el.options).some(function(o) { return o.value === fokus; })) el.add(new Option(fokus, fokus));
+  el.value = fokus; gwGantiFokus_();
+}
+
+function gwGantiFokus_() {
+  var t = TUGAS_WALI_[nomorTugasWali_(document.getElementById('gwFokus').value)];
+  document.getElementById('gwTopikSaran').innerHTML = (t ? t.topik : []).map(function(x) { return '<option value="' + x + '">'; }).join('');
+  document.getElementById('gwFokusKet').textContent = t ? t.ket : '';
+}
+
+function gwBacaPihak_() { return Array.from(document.querySelectorAll('#gwPihak input:checked')).map(function(x) { return x.value; }).join(', '); }
+function gwIsiPihak_(teks) {
+  var a = String(teks || '').split(',').map(function(x) { return x.trim(); });
+  document.querySelectorAll('#gwPihak input').forEach(function(x) { x.checked = a.indexOf(x.value) > -1; });
+}
+
+(function() {
+  document.getElementById('gwFokus').innerHTML = TUGAS_WALI_.map(function(t) { return '<option>' + t.nama + '</option>'; }).join('');
+  document.getElementById('gwPihak').innerHTML = PIHAK_WALI_.map(function(p) { return '<label><input type="checkbox" value="' + p + '" onchange="gwSaveDraft_()">' + p + '</label>'; }).join('');
+  gwGantiFokus_();
+})();
+</script>

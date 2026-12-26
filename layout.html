@@ -135,6 +135,13 @@
       </div>
     </div>
 
+    <!-- Wali Kelas, tampil kalau dinyalakan di Setting -->
+    <button class="sb-item" id="menuWaliKelas" data-tab="catatanWaliKelas" style="display:none"
+            onclick="sbGo_('catatanWaliKelas', function(){ initCatatanWaliKelas(); })" data-tooltip="Wali Kelas">
+      <span class="sb-icon">📝</span>
+      <span class="sb-label">Wali Kelas</span>
+    </button>
+
     <!-- Group: Guru Wali (dulu berlabel "Kelas") — id internal (sbgrp-kelas/
          sbgb-kelas/toggleSbGroup_('kelas')) SENGAJA TIDAK diubah karena
          dirujuk scripts-license.html (logika sembunyikan grup ini untuk
@@ -954,10 +961,25 @@
     </div>
   </div>
 
+  <div class="card tab" id="catatanWaliKelas" data-tabid="catatanWaliKelas" style="display:none">
+    <h3>📝 Wali Kelas</h3>
+    <p class="muted" style="margin-bottom:12px">Catat tiap siswa dengan kata kunci, misalnya “rajin, mudah bergaul, pemahaman tinggi”. SAG menyusunnya menjadi deskripsi rapor yang masih bisa Anda ubah. Prestasi bisa diketik lengkap, misalnya “juara 1 lomba pidato tingkat kecamatan”.</p>
+    <div class="cw-atas">
+      <label>Kelas perwalian<select id="cwKelas" onchange="initCatatanWaliKelas(this.value)"></select></label>
+      <div><b id="cwPeriode"></b><br><span id="cwJumlah" class="muted"></span></div>
+      <span id="cwStatus" class="muted" role="status"></span>
+      <button type="button" class="ghost" id="cwSalin" onclick="salinCatatanWali_()" hidden>Salin semua (untuk Excel)</button>
+    </div>
+    <div id="cwIsi"></div>
+  </div>
+
   <!-- ================= JURNAL GURU WALI ================= -->
   <div class="card tab" id="jurnalGuruWali" data-tabid="jurnalGuruWali" style="display:none">
     <h3>👨‍🏫 Jurnal Guru Wali</h3>
-    <p class="muted" style="font-size:12.5px;margin:0 0 14px">Menu khusus untuk guru yang menjabat WALI KELAS — terpisah dari "Jurnalku" biasa. Di sini Anda mendata sampai 20 "siswa binaan" (siswa perwalian) dan mencatat perkembangan/bimbingan mereka, bukan jurnal mengajar mapel harian.</p>
+    <p class="muted" style="margin:0 0 14px">Catat pendampingan murid binaan Anda, maksimal 20 murid, sesuai empat tugas guru wali. Untuk deskripsi rapor satu kelas, pakai menu Wali Kelas (nyalakan di Setting).</p>
+
+    <!-- EMPAT TUGAS GURU WALI (diisi scripts-guruwali.html) -->
+    <div id="gwTugas" class="gw-tugas"></div>
 
     <!-- 1. INFO GURU WALI -->
     <div class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #0f6b56;margin-bottom:18px">
@@ -1078,8 +1100,14 @@
       </div>
     </details>
 
+    <!-- 2b. REKAP PER MURID (diisi scripts-guruwali.html) -->
+    <details class="card" style="margin-bottom:18px" data-remember="waliRekapMurid" open>
+      <summary style="cursor:pointer;font-weight:700;font-size:15px">📊 Rekap Pendampingan per Murid</summary>
+      <div id="gwRekapIsi" style="margin-top:12px"></div>
+    </details>
+
     <!-- 3. FORM INPUT JURNAL -->
-    <div class="card" style="margin-bottom:18px">
+    <div class="card" id="gwForm" style="margin-bottom:18px">
       <h4 style="margin-top:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
         📝 Form Input Jurnal Pendampingan
         <button type="button" onclick="salinJurnalWaliTerakhir_()" style="font-size:12px;padding:6px 12px;border-radius:8px;background:var(--b-eef6f3,#eef6f3);color:var(--t-0f5b4a,#0f5b4a);box-shadow:none;font-weight:600">📋 Salin dari Entri Terakhir</button>
@@ -1128,16 +1156,18 @@
           <small class="helper">Disimpan sebagai: 09.00 - 09.20</small>
 
           <label>Fokus Pendampingan <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
-          <select id="gwFokus">
-            <option value="Akademik">Akademik</option>
-            <option value="Non Akademik">Non Akademik</option>
-          </select>
+          <select id="gwFokus" onchange="gwGantiFokus_()"></select>
+          <small class="helper" id="gwFokusKet"></small>
+
+          <label id="gwPihakLabel">Pihak yang dilibatkan (opsional)</label>
+          <div id="gwPihak" class="gw-pihak" role="group" aria-labelledby="gwPihakLabel"></div>
         </div>
         <!-- KANAN -->
         <div class="setting-col">
           <label>Topik Pendampingan <span style="color:var(--t-b93a31,#b93a31)">*</span></label>
-          <input type="text" id="gwTopik"
-                 placeholder="Masukkan topik pendampingan">
+          <input type="text" id="gwTopik" list="gwTopikSaran" autocomplete="off"
+                 placeholder="Pilih saran atau ketik sendiri">
+          <datalist id="gwTopikSaran"></datalist>
 
           <label>Catatan</label>
           <textarea id="gwCatatan"
@@ -1206,12 +1236,7 @@
         <div>
           <label style="font-size:11px;color:var(--t-566761,#566761);display:block;margin-bottom:2px">Fokus</label>
           <select id="gwFilterFokus" style="font-size:13px" onchange="renderRiwayatGuruWali()">
-            <option value="">-- Semua --</option>
-            <option>Akademik</option>
-            <option>Sosial-Emosional</option>
-            <option>Kehadiran</option>
-            <option>Karir</option>
-            <option>Lainnya</option>
+            <option value="">Semua</option>
           </select>
         </div>
         <button class="ghost" onclick="gwResetFilter_()" style="font-size:12px;align-self:flex-end">✕ Reset</button>
@@ -1612,6 +1637,13 @@
 <div id="jadwalList"></div>
 <div id="listJadwalSetting"></div>
 </details>
+</div>
+
+<div class="card setting-guru-only" style="margin-top:16px">
+  <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:0">
+    <input type="checkbox" id="setWaliKelas" onchange="simpanWaliKelas_(this)" style="width:18px;height:18px;margin:2px 0 0;flex:none">
+    <span>Saya wali kelas<br><span class="muted" style="font-weight:400;font-size:12.5px">Menampilkan menu Wali Kelas untuk menyusun deskripsi rapor siswa dari kata kunci dan mencatat ekstrakurikulernya. Kalau dimatikan, isinya tetap tersimpan.</span></span>
+  </label>
 </div>
 
 <!-- ===== KALENDER HARI TIDAK EFEKTIF BELAJAR (menu Setting) =====

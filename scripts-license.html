@@ -67,7 +67,7 @@ function bootApp(){
     // Sekolah / Rekap Guru Wali. querySelectorAll karena beberapa tab
     // punya lebih dari satu tombol navigasi (sidebar utama, menu lama,
     // quick-nav helper).
-    ['dashboard','jurnalku','modulAjar','inputNilai','riwayat','rekap','jurnalGuruWali'].forEach(function(id){
+    ['dashboard','jurnalku','modulAjar','inputNilai','riwayat','rekap','jurnalGuruWali','catatanWaliKelas'].forEach(function(id){
       document.querySelectorAll('[data-tab="' + id + '"]')
         .forEach(function(el){ el.style.setProperty('display','none','important'); });
     });

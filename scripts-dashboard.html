@@ -1060,6 +1060,7 @@ async function simpanJurnalWali(){
     waktu_selesai     : selesai,
     fokus_pendampingan: fokus,
     topik_pendampingan: topik,
+    pihak             : gwBacaPihak_(),
     catatan           : catatan  || '-',
     tindak_lanjut     : tindak   || '-',
     fotos             : fotos,
@@ -1110,8 +1111,7 @@ function resetFormGuruWali(){
       const el = document.getElementById(id);
       if(el) el.value = '';
     });
-  const fokus = document.getElementById('gwFokus');
-  if(fokus) fokus.selectedIndex = 0;
+  gwIsiFokus_(''); gwIsiPihak_('');
   // reset pilihan siswa binaan
   document.querySelectorAll('.gwSiswaCk:checked').forEach(el => { el.checked = false; });
   if(typeof _gwUpdateSiswaCounter_ === 'function') _gwUpdateSiswaCounter_();
@@ -1177,8 +1177,7 @@ function editJurnalWali_(id){
   if(mulaiEl)   mulaiEl.value   = (waktuParts[0] || '').trim().replace('.', ':');
   if(selesaiEl) selesaiEl.value = (waktuParts[1] || '').trim().replace('.', ':');
 
-  const fokusEl = document.getElementById('gwFokus');
-  if(fokusEl) fokusEl.value = x.fokus_pendampingan || '';
+  gwIsiFokus_(x.fokus_pendampingan); gwIsiPihak_(x.pihak);
   const topikEl = document.getElementById('gwTopik');
   if(topikEl) topikEl.value = x.topik_pendampingan || '';
   const catatanEl = document.getElementById('gwCatatan');
@@ -1231,8 +1230,7 @@ function duplikatJurnalWali_(id){
     tglEl.value = new Date().toISOString().slice(0,10);
     if(typeof autoFillHariWali === 'function') autoFillHariWali(tglEl.value);
   }
-  const fokusEl = document.getElementById('gwFokus');
-  if(fokusEl) fokusEl.value = x.fokus_pendampingan || '';
+  gwIsiFokus_(x.fokus_pendampingan); gwIsiPihak_(x.pihak);
   const topikEl = document.getElementById('gwTopik');
   if(topikEl) topikEl.value = x.topik_pendampingan || '';
   const catatanEl = document.getElementById('gwCatatan');
@@ -1431,7 +1429,7 @@ function _bukaJendelaCetakJurnalWali_(rows, dari, sampai, kertas){
       <td style="white-space:nowrap">${esc(r.tanggal)}</td>
       <td style="text-align:center;white-space:nowrap">${esc(r.waktu)}</td>
       <td>${esc(siswaHtml)}</td>
-      <td style="text-align:center">${esc(r.fokus_pendampingan)}</td>
+      <td style="text-align:center">${esc(r.fokus_pendampingan)}${r.pihak ? '<br>Bersama: ' + esc(r.pihak) : ''}</td>
       <td>${esc(r.topik_pendampingan)}</td>
       <td>${esc(r.catatan)}</td>
       <td>${esc(r.tindak_lanjut)}</td>
@@ -1528,6 +1526,7 @@ function loadSiswaBinaan(page){
       // success handler ini, yang sudah terbukti selalu jalan (tabel di
       // bawah selalu berhasil terisi).
       if(p === 1){
+        _gwSiswaBinaanList_ = data; gwRekap_();
         var ckBox = document.getElementById('gwSiswaBinaanCkList');
         if(ckBox){
           if(!data.length){

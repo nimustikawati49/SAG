@@ -743,7 +743,7 @@ function getRekapGuruWaliDetail(email) {
     if (activeTahun && rowTahun && rowTahun !== activeTahun) continue;
 
     var tgl = data[i][1] ? new Date(data[i][1]) : null;
-    var tglFmt = tgl ? Utilities.formatDate(tgl, tz, 'dd MMMM yyyy') : '-';
+    var tglFmt = tgl ? _tanggalIndo_(tgl, tz) : '-';
     var hariStr = String(data[i][2] || '');
 
     result.push({

@@ -58,8 +58,41 @@
     var b = document.getElementById('sbCollapseBtn'); if(!b) return;
     b.title = on ? 'Lepas kunci menu' : 'Kunci menu'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on); b.innerHTML = ikon('pinned');
   }
-  window.tmKunciMenu_ = function(){ var on = !document.body.classList.contains('sb-pin'); setKunci(on); localStorage.setItem('sbKunci', on ? '1' : '0'); };
-  // Saat menu menyempit hanya ikon yang tampak: tooltip bawaan untuk layar sentuh/pembaca layar.
+  // Kunci penyimpanan baru: semua orang mulai dengan menu yang bersembunyi sendiri
+  window.tmKunciMenu_ = function(){ var on = !document.body.classList.contains('sb-pin'); setKunci(on); localStorage.setItem('sbKunci2', on ? '1' : '0'); };
+
+  /* Menu bersembunyi di tepi kiri; submenu terbuka saat disorot dan menutup sendiri */
+  (function(){
+    var sb = document.getElementById('appSidebar'), tepi = document.createElement('div'), waktu = 0, tunda = 0, sejak = 0;
+    var hd = function(g){ return g.querySelector('.sb-group-hd'); }, grup = [].slice.call(sb.querySelectorAll('.sb-group'));
+    tepi.id = 'sbTepi'; tepi.innerHTML = '<button type="button" aria-label="Buka menu" title="Buka menu">' + ikon('right') + '</button>'; sb.before(tepi);
+    function atur(g, buka){ g.classList.toggle('sb-open', buka); hd(g).setAttribute('aria-expanded', buka); }
+    function rapikan(){ grup.forEach(function(g){ atur(g, !!g.querySelector('.sb-active')); }); }   // hanya submenu halaman yang sedang dibuka
+    function buka(){ clearTimeout(waktu); if(!sb.classList.contains('sb-buka')){ rapikan(); sb.classList.add('sb-buka'); sejak = Date.now(); } }
+    function tutup(jeda){ clearTimeout(waktu); clearTimeout(tunda); waktu = setTimeout(function(){
+      if(sb.querySelector(':focus-visible')) return;
+      sb.classList.remove('sb-buka'); rapikan(); }, jeda); }
+    tepi.onpointerenter = function(e){ if(e.pointerType !== 'touch') buka(); };
+    tepi.firstChild.onclick = buka;
+    sb.addEventListener('pointerenter', buka);
+    sb.addEventListener('pointerleave', function(e){ if(e.pointerType !== 'touch') tutup(380); });
+    sb.addEventListener('focusin', function(e){ if(e.target.matches(':focus-visible')) buka(); });
+    sb.addEventListener('focusout', function(e){ if(!sb.contains(e.relatedTarget) && !sb.matches(':hover')) tutup(120); });
+    document.addEventListener('pointerdown', function(e){ if(sb.classList.contains('sb-buka') && !sb.contains(e.target) && !tepi.contains(e.target)) tutup(0); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && sb.classList.contains('sb-buka')){ if(sb.contains(document.activeElement)) document.activeElement.blur(); tutup(0); } });
+    grup.forEach(function(g){
+      g.addEventListener('pointerenter', function(e){
+        clearTimeout(tunda); if(e.pointerType === 'touch' || g.classList.contains('sb-open') || Date.now() - sejak < 400) return;   // menu baru saja terbuka: jangan langsung membuka submenu
+        tunda = setTimeout(function(){ atur(g, true); g._auto = Date.now(); }, 160);
+      });
+      g.addEventListener('pointerleave', function(){ clearTimeout(tunda); });
+      // Klik tepat setelah submenu terbuka sendiri tidak boleh langsung menutupnya lagi
+      hd(g).addEventListener('click', function(e){ clearTimeout(tunda); if(g._auto && Date.now() - g._auto < 700) return e.stopImmediatePropagation(); if(innerWidth < 768) grup.forEach(function(x){ if(x !== g) atur(x, false); }); }, true);
+    });
+    // Di HP menu dibuka lewat tombol; submenu yang dulu terbuka tidak dipulihkan lagi
+    localStorage.removeItem('sbOpenGroups');
+    var geser = window.toggleSidebar_; window.toggleSidebar_ = function(){ if(!sb.classList.contains('sb-open')) rapikan(); geser(); };
+  })();
   document.querySelectorAll('#appSidebar [data-tooltip]').forEach(function(b){ b.setAttribute('aria-label', b.dataset.tooltip); });
 
   /* ---------- 3. Bilah atas & navigasi bawah sembunyi saat gulir turun ---------- */
@@ -145,7 +178,7 @@
   function tabel(){ antre = 0; document.querySelectorAll('.tab table').forEach(function(t){ if(t._tm) t._saring(); else if(t.offsetParent) alat(t); }); }
 
   /* ---------- 7. Pantau isi yang dirender belakangan ---------- */
-  setKunci(localStorage.getItem('sbKunci') === '1');
+  setKunci(localStorage.getItem('sbKunci2') === '1');
   sapu(document.body); sapaan();
   new MutationObserver(function(m){
     var ada = false;

@@ -1,0 +1,394 @@
+<script>
+/* =========================================================
+   WALI KELAS — kata kunci per siswa disusun menjadi deskripsi rapor.
+   Tersimpan sendiri. Kalimat yang sudah diubah guru tidak ditimpa.
+   ========================================================= */
+/* ---------- Alat bantu ---------- */
+/** Panggil fungsi server sebagai Promise */
+function server_(nama) {
+  var isi = [].slice.call(arguments, 1);
+  return new Promise(function(beres, gagal) {
+    var r = google.script.run.withSuccessHandler(beres).withFailureHandler(gagal);
+    r[nama].apply(r, isi);
+  });
+}
+/**
+ * Antrean simpan otomatis: perubahan dikumpulkan 1,5 detik lalu dikirim sekaligus.
+ * kirim(d, daftar) harus mengembalikan Promise; d = data halaman saat perubahan dibuat.
+ */
+function antreanSimpan_(idStatus, kirim) {
+  var antre = {}, waktu = 0, jalan = null, status = document.getElementById(idStatus);
+  /** Promise berisi true kalau tidak ada lagi yang tertinggal */
+  function simpan() {
+    clearTimeout(waktu);
+    if (jalan) return jalan.then(function(ok) { return ok ? simpan() : false; });
+    var kunci = Object.keys(antre);
+    if (!kunci.length) return Promise.resolve(true);
+    var kiriman = kunci.map(function(k) { return antre[k]; });
+    antre = {};
+    status.textContent = 'Menyimpan…';
+    return (jalan = kirim(kiriman[0].d, kiriman.map(function(x) { return x.s; })).then(function() {
+      jalan = null;
+      if (!Object.keys(antre).length) status.textContent = 'Tersimpan pukul ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      return true;
+    }, function(e) {
+      jalan = null;
+      // Kembalikan ke antrean, kecuali yang sudah diubah lagi sejak dikirim
+      kunci.forEach(function(k, n) { if (!antre[k]) antre[k] = kiriman[n]; });
+      status.innerHTML = 'Gagal menyimpan. <button type="button" class="tautan">Coba lagi</button>';
+      status.querySelector('button').onclick = simpan;
+      pesanGagal_(e);
+      return false;
+    }));
+  }
+  window.addEventListener('beforeunload', function(e) { if (jalan || Object.keys(antre).length) e.preventDefault(); });
+  return {
+    simpan: simpan,
+    tandai: function(kunci, d, s) {
+      antre[kunci] = { d: d, s: s };
+      status.textContent = 'Belum tersimpan…';
+      clearTimeout(waktu); waktu = setTimeout(simpan, 1500);
+    }
+  };
+}
+function pesanGagal_(err) { showToast(_escSetting_((err && err.message) || err), 'error', 9000); }
+
+function kosong_(teks, tombol, aksi) {
+  return '<div class="tm-kosong"><p>' + teks + '</p>' + (tombol ? '<button type="button" onclick="' + aksi + '">' + tombol + '</button>' : '') + '</div>';
+}
+function bukaSetting_() { sbGo_('setting', function() { loadSettingForm(); }); }
+
+/** Menu Wali Kelas hanya tampil kalau dinyalakan guru di Setting */
+function tampilMenuWaliKelas_(aktif) {
+  window.SAG_WALI_KELAS = aktif;
+  document.getElementById('menuWaliKelas').style.display = aktif ? '' : 'none';
+  document.getElementById('setWaliKelas').checked = !!aktif;
+}
+function simpanWaliKelas_(cb) {
+  cb.disabled = true;
+  server_('aturWaliKelas', cb.checked).then(function(aktif) {
+    tampilMenuWaliKelas_(aktif);
+    showToast('Menu Wali Kelas ' + (aktif ? 'ditampilkan' : 'disembunyikan'), 'success');
+  }).catch(function(e) { cb.checked = !cb.checked; pesanGagal_(e); }).then(function() { cb.disabled = false; });
+}
+
+var KUNCI_CEPAT_ = {
+  Belajar: ['rajin', 'pemahaman tinggi', 'cepat paham', 'aktif', 'teliti', 'mandiri', 'tekun', 'kreatif', 'berpikir kritis', 'rasa ingin tahu tinggi', 'semangat belajar tinggi', 'berani bertanya', 'suka membaca', 'rajin tugas', 'nilai meningkat'],
+  Sikap: ['disiplin', 'sopan', 'jujur', 'tanggung jawab', 'percaya diri', 'sabar', 'rendah hati', 'taat ibadah', 'taat aturan', 'rapi', 'menjaga kebersihan', 'tepat waktu', 'hadir penuh'],
+  Sosial: ['mudah bergaul', 'kerja sama', 'peduli', 'suka membantu', 'ramah', 'kepemimpinan', 'gotong royong', 'toleransi', 'menghargai pendapat', 'santun berbicara', 'disukai teman'],
+  Prestasi: ['juara kelas', 'peringkat 10 besar', 'nilai tertinggi', 'siswa teladan', 'juara tingkat sekolah', 'juara tingkat kecamatan', 'juara tingkat kabupaten', 'juara tingkat provinsi', 'juara tingkat nasional', 'mengikuti lomba', 'mewakili sekolah', 'ketua kelas', 'pengurus kelas', 'pengurus OSIS', 'petugas upacara'],
+  Bakat: ['olahraga', 'seni', 'musik', 'menyanyi', 'menari', 'menggambar', 'menulis', 'berbicara di depan umum', 'komputer', 'bahasa Inggris', 'matematika', 'sains'],
+  'Perlu ditingkatkan': ['kurang fokus', 'kurang disiplin', 'kurang aktif', 'kurang teliti', 'kurang mandiri', 'kurang percaya diri', 'kurang motivasi', 'pemahaman kurang', 'nilai turun', 'sulit bergaul', 'pemalu', 'mudah menyerah', 'mudah marah', 'tugas belum lengkap', 'kurang membaca', 'suka mengobrol', 'main hp', 'kurang rapi', 'sering terlambat', 'sering izin', 'sering sakit', 'sering alpa']
+};
+// Menyambung setelah "siswa yang ..."
+var FRASA_BAIK_ = {
+  'rajin': 'rajin belajar', 'aktif': 'aktif di kelas', 'peduli': 'peduli kepada teman', 'tanggung jawab': 'bertanggung jawab', 'kerja sama': 'mampu bekerja sama dengan teman', 'kerjasama': 'mampu bekerja sama dengan teman',
+  'gotong royong': 'senang bergotong royong', 'kepemimpinan': 'mampu memimpin teman-temannya', 'pemimpin': 'mampu memimpin teman-temannya', 'taat ibadah': 'taat beribadah', 'religius': 'taat beribadah', 'ibadah': 'taat beribadah',
+  'pintar': 'cepat memahami pelajaran', 'pandai': 'cepat memahami pelajaran', 'cerdas': 'cepat memahami pelajaran', 'suka membantu': 'suka menolong teman', 'suka menolong': 'suka menolong teman',
+  'ramah': 'ramah kepada teman dan guru', 'mudah bergaul': 'mudah bergaul dengan teman', 'pandai bergaul': 'mudah bergaul dengan teman', 'mudah berteman': 'mudah bergaul dengan teman', 'cepat paham': 'cepat memahami pelajaran', 'mudah paham': 'cepat memahami pelajaran', 'cepat mengerti': 'cepat memahami pelajaran',
+  'hadir penuh': 'selalu hadir di sekolah', 'rajin masuk': 'selalu hadir di sekolah', 'rajin tugas': 'rajin mengumpulkan tugas', 'olahraga': 'menonjol di bidang olahraga', 'seni': 'menonjol di bidang seni', 'musik': 'menonjol di bidang musik',
+  'pramuka': 'aktif di kegiatan pramuka', 'osis': 'aktif di kegiatan OSIS', 'pmr': 'aktif di kegiatan PMR', 'paskibra': 'aktif di kegiatan paskibra', 'prestasi': 'berprestasi', 'percaya diri': 'percaya diri',
+  'berpikir kritis': 'mampu berpikir kritis', 'kritis': 'mampu berpikir kritis', 'suka membaca': 'gemar membaca', 'semangat': 'bersemangat dalam belajar', 'nilai meningkat': 'menunjukkan peningkatan nilai', 'nilai naik': 'menunjukkan peningkatan nilai',
+  'taat aturan': 'menaati tata tertib sekolah', 'tertib': 'menaati tata tertib sekolah', 'rapi': 'selalu berpenampilan rapi', 'menjaga kebersihan': 'menjaga kebersihan lingkungan sekolah', 'tepat waktu': 'selalu datang tepat waktu',
+  'toleransi': 'menghargai perbedaan', 'menghargai pendapat': 'menghargai pendapat orang lain', 'santun berbicara': 'santun dalam berbicara', 'disukai teman': 'disenangi teman-temannya',
+  'menyanyi': 'berbakat menyanyi', 'menari': 'berbakat menari', 'menggambar': 'berbakat menggambar', 'menulis': 'berbakat menulis', 'berbicara di depan umum': 'terampil berbicara di depan umum', 'komputer': 'terampil menggunakan komputer',
+  'bahasa inggris': 'menonjol dalam bahasa Inggris', 'matematika': 'menonjol dalam matematika', 'sains': 'menonjol di bidang sains'
+};
+// Kalimat tersendiri setelah "Ananda juga ..."
+var FRASA_PRESTASI_ = {
+  'peringkat 10 besar': 'masuk peringkat 10 besar di kelas', '10 besar': 'masuk peringkat 10 besar di kelas', 'nilai tertinggi': 'meraih nilai tertinggi di kelas', 'siswa teladan': 'terpilih sebagai siswa teladan', 'juara umum': 'meraih juara umum di sekolah',
+  'juara tingkat sekolah': 'meraih juara lomba tingkat sekolah', 'juara tingkat kecamatan': 'meraih juara lomba tingkat kecamatan', 'juara tingkat kabupaten': 'meraih juara lomba tingkat kabupaten', 'juara tingkat provinsi': 'meraih juara lomba tingkat provinsi', 'juara tingkat nasional': 'meraih juara lomba tingkat nasional',
+  'mewakili sekolah': 'mewakili sekolah dalam perlombaan', 'petugas upacara': 'dipercaya menjadi petugas upacara'
+};
+// Menyambung setelah "perlu ..."
+var FRASA_PERLU_ = {
+  'malas': 'lebih rajin belajar', 'terlambat': 'datang ke sekolah tepat waktu', 'telat': 'datang ke sekolah tepat waktu', 'alpa': 'lebih rajin hadir di sekolah', 'bolos': 'lebih rajin hadir di sekolah', 'membolos': 'lebih rajin hadir di sekolah', 'jarang masuk': 'lebih rajin hadir di sekolah', 'tidak masuk': 'lebih rajin hadir di sekolah',
+  'ribut': 'lebih tenang saat pelajaran', 'ramai': 'lebih tenang saat pelajaran', 'gaduh': 'lebih tenang saat pelajaran', 'mengobrol': 'lebih tenang saat pelajaran', 'ngobrol': 'lebih tenang saat pelajaran', 'bercanda': 'lebih serius saat pelajaran',
+  'pendiam': 'lebih berani menyampaikan pendapat', 'pemalu': 'lebih berani menyampaikan pendapat', 'tugas': 'mengumpulkan tugas tepat waktu', 'tugas belum lengkap': 'melengkapi dan mengumpulkan tugas tepat waktu', 'jarang mengumpulkan tugas': 'mengumpulkan tugas tepat waktu', 'tidak mengumpulkan tugas': 'mengumpulkan tugas tepat waktu',
+  'main hp': 'mengurangi penggunaan ponsel', 'hp': 'mengurangi penggunaan ponsel', 'mengantuk': 'mengatur waktu istirahat', 'ceroboh': 'lebih teliti', 'nakal': 'memperbaiki sikap di sekolah', 'nilai turun': 'lebih sering mengulang pelajaran di rumah', 'nilai rendah': 'lebih sering mengulang pelajaran di rumah', 'remedial': 'lebih sering mengulang pelajaran di rumah',
+  'mudah marah': 'lebih mampu mengendalikan emosi', 'cepat marah': 'lebih mampu mengendalikan emosi', 'emosional': 'lebih mampu mengendalikan emosi', 'mudah tersinggung': 'lebih mampu mengendalikan emosi', 'mudah menangis': 'lebih mampu mengendalikan emosi', 'mudah menyerah': 'lebih gigih dan tidak mudah menyerah', 'cepat menyerah': 'lebih gigih dan tidak mudah menyerah', 'mudah bosan': 'menjaga semangat belajar', 'cepat bosan': 'menjaga semangat belajar', 'mudah terpengaruh': 'lebih teguh pada pendirian',
+  'sulit bergaul': 'lebih berani bergaul dengan teman', 'susah bergaul': 'lebih berani bergaul dengan teman', 'kurang bergaul': 'lebih berani bergaul dengan teman', 'penyendiri': 'lebih berani bergaul dengan teman', 'lambat paham': 'lebih sering mengulang pelajaran di rumah', 'sulit paham': 'lebih sering mengulang pelajaran di rumah', 'kurang paham': 'lebih sering mengulang pelajaran di rumah', 'lambat belajar': 'lebih sering mengulang pelajaran di rumah',
+  'kurang fokus': 'lebih fokus saat pelajaran', 'kurang motivasi': 'meningkatkan motivasi belajar', 'kurang semangat': 'meningkatkan semangat belajar', 'kurang membaca': 'memperbanyak kegiatan membaca', 'kurang rapi': 'lebih menjaga kerapian', 'izin': 'lebih rajin hadir di sekolah', 'sakit': 'lebih menjaga kesehatan', 'kurang aktif': 'lebih aktif di kelas'
+};
+
+/** Satu kata kunci → {baik: frasa}, {perlu: frasa}, atau {prestasi: frasa} */
+function frasaKunci_(kata) {
+  var k = kata.toLowerCase(), punya = function(o, x) { return Object.prototype.hasOwnProperty.call(o, x); }, m;
+  if (/^(kurang|belum|tidak|jarang|sulit|susah|perlu|sering|suka|agak|masih|kadang|mudah|cepat|pemahaman|juara|peringkat|ranking|rangking|medali|lomba|olimpiade|ketua|wakil|pengurus|anggota|peserta|finalis|mewakili|mengikuti|meraih|lolos|masuk)$/.test(k)) return {};   // belum selesai diketik
+  if (punya(FRASA_BAIK_, k)) return { baik: FRASA_BAIK_[k] };
+  if (punya(FRASA_PRESTASI_, k)) return { prestasi: FRASA_PRESTASI_[k] };
+  if (punya(FRASA_PERLU_, k)) return { perlu: FRASA_PERLU_[k] };
+  if ((m = k.match(/^(?:sering|suka|agak|masih|kadang)\s+(.+)$/))) {
+    if (punya(FRASA_PERLU_, m[1])) return { perlu: FRASA_PERLU_[m[1]] };
+    if (/^(tidur|main|bermain|berkelahi|mengganggu|mencontek|menyontek|nyontek|berbohong|marah|absen|lupa|melamun|keluar)/.test(m[1])) return { perlu: 'mengurangi kebiasaan ' + kata.slice(kata.length - m[1].length) };
+    if (/^(kurang|belum|tidak|jarang)\s/.test(m[1])) return frasaKunci_(kata.slice(kata.length - m[1].length));
+  }
+  // "pemahaman tinggi" → "memiliki pemahaman yang tinggi"; "pemahaman kurang" → perlu ditingkatkan
+  if ((m = k.match(/^((?:daya|minat|semangat|motivasi|kemampuan|rasa|pemahaman|kreativitas|konsentrasi|empati|sosialisasi|komunikasi|nalar|literasi|numerasi)(?: [a-z]+)*?)\s+(?:yang\s+)?((?:sangat |cukup |masih |sudah )?)(tinggi|baik|bagus|kuat|luas|besar|rendah|kurang|lemah|buruk)$/))) {
+    var hal = /^(sosialisasi|komunikasi)$/.test(m[1]) ? 'kemampuan ' + m[1] : m[1];
+    return /^(rendah|kurang|lemah|buruk)$/.test(m[3]) ? { perlu: 'meningkatkan ' + hal } : { baik: 'memiliki ' + hal + ' yang ' + m[2].replace(/^(masih|sudah) /, '') + (m[3] === 'bagus' ? 'baik' : m[3]) };
+  }
+  if ((m = k.match(/^(?:sulit|susah)\s+(.+)$/))) return { perlu: 'lebih banyak berlatih ' + kata.slice(kata.length - m[1].length) };
+  if ((m = k.match(/^perlu\s+(.+)$/))) return { perlu: kata.slice(kata.length - m[1].length) };
+  if ((m = k.match(/^(kurang|belum|tidak|jarang)\s+(.+)$/))) {
+    var sisa = kata.slice(kata.length - m[2].length);
+    return { perlu: (/^(me|ber)[a-z]{3}/.test(m[2]) ? 'lebih rajin ' : 'lebih ') + sisa };
+  }
+  if (/^(juara|peringkat|rang?king|medali|piala|penghargaan)\s/.test(k)) return { prestasi: 'meraih ' + kata };
+  if (/^(lomba|olimpiade|osn|o2sn|fl[as]?[23]?s[23]?n)(\s|$)/.test(k)) return { prestasi: 'mengikuti ' + kata };
+  if (/^(ketua|wakil|sekretaris|bendahara|pengurus)\s/.test(k)) return { prestasi: 'dipercaya menjadi ' + kata };
+  if (/^(peserta|finalis)\s/.test(k)) return { prestasi: 'menjadi ' + kata };
+  if (/^(meraih|menjuarai|memenangkan|mewakili|lolos|terpilih|mengikuti (lomba|olimpiade|kejuaraan|turnamen))(\s|$)/.test(k)) return { prestasi: kata };
+  return { baik: kata };
+}
+
+function _gabungKata_(a) { return a.length < 2 ? a.join('') : a.length === 2 ? a.join(' dan ') : a.slice(0, -1).join(', ') + ', dan ' + a[a.length - 1]; }
+
+/** Nama yang ditulis HURUF BESAR semua dirapikan */
+function _namaRapi_(nama) {
+  nama = String(nama).trim();
+  return nama !== nama.toUpperCase() ? nama : nama.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, function(_, a, b) { return a + b.toUpperCase(); });
+}
+
+/** Kata kunci dipisah koma → catatan rapor. urut membuat kalimat antarsiswa tidak seragam. */
+function susunCatatanWali_(nama, kunci, urut) {
+  var baik = [], perlu = [], prestasi = [];
+  String(kunci || '').split(/[,;\n]+/).forEach(function(x) {
+    x = x.replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim(); if (!x) return;
+    var f = frasaKunci_(x), ke = f.baik ? baik : f.prestasi ? prestasi : perlu, isi = f.baik || f.prestasi || f.perlu;
+    if (isi && ke.indexOf(isi) < 0) ke.push(isi);
+  });
+  if (!baik.length && !perlu.length && !prestasi.length) return '';
+  var n = 'Ananda ' + _namaRapi_(nama), u = (urut || 0) % 3, t = '';
+  if (baik.length) t = [n + ' adalah siswa yang ', 'Selama semester ini, ' + n + ' menjadi siswa yang ', 'Semester ini, ' + n + ' dikenal sebagai siswa yang '][u] + _gabungKata_(baik) + '. ';
+  if (prestasi.length) t += (baik.length ? 'Ananda juga ' : ['Semester ini, ', 'Pada semester ini, ', 'Selama semester ini, '][u] + n + ' ') + _gabungKata_(prestasi) + '. ';
+  if (perlu.length) t += (t ? ['Ke depan, Ananda perlu ', 'Di sisi lain, Ananda masih perlu ', 'Selanjutnya, Ananda perlu '][u] : n + ' perlu ') + _gabungKata_(perlu) + '. ';
+  return t + (perlu.length ? ['Dukungan orang tua di rumah akan sangat membantu.', 'Tetap semangat belajar.', 'Pendampingan orang tua di rumah sangat berarti.'] : prestasi.length ? ['Pertahankan dan terus tingkatkan pencapaian ini.', 'Semoga pencapaian ini menjadi penyemangat belajar.', 'Teruslah berprestasi.'] : ['Pertahankan sikap baik ini.', 'Semoga semangat belajarnya terus terjaga.', 'Teruslah berkembang.'])[u];
+}
+
+/* ---------- Halaman ---------- */
+var PREDIKAT_EKSTRA_ = ['Sangat Baik', 'Baik', 'Cukup', 'Kurang'];
+var NAMA_EKSTRA_ = ['Pramuka', 'PMR', 'Paskibra', 'Futsal', 'Sepak Bola', 'Bola Voli', 'Bola Basket', 'Bulu Tangkis', 'Tenis Meja', 'Atletik', 'Renang', 'Catur', 'Pencak Silat', 'Karate', 'Taekwondo', 'Seni Tari', 'Seni Musik', 'Seni Lukis', 'Paduan Suara', 'Drumband', 'Teater', 'Jurnalistik', 'Karya Ilmiah Remaja', 'English Club', 'Komputer', 'Robotik', 'Keagamaan'];
+var MAKS_EKSTRA_ = 8;
+function ketEkstra_(nama, predikat) {
+  nama = String(nama || '').trim();
+  return !nama ? '' : ({ 'Sangat Baik': 'Sangat aktif dan terampil dalam kegiatan ', Baik: 'Aktif mengikuti kegiatan ', Cukup: 'Cukup aktif mengikuti kegiatan ', Kurang: 'Perlu lebih aktif mengikuti kegiatan ' })[predikat] + nama + '.';
+}
+function _pilihPredikat_(p) { return PREDIKAT_EKSTRA_.map(function(x) { return '<option' + (x === p ? ' selected' : '') + '>' + x + '</option>'; }).join(''); }
+
+var _cw = { data: null, aktif: null, grup: 'Belajar', massal: null };
+var _cwAntre = antreanSimpan_('cwStatus', function(d, isi) {
+  return server_('simpanCatatanWaliKelas', { tahun: d.tahun, semester: d.semester, kelas: d.kelas, baris: isi.map(function(s) { return { nis: s.nis, nama: s.nama, kunci: s.kunci, catatan: s.catatan, ekstra: s.ekstra }; }) });
+});
+
+function initCatatanWaliKelas(kelas) {
+  var isi = document.getElementById('cwIsi');
+  _cwAntre.simpan().then(function(beres) {
+    if (!beres) return;   // masih ada catatan yang gagal tersimpan: jangan ditimpa
+    isi.innerHTML = '<div class="skeleton" style="height:180px;border-radius:12px"></div>';
+    return server_('getCatatanWaliKelas', kelas || '').then(_cwGambar_);
+  }).catch(function(e) { isi.innerHTML = kosong_('Catatan gagal dimuat: ' + _escSetting_(e.message || e), 'Coba lagi', 'initCatatanWaliKelas()'); });
+}
+
+function _cwGambar_(d) {
+  _cw.data = d; _cw.aktif = null; _cw.massal = null;
+  var isi = document.getElementById('cwIsi'), pilih = document.getElementById('cwKelas');
+  pilih.innerHTML = '<option value="">Pilih kelas</option>' + d.daftarKelas.map(function(k) { return '<option' + (k === d.kelas ? ' selected' : '') + '>' + _escSetting_(k) + '</option>'; }).join('');
+  document.getElementById('cwPeriode').textContent = d.tahun ? 'Semester ' + d.semester + ' ' + d.tahun : '';
+  document.getElementById('cwSalin').hidden = !d.siswa.length;
+  document.getElementById('cwStatus').textContent = '';
+  if (!d.daftarKelas.length) { isi.innerHTML = kosong_('Belum ada kelas. Unggah dulu data siswa kelas perwalian Anda di Setting.', 'Buka Setting', 'bukaSetting_()'); return; }
+  if (!d.kelas) { isi.innerHTML = kosong_('Pilih kelas perwalian Anda di atas. Kalau belum ada di daftar, unggah dulu data siswanya di Setting.', 'Buka Setting', 'bukaSetting_()'); return; }
+  if (!d.siswa.length) { isi.innerHTML = kosong_('Belum ada siswa di kelas ' + _escSetting_(d.kelas) + '.', 'Buka Setting', 'bukaSetting_()'); return; }
+  isi.innerHTML = '<div class="cw-cepat"><p>Kata kunci cepat untuk <b id="cwUntuk"></b></p><div class="cw-grup" role="group" aria-label="Kelompok kata kunci">' + Object.keys(KUNCI_CEPAT_).map(function(g) {
+      return '<button type="button" class="tautan" data-g="' + g + '">' + g + '<span></span></button>';
+    }).join('') + '</div>' + Object.keys(KUNCI_CEPAT_).map(function(g) {
+      return '<div class="cw-kata" role="group" aria-label="' + g + '" data-grup="' + g + '" hidden>' + KUNCI_CEPAT_[g].map(function(k) { return '<button type="button" class="ghost" data-k="' + k + '" aria-pressed="false">' + k + '</button>'; }).join('') + '</div>';
+    }).join('') + '</div><div class="cw-massal" id="cwDaftarEkstra"></div><div class="cw-daftar">' + d.siswa.map(function(s, i) {
+      var id = 'cw' + i, nama = _escSetting_(s.nama);
+      return '<div class="cw-baris" data-i="' + i + '"><div class="cw-nama"><b>' + (i + 1) + '. ' + nama + '</b><button type="button" class="tautan" data-aksi="salin">Salin</button></div>' +
+        '<label>Kata kunci<input id="' + id + 'k" maxlength="500" autocomplete="off" value="' + _escSetting_(s.kunci) + '" placeholder="misal: rajin, mudah bergaul"></label>' +
+        '<label>Deskripsi rapor<textarea rows="3" maxlength="2000">' + _escSetting_(s.catatan) + '</textarea></label>' +
+        '<button type="button" class="tautan cw-ulang" data-aksi="ulang" hidden>Susun ulang dari kata kunci</button><div class="cw-ekstra"></div></div>';
+    }).join('') + '</div>';
+  d.siswa.forEach(function(s, i) { _cwCekUlang_(i); _cwGambarEkstra_(i); });
+  _cwGambarDaftar_();
+  _cwPilihGrup_(KUNCI_CEPAT_[_cw.grup] ? _cw.grup : 'Belajar'); _cwAktif_(0); _cwHitung_();
+}
+
+function _cwBaris_(i) { return document.querySelector('#cwIsi .cw-baris[data-i="' + i + '"]'); }
+function _cwOtomatis_(i) { var s = _cw.data.siswa[i]; return susunCatatanWali_(s.nama, s.kunci, i); }
+
+/* ---------- Ekstrakurikuler ---------- */
+function _cwGambarEkstra_(i) {
+  var a = _cw.data.siswa[i].ekstra;
+  _cwBaris_(i).querySelector('.cw-ekstra').innerHTML = a.map(function(e, n) {
+    return '<div class="cw-eks" data-n="' + n + '"><select data-e="nama" aria-label="Nama ekstrakurikuler">' + _cwPilihanEkstra_(e.nama) + '</select><select data-e="predikat" aria-label="Predikat">' + _pilihPredikat_(e.predikat) + '</select><input data-e="ket" maxlength="300" autocomplete="off" value="' + _escSetting_(e.ket) + '" placeholder="Keterangan" aria-label="Keterangan"><button type="button" class="tautan" data-aksi="hapusEkstra" aria-label="Hapus ' + _escSetting_(e.nama || 'ekstra ini') + '">Hapus</button></div>';
+  }).join('') + (a.length < MAKS_EKSTRA_ ? '<button type="button" class="tautan" data-aksi="tambahEkstra">+ Tambah ekstrakurikuler</button>' : '');
+}
+
+function _cwUbahEkstra_(i, el) {
+  var baris = el.closest('.cw-eks'), e = _cw.data.siswa[i].ekstra[+baris.dataset.n], otomatis = !e.ket || e.ket === ketEkstra_(e.nama, e.predikat);
+  e[el.dataset.e] = el.value;
+  // Keterangan ikut berubah selama belum ditulis sendiri oleh guru
+  if (el.dataset.e !== 'ket' && otomatis) baris.querySelector('[data-e=ket]').value = e.ket = ketEkstra_(e.nama, e.predikat);
+  _cwTandai_(i);
+}
+
+/* Daftar ekstra di sekolah: diisi sendiri oleh guru, lalu jadi pilihan di tiap siswa */
+function _cwGambarDaftar_(pesan) {
+  var a = _cw.data.daftarEkstra;
+  document.getElementById('cwDaftarEkstra').innerHTML = '<b>Daftar ekstrakurikuler</b><form id="cwEksForm"><input id="cwEksBaru" list="cwSaranEkstra" maxlength="60" autocomplete="off" placeholder="Nama ekstra baru" aria-label="Nama ekstrakurikuler baru"><button type="submit" class="ghost">Simpan</button></form>' +
+    '<datalist id="cwSaranEkstra">' + NAMA_EKSTRA_.map(function(x) { return '<option value="' + x + '">'; }).join('') + '</datalist>' +
+    (a.length ? '<ul>' + a.map(function(x, n) { var e = _escSetting_(x); return '<li><span>' + e + '</span><button type="button" class="tautan" data-aksi="massal" data-n="' + n + '" aria-label="Berikan ' + e + ' ke semua siswa">Beri ke semua</button><button type="button" class="tautan" data-aksi="hapusDaftar" data-n="' + n + '" aria-label="Hapus ' + e + ' dari daftar">Hapus</button></li>'; }).join('') + '</ul>' : '<p class="muted">Ketik nama ekstra di sekolah Anda lalu tekan Simpan. Setelah itu tinggal dipilih di tiap siswa.</p>') +
+    '<span id="cwMassalHasil" role="status">' + (pesan || '') + '</span>';
+}
+
+function _cwSimpanDaftar_(baru, pesan) {
+  var d = _cw.data, tombol = document.querySelectorAll('#cwDaftarEkstra button');
+  tombol.forEach(function(b) { b.disabled = true; });
+  return server_('simpanDaftarEkstra', baru).then(function(hasil) {
+    if (_cw.data !== d) { _cw.data.daftarEkstra = hasil; } else d.daftarEkstra = hasil;
+    _cwGambarDaftar_(pesan);
+    _cw.data.siswa.forEach(function(s, i) { _cwGambarEkstra_(i); });
+  }, function(e) { tombol.forEach(function(b) { b.disabled = false; }); pesanGagal_(e); });
+}
+
+function _cwTambahDaftar_() {
+  var el = document.getElementById('cwEksBaru'), nama = el.value.replace(/[|\s]+/g, ' ').trim(), a = _cw.data.daftarEkstra;
+  if (!nama) return el.focus();
+  if (a.some(function(x) { return x.toLowerCase() === nama.toLowerCase(); })) return showToast(nama + ' sudah ada di daftar', 'info');
+  _cwSimpanDaftar_(a.concat(nama), _escSetting_(nama) + ' tersimpan di daftar.').then(function() { document.getElementById('cwEksBaru').focus(); });
+}
+
+function _cwPilihanEkstra_(nama) {
+  var a = _cw.data.daftarEkstra.slice();
+  if (nama && a.indexOf(nama) < 0) a.push(nama);   // sudah dihapus dari daftar, tetapi masih dipakai siswa ini
+  return '<option value="">Pilih ekstra</option>' + a.map(function(x) { return '<option' + (x === nama ? ' selected' : '') + '>' + _escSetting_(x) + '</option>'; }).join('');
+}
+
+function _cwMassal_(nama) {
+  var p = 'Baik', hasil = document.getElementById('cwMassalHasil');
+  var aktif = _cw.aktif, baru = [], penuh = 0;
+  _cw.data.siswa.forEach(function(s, i) {
+    if (s.ekstra.some(function(e) { return e.nama.trim().toLowerCase() === nama.toLowerCase(); })) return;
+    if (s.ekstra.length >= MAKS_EKSTRA_) { penuh++; return; }
+    var e = { nama: nama, predikat: p, ket: ketEkstra_(nama, p) };
+    s.ekstra.push(e); baru.push([i, e]); _cwGambarEkstra_(i); _cwTandai_(i);
+  });
+  _cwAktif_(aktif); _cw.massal = baru.length ? baru : null;
+  hasil.innerHTML = baru.length ? _escSetting_(nama) + ' diberikan ke ' + baru.length + ' siswa dengan predikat Baik' + (penuh ? ', ' + penuh + ' siswa sudah penuh' : '') + '. <button type="button" class="tautan" data-aksi="batalMassal">Batalkan</button>' : 'Semua siswa sudah punya ' + _escSetting_(nama) + '.';
+}
+
+function _cwBatalMassal_() {
+  var aktif = _cw.aktif;
+  (_cw.massal || []).forEach(function(x) {
+    var a = _cw.data.siswa[x[0]].ekstra, n = a.indexOf(x[1]);
+    if (n > -1) { a.splice(n, 1); _cwGambarEkstra_(x[0]); _cwTandai_(x[0]); }
+  });
+  _cw.massal = null; _cwAktif_(aktif);
+  document.getElementById('cwMassalHasil').textContent = 'Dibatalkan.';
+}
+
+function _cwPilihGrup_(g) {
+  _cw.grup = g;
+  document.querySelectorAll('#cwIsi [data-g]').forEach(function(b) { b.setAttribute('aria-pressed', b.dataset.g === g); });
+  document.querySelectorAll('#cwIsi [data-grup]').forEach(function(b) { b.hidden = b.dataset.grup !== g; });
+}
+
+/** Tautan "Susun ulang" hanya muncul kalau kalimatnya sudah berbeda dari kata kuncinya */
+function _cwCekUlang_(i) {
+  var o = _cwOtomatis_(i), s = _cw.data.siswa[i];
+  _cwBaris_(i).querySelector('.cw-ulang').hidden = !o || o === s.catatan;
+}
+
+function _cwHitung_() {
+  var a = _cw.data.siswa, n = a.filter(function(s) { return s.catatan; }).length;
+  var x = a.filter(function(s) { return s.ekstra.some(function(e) { return e.nama.trim(); }); }).length;
+  document.getElementById('cwJumlah').textContent = 'Deskripsi ' + n + ' dari ' + a.length + ' siswa · Ekstra ' + x + ' siswa';
+}
+
+function _cwPecah_(teks) { return teks.split(',').map(function(x) { return x.trim(); }).filter(Boolean); }
+
+function _cwAktif_(i) {
+  _cw.aktif = i;
+  document.getElementById('cwUntuk').textContent = _cw.data.siswa[i].nama;
+  document.querySelectorAll('#cwIsi .cw-baris').forEach(function(b) { b.classList.toggle('aktif', +b.dataset.i === i); });
+  var punya = _cwPecah_(_cw.data.siswa[i].kunci.toLowerCase());
+  document.querySelectorAll('#cwIsi [data-k]').forEach(function(b) { b.setAttribute('aria-pressed', punya.indexOf(b.dataset.k.toLowerCase()) > -1); });
+  document.querySelectorAll('#cwIsi [data-g]').forEach(function(b) {
+    var n = KUNCI_CEPAT_[b.dataset.g].filter(function(k) { return punya.indexOf(k.toLowerCase()) > -1; }).length;
+    b.querySelector('span').textContent = n ? ' (' + n + ')' : '';
+  });
+}
+
+function _cwUbahKunci_(i, kunci, paksa) {
+  var s = _cw.data.siswa[i], teks = _cwBaris_(i).querySelector('textarea');
+  var ikut = paksa || !s.catatan || s.catatan === _cwOtomatis_(i);
+  s.kunci = kunci;
+  if (ikut) { s.catatan = _cwOtomatis_(i); teks.value = s.catatan; }
+  _cwTandai_(i);
+}
+
+function _cwTandai_(i) {
+  _cwAntre.tandai(i, _cw.data, _cw.data.siswa[i]);
+  _cwCekUlang_(i); _cwHitung_(); _cwAktif_(i);
+}
+
+/** Tabel berpemisah tab; kolom ekstra sebanyak yang dipakai siswa terbanyak */
+function tabelWali_(siswa) {
+  var bersih = function(t) { return String(t).replace(/\s+/g, ' ').trim(); };
+  var eks = siswa.map(function(s) { return s.ekstra.filter(function(e) { return e.nama.trim(); }); });
+  var lebar = Math.max.apply(null, [0].concat(eks.map(function(e) { return e.length; }))), judul = ['No', 'NIS', 'Nama', 'Deskripsi'];
+  for (var n = 1; n <= lebar; n++) judul.push('Ekstrakurikuler ' + n, 'Predikat ' + n, 'Keterangan ' + n);
+  return [judul].concat(siswa.map(function(s, i) {
+    var r = [i + 1, s.nis, bersih(s.nama), bersih(s.catatan)];
+    for (var n = 0; n < lebar; n++) { var e = eks[i][n]; r.push(e ? bersih(e.nama) : '', e ? e.predikat : '', e ? bersih(e.ket) : ''); }
+    return r;
+  })).map(function(r) { return r.join('\t'); }).join('\n');
+}
+
+function salinCatatanWali_() {
+  if (!_cw.data.siswa.some(function(s) { return s.catatan || s.ekstra.length; })) return showToast('Belum ada isian untuk disalin', 'warning');
+  _salinTeksTombol_(tabelWali_(_cw.data.siswa), 'cwSalin');
+}
+
+tampilMenuWaliKelas_(window.SAG_WALI_KELAS === true);
+(function() {
+  var isi = document.getElementById('cwIsi'), ke = function(e) { var b = e.target.closest('.cw-baris'); return b ? +b.dataset.i : -1; };
+  isi.addEventListener('focusin', function(e) { var i = ke(e); if (i > -1 && i !== _cw.aktif) _cwAktif_(i); });
+  isi.addEventListener('input', function(e) {
+    var i = ke(e); if (i < 0) return;
+    if (e.target.dataset.e) return _cwUbahEkstra_(i, e.target);
+    if (e.target.tagName === 'INPUT') return _cwUbahKunci_(i, e.target.value);
+    _cw.data.siswa[i].catatan = e.target.value; _cwTandai_(i);
+  });
+  isi.addEventListener('submit', function(e) { e.preventDefault(); _cwTambahDaftar_(); });
+  isi.addEventListener('click', function(e) {
+    var b = e.target.closest('button'), i = ke(e);
+    if (i > -1 && i !== _cw.aktif) _cwAktif_(i);
+    if (!b) return;
+    if (b.dataset.g) return _cwPilihGrup_(b.dataset.g);
+    if (b.dataset.k) {
+      var s = _cw.data.siswa[_cw.aktif], a = _cwPecah_(s.kunci), n = a.map(function(x) { return x.toLowerCase(); }).indexOf(b.dataset.k.toLowerCase());
+      if (n < 0) a.push(b.dataset.k); else a.splice(n, 1);
+      _cwBaris_(_cw.aktif).querySelector('input').value = a.join(', ');
+      return _cwUbahKunci_(_cw.aktif, a.join(', '));
+    }
+    if (b.dataset.aksi === 'massal') return _cwMassal_(_cw.data.daftarEkstra[+b.dataset.n]);
+    if (b.dataset.aksi === 'hapusDaftar') return _cwSimpanDaftar_(_cw.data.daftarEkstra.filter(function(x, n) { return n !== +b.dataset.n; }), 'Dihapus dari daftar. Isian siswa tidak berubah.');
+    if (b.dataset.aksi === 'batalMassal') return _cwBatalMassal_();
+    if (b.dataset.aksi === 'tambahEkstra') {
+      if (!_cw.data.daftarEkstra.length) { document.getElementById('cwEksBaru').focus(); return showToast('Simpan dulu nama ekstranya di Daftar ekstrakurikuler', 'info'); }
+      _cw.data.siswa[i].ekstra.push({ nama: '', predikat: 'Baik', ket: '' }); _cwGambarEkstra_(i);
+      return _cwBaris_(i).querySelector('.cw-eks:last-of-type [data-e=nama]').focus();
+    }
+    if (b.dataset.aksi === 'hapusEkstra') { _cw.data.siswa[i].ekstra.splice(+b.closest('.cw-eks').dataset.n, 1); _cwGambarEkstra_(i); return _cwTandai_(i); }
+    if (b.dataset.aksi === 'ulang') return _cwUbahKunci_(i, _cw.data.siswa[i].kunci, true);
+    if (b.dataset.aksi === 'salin') {
+      if (!_cw.data.siswa[i].catatan) return showToast('Deskripsi siswa ini masih kosong', 'warning');
+      b.id = 'cwSalin' + i; _salinTeksTombol_(_cw.data.siswa[i].catatan, b.id);
+    }
+  });
+})();
+</script>

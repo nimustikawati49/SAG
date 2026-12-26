@@ -17,6 +17,7 @@ function ensureSiswaBinaanSheet_(){
       'id','nama_siswa','nis','kelas',
       'guru_wali','tahun_masuk','status','tahun_pelajaran'
     ].concat(SISWA_BINAAN_OPTIONAL_COLS_));
+    sh.getRange(1, 1, sh.getMaxRows(), sh.getLastColumn()).setNumberFormat('@');
   } else {
     // Migrasi idempoten: tambahkan kolom yang belum ada di akhir sheet
     // (index kolom lama tidak berubah) — baik tahun_pelajaran (migrasi
@@ -62,7 +63,18 @@ function _siswaBinaanTahunColIdx_(sh){
 // mencatat pendampingan siswa binaan. Ditambahkan idempoten di akhir
 // sheet (index kolom lama tidak berubah), sama seperti migrasi
 // SISWA_BINAAN_OPTIONAL_COLS_ di atas.
-const JURNAL_GURU_WALI_SISWA_COLS_ = ['tipe', 'nis_siswa', 'nama_siswa'];
+const JURNAL_GURU_WALI_SISWA_COLS_ = ['tipe', 'nis_siswa', 'nama_siswa', 'pihak'];
+
+/** Isian teks tetap teks: NIS 0101 tidak menjadi 101, catatan berawalan "-" tidak menjadi rumus */
+function _teksJurnalWali_(sh) {
+  sh.getRange(1, 5, sh.getMaxRows(), 4).setNumberFormat('@');
+  sh.getRange(1, 13, sh.getMaxRows(), 4).setNumberFormat('@');
+}
+
+function _tanggalIndo_(tgl, tz) {
+  const p = Utilities.formatDate(tgl, tz, 'dd MM yyyy').split(' ');
+  return p[0] + ' ' + ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][p[1] - 1] + ' ' + p[2];
+}
 
 function ensureJurnalGuruWaliSheet_(){
   const ss = getSpreadsheet_();
@@ -75,6 +87,7 @@ function ensureJurnalGuruWaliSheet_(){
       'catatan','tindak_lanjut','dokumentasi',
       'guru_wali','nip','tahun_pelajaran'
     ].concat(JURNAL_GURU_WALI_SISWA_COLS_));
+    _teksJurnalWali_(sh);
   } else {
     let lastCol = sh.getLastColumn();
     let header = lastCol > 0
@@ -85,6 +98,7 @@ function ensureJurnalGuruWaliSheet_(){
         lastCol = sh.getLastColumn();
         sh.getRange(1, lastCol + 1).setValue(col);
         header.push(col);
+        if (col === 'pihak') _teksJurnalWali_(sh);
       }
     });
   }
@@ -220,7 +234,8 @@ function simpanJurnalGuruWali(data){
     setting.tahun_pelajaran || '',
     tipe,
     siswaList.map(function(s){ return s.nis; }).join(','),
-    siswaList.map(function(s){ return s.nama; }).join(', ')
+    siswaList.map(function(s){ return s.nama; }).join(', '),
+    String(data.pihak || '')
   ]);
 
   logAudit('SIMPAN_JURNAL_WALI', auth.email, data.topik_pendampingan);
@@ -324,6 +339,7 @@ function updateJurnalGuruWali(data){
     newRow[12] = tipe;
     newRow[13] = siswaList.map(function(s){ return s.nis; }).join(',');
     newRow[14] = siswaList.map(function(s){ return s.nama; }).join(', ');
+    newRow[15] = String(data.pihak || '');
 
     sh.getRange(i + 1, 1, 1, numCols).setValues([newRow]);
 
@@ -509,7 +525,7 @@ function getRiwayatJurnalGuruWali(){
     const tgl       = data[i][1] ? new Date(data[i][1]) : null;
     const isoTanggal= tgl ? Utilities.formatDate(tgl, tz, 'yyyy-MM-dd') : '';
     const hariStr   = String(data[i][2] || '');
-    const tglFmt    = tgl ? Utilities.formatDate(tgl, tz, 'dd MMMM yyyy') : '-';
+    const tglFmt    = tgl ? _tanggalIndo_(tgl, tz) : '-';
 
     result.push({
       id                : String(data[i][0]),
@@ -524,6 +540,7 @@ function getRiwayatJurnalGuruWali(){
       tipe              : String(data[i][12] || 'individu'),
       nis_siswa         : String(data[i][13] || ''),
       nama_siswa        : String(data[i][14] || ''),
+      pihak             : String(data[i][15] || ''),
       total_siswa_binaan: totalSiswaBinaan
     });
   }
@@ -589,7 +606,7 @@ function getJurnalGuruWaliUntukCetak(tglMulai, tglSampai){
     const row     = data[i];
     const tgl     = row[1] ? new Date(row[1]) : null;
     const hariStr = String(row[2] || '');
-    const tglFmt  = tgl ? Utilities.formatDate(tgl, tz, 'dd MMMM yyyy') : '-';
+    const tglFmt  = tgl ? _tanggalIndo_(tgl, tz) : '-';
     const dokumentasi = String(row[8] || '-');
     const fotoIds = (dokumentasi && dokumentasi !== '-')
       ? dokumentasi.split(',').map(function(u){
@@ -606,6 +623,7 @@ function getJurnalGuruWaliUntukCetak(tglMulai, tglSampai){
       tindak_lanjut     : String(row[7]  || '-'),
       tipe              : String(row[12] || 'individu'),
       nama_siswa        : String(row[14] || ''),
+      pihak             : String(row[15] || ''),
       total_siswa_binaan: totalSiswaBinaan,
       foto              : fotoIds
     };
@@ -740,21 +758,21 @@ function arsipJurnalGuruWali(){
       .setFontSize(13).setFontWeight('bold');
     sh2.getRange('A2').setValue(
       'Guru: '+(setting.nama_guru||email)+' | NIP: '+(setting.nip_guru||'-'));
-    sh2.getRange('A4:J4').setValues([[
+    sh2.getRange('A4:L4').setValues([[
       'No','Tanggal','Hari','Waktu','Fokus Pendampingan',
-      'Topik Pendampingan','Catatan','Tindak Lanjut','Dokumentasi','NIP'
+      'Topik Pendampingan','Catatan','Tindak Lanjut','Dokumentasi','NIP','Siswa','Pihak Dilibatkan'
     ]]).setFontWeight('bold').setBackground('#7c3aed').setFontColor('#fff');
     toArchive.forEach((item, i) => {
       const r   = item.row;
       const tgl = r[1] ? Utilities.formatDate(new Date(r[1]), tz, 'dd/MM/yyyy') : '-';
-      sh2.getRange(5+i, 1, 1, 10).setValues([[
+      sh2.getRange(5+i, 1, 1, 12).setValues([[
         i+1, tgl, r[2]||'-', r[3]||'-', r[4]||'-',
-        r[5]||'-', r[6]||'-', r[7]||'-', r[8]||'-', r[10]||'-'
+        r[5]||'-', r[6]||'-', r[7]||'-', r[8]||'-', r[10]||'-', r[14]||'-', r[15]||'-'
       ]]);
     });
     if(toArchive.length > 0){
-      sh2.getRange('A4:J'+(4+toArchive.length)).setBorder(true,true,true,true,true,true);
-      sh2.getRange('A5:J'+(4+toArchive.length)).setWrap(true).setVerticalAlignment('top');
+      sh2.getRange('A4:L'+(4+toArchive.length)).setBorder(true,true,true,true,true,true);
+      sh2.getRange('A5:L'+(4+toArchive.length)).setWrap(true).setVerticalAlignment('top');
     }
     SpreadsheetApp.flush();
 
@@ -932,7 +950,7 @@ function importSiswaBinaan(rows){
   });
 
   if (newRows.length) {
-    sh.getRange(sh.getLastRow() + 1, 1, newRows.length, numCols).setValues(newRows);
+    sh.getRange(sh.getLastRow() + 1, 1, newRows.length, numCols).setNumberFormat('@').setValues(newRows);
   }
 
   logAudit('IMPORT_SISWA_BINAAN', email, valid.length + ' siswa | tahun=' + tahunAktif);
@@ -1019,7 +1037,7 @@ function promoteSiswaBinaan(payload){
   }
 
   if (newRows.length) {
-    sh.getRange(sh.getLastRow() + 1, 1, newRows.length, numCols).setValues(newRows);
+    sh.getRange(sh.getLastRow() + 1, 1, newRows.length, numCols).setNumberFormat('@').setValues(newRows);
   }
 
   logAudit('PROMOSI_SISWA_BINAAN', email, fromTahun + ' -> ' + toTahun + ' | naik=' + processed + ' | lulus=' + lulus);

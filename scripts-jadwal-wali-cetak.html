@@ -35,6 +35,7 @@ function _gwLoadSiswaBinaanPicker_(){
       if(btn){ btn.disabled = false; btn.textContent = btnOrigText; }
       var data = (res && res.data) ? res.data : (Array.isArray(res) ? res : []);
       _gwSiswaBinaanList_ = data;
+      gwRekap_();
       _gwRenderSiswaBinaanCkList_();
     })
     .withFailureHandler(function(err){
@@ -109,11 +110,10 @@ function salinJurnalWaliTerakhir_(){
         else alert('Belum ada entri jurnal sebelumnya untuk disalin');
         return;
       }
-      const fokus = document.getElementById('gwFokus');
       const topik = document.getElementById('gwTopik');
       const catatan = document.getElementById('gwCatatan');
       const tindak = document.getElementById('gwTindakLanjut');
-      if(fokus) fokus.value = d.fokus_pendampingan || fokus.value;
+      if(d.fokus_pendampingan) gwIsiFokus_(d.fokus_pendampingan);
       if(topik) topik.value = d.topik_pendampingan || '';
       if(catatan) catatan.value = d.catatan && d.catatan !== '-' ? d.catatan : '';
       if(tindak) tindak.value = d.tindak_lanjut && d.tindak_lanjut !== '-' ? d.tindak_lanjut : '';
@@ -183,6 +183,7 @@ function gwSaveDraft_() {
       waktuSelesai : (document.getElementById('gwWaktuSelesai') || {}).value || '',
       fokus        : (document.getElementById('gwFokus')        || {}).value || '',
       topik        : (document.getElementById('gwTopik')        || {}).value || '',
+      pihak        : gwBacaPihak_(),
       catatan      : (document.getElementById('gwCatatan')      || {}).value || '',
       tindak       : (document.getElementById('gwTindakLanjut') || {}).value || '',
       savedAt      : new Date().toISOString()
@@ -198,12 +199,13 @@ function gwRestoreDraft_() {
     const draft = JSON.parse(raw);
     const map = {
       gwTanggal: draft.tanggal, gwWaktuMulai: draft.waktuMulai, gwWaktuSelesai: draft.waktuSelesai,
-      gwFokus: draft.fokus, gwTopik: draft.topik, gwCatatan: draft.catatan, gwTindakLanjut: draft.tindak
+      gwTopik: draft.topik, gwCatatan: draft.catatan, gwTindakLanjut: draft.tindak
     };
     Object.keys(map).forEach(function(id) {
       const el = document.getElementById(id);
       if (el && map[id]) el.value = map[id];
     });
+    gwIsiFokus_(draft.fokus); gwIsiPihak_(draft.pihak);
     if (draft.tanggal) autoFillHariWali(draft.tanggal);
     if (draft.topik && typeof showToast === 'function') showToast('💾 Draft jurnal wali dipulihkan', 'info', 2500);
   } catch(e) {}
@@ -298,6 +300,7 @@ function loadRiwayatGuruWali(){
     .withSuccessHandler(data=>{
       stopTimer();
       riwayatGuruWaliData = data || [];
+      gwRekap_();
       renderRiwayatGuruWali();
     })
     .withFailureHandler(err=>{
@@ -393,7 +396,7 @@ function renderRiwayatGuruWali(){
         <td style="white-space:nowrap">${r.tanggal || '-'}</td>
         <td style="white-space:nowrap">${r.waktu || '-'}</td>
         <td class="left">${siswaHtml}</td>
-        <td><span class="badge">${r.fokus_pendampingan || '-'}</span></td>
+        <td><span class="badge">${_gwEsc_(r.fokus_pendampingan || '-')}</span>${r.pihak ? '<br><small>Bersama: ' + _gwEsc_(r.pihak) + '</small>' : ''}</td>
         <td class="left">${_clampCell_(r.topik_pendampingan)}</td>
         <td class="left">${_clampCell_(r.catatan)}</td>
         <td class="left">${_clampCell_(r.tindak_lanjut)}</td>

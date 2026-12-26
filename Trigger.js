@@ -87,6 +87,9 @@ function _daftarSumberBackup_() {
     daftar.push({ id: id, email: email });
   };
   tambah(pemilik);
+  // Catatan wali kelas milik superadmin disimpan terpisah dari spreadsheet pusat
+  const buku = typeof _bacaPengaturan_ === 'function' ? _bacaPengaturan_('buku_catatan_wali') : '';
+  if (buku && !ada[buku]) { ada[buku] = true; daftar.push({ id: buku, email: pemilik }); }
   const shUsers = _getCentralSheetByName_('USERS');
   (shUsers ? shUsers.getDataRange().getValues().slice(1) : []).forEach(function(r) {
     if (String(r[2] || '').toLowerCase().trim() !== 'active') return;
