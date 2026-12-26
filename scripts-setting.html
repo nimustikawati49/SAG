@@ -53,6 +53,7 @@ function uploadCsv(){
         if (typeof showToast === 'function') showToast(msg, 'success', 6000);
         else alert(msg);
         checkAutoLockFrontend(); // 🔥 AUTO LOCK CEK
+        muatPilihanWali_();
       })
       .withFailureHandler(err => {
         finish();
@@ -576,6 +577,7 @@ function fileToBase64(file){
 
 // dipanggil saat klik tab Setting
 function loadSettingForm(){
+  muatPilihanWali_();
 
   google.script.run.withSuccessHandler(function(d){
 

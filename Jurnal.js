@@ -7,9 +7,10 @@
    SISWA (legacy roster) — riwayat kelas per tahun ajaran
    Kolom tetap (semua pembaca lain pakai indeks tetap, bukan header):
    0=Kelas, 1=no_absen, 2=NIS, 3=nama_lengkap, 4=jk, 5=owner guru,
-   6=tahun_pelajaran (baru).
+   6=tahun_pelajaran (baru), 7=status ('NONAKTIF' = sudah tidak sekolah di sini; kosong = aktif).
    =================================================================== */
 const SISWA_TAHUN_COL_ = 6;
+const SISWA_STATUS_COL_ = 7;
 
 /** Tambahkan kolom header 'tahun_pelajaran' kalau sheet SISWA sudah punya
  * header lama tapi belum punya kolom ini (migrasi idempoten). */
@@ -23,7 +24,21 @@ function ensureSiswaTahunKolom_() {
   if (header[0] !== 'kelas') return; // bukan sheet dengan header standar, jangan sentuh
   if (header.indexOf('tahun_pelajaran') === -1) {
     sh.getRange(1, lastCol + 1).setValue('tahun_pelajaran');
+    header.push('tahun_pelajaran');
   }
+  if (header.indexOf('tahun_pelajaran') === SISWA_TAHUN_COL_ && !header[SISWA_STATUS_COL_]) {
+    sh.getRange(1, SISWA_STATUS_COL_ + 1).setValue('status');
+  }
+}
+
+/** Siswa yang dinonaktifkan guru: datanya tetap ada, tetapi tidak ikut di daftar kelas. */
+function _siswaNonaktif_(row) {
+  return String(row[SISWA_STATUS_COL_] || '').toUpperCase().trim() === 'NONAKTIF';
+}
+
+/** Siswa aktif di tahun ajaran ini: dipakai semua daftar kelas (absensi, nilai, wali kelas) */
+function _siswaRowAktif_(row, tahunAktif) {
+  return _siswaRowMatchesPeriode_(row, tahunAktif) && !_siswaNonaktif_(row);
 }
 
 /**
@@ -147,7 +162,7 @@ function getSiswaByKelas(kelas){
       .filter(r =>
         r[0] === kelas &&
         String(r[5]).toLowerCase().trim() === auth.email &&
-        _siswaRowMatchesPeriode_(r, tahunAktif)
+        _siswaRowAktif_(r, tahunAktif)
       )
       .map(r => ({
         no_absen: r[1],
@@ -222,20 +237,25 @@ function importSiswa(rows){
   // "macet" karena responsnya belum juga kembali ke browser.
   const kelasDiupload = new Set(normalized.map(function(r){ return r.kelas; }));
   const emailNorm = String(auth.email).toLowerCase().trim();
-  const numCols = Math.max(sh.getLastColumn(), SISWA_TAHUN_COL_ + 1);
+  const numCols = Math.max(sh.getLastColumn(), SISWA_STATUS_COL_ + 1);
   const lastRowBefore = sh.getLastRow();
   const allRows = lastRowBefore > 1 ? sh.getRange(2, 1, lastRowBefore - 1, numCols).getValues() : [];
 
+  // Siswa yang sudah dinonaktifkan tetap nonaktif walau daftar kelasnya diunggah ulang
+  const nonaktif = new Set();
+  const kunciNonaktif = function(kelas, x) { return String(kelas).trim() + '|' + String(x).toLowerCase().trim(); };
   const keepRows = allRows.filter(function(r){
     const owner = String(r[5] || '').toLowerCase().trim();
     if (owner !== emailNorm) return true;
     if (!kelasDiupload.has(String(r[0] || '').trim())) return true;
     if (!_siswaRowMatchesPeriode_(r, tahunAktif)) return true;
+    if (_siswaNonaktif_(r)) nonaktif.add(kunciNonaktif(r[0], r[2] || r[3]));
     return false; // baris lama yang sedang diganti — buang
   });
 
   const rowsForMaster = [];
   const newSiswaRows = normalized.map(function(r){
+    const mati = /^(non ?-?aktif|inaktif|tidak aktif|keluar|pindah)$/i.test(r.status) || nonaktif.has(kunciNonaktif(r.kelas, r.nis || r.nama));
     rowsForMaster.push({
       nis: r.nis,
       nisn: r.nisn,
@@ -246,9 +266,9 @@ function importSiswa(rows){
       orang_tua: r.orang_tua,
       kontak: r.kontak,
       kelas: r.kelas,
-      status: r.status || 'AKTIF'
+      status: mati ? 'MUTASI_KELUAR' : (r.status || 'AKTIF')
     });
-    return [r.kelas, r.no_absen, r.nis, r.nama, r.jk, auth.email, tahunAktif];
+    return [r.kelas, r.no_absen, r.nis, r.nama, r.jk, auth.email, tahunAktif, mati ? 'NONAKTIF' : ''];
   });
 
   const combined = keepRows.concat(newSiswaRows).map(function(r){
@@ -1517,7 +1537,7 @@ function getLaporanAbsensiSiswa(mode, kelas, period) {
   // menggabung siswa dari beberapa angkatan berbeda ke satu laporan.
   let siswaList = siswaData.filter(s =>
     s[0] == kelas && String(s[5] || '').toLowerCase().trim() === auth.email
-    && _siswaRowMatchesPeriode_(s, activeTahun)
+    && _siswaRowAktif_(s, activeTahun)
   );
   if (!siswaList.length) {
     const fromRiwayat = getSiswaAktifByKelasForUser_(kelas, auth.email);

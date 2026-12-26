@@ -410,7 +410,7 @@ function getRekapSekolah(forceRefresh) {
   for (var ssi = 1; ssi < siswaRows.length; ssi++) {
     var sOwner = String(siswaRows[ssi][5] || '').toLowerCase().trim();
     if (!guruMap[sOwner]) continue;
-    if (!_siswaRowMatchesPeriode_(siswaRows[ssi], tahun_pelajaran)) continue;
+    if (!_siswaRowAktif_(siswaRows[ssi], tahun_pelajaran)) continue;
     guruMap[sOwner].totalSiswa++;
   }
 

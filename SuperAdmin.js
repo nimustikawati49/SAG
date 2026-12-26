@@ -2079,6 +2079,7 @@ function superadminGetSiswaUntukKelola(guruEmail, kelas) {
       no_absen : r[1] || '',
       nis      : r[2] || '',
       nama     : r[3] || '',
+      aktif    : !_siswaNonaktif_(r),
       jk       : r[4] || ''
     });
   }

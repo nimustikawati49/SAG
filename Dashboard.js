@@ -221,7 +221,7 @@ function _computeDashboardMeta_(email, period, jurnalRows){
       const owner = String(data[i][5] || '').toLowerCase().trim();
 
       if(owner !== email) continue;
-      if(!_siswaRowMatchesPeriode_(data[i], tahunAktif)) continue;
+      if(!_siswaRowAktif_(data[i], tahunAktif)) continue;
 
       if(kelas){
         kelasSet.add(kelas);

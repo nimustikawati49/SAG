@@ -380,7 +380,7 @@ function getDataSiswaUntukNilai(kelas) {
     .filter(r =>
       String(r[0]).trim() === String(kelas).trim()
       && String(r[5]).toLowerCase().trim() === email
-      && _siswaRowMatchesPeriode_(r, tahunAktif)
+      && _siswaRowAktif_(r, tahunAktif)
     )
     .map(r => ({
       no_absen: r[1],
@@ -403,6 +403,12 @@ function getDataSiswaUntukNilai(kelas) {
 // 6=tahun_pelajaran.
 // =====================================================================
 
+/** Kelas yang diajar ditambah kelas lain yang data siswanya sudah dimasukkan (mis. kelas perwalian) */
+function getKelasUntukKelola() {
+  authAdmin_();
+  return Array.from(new Set(getKelas().concat(getAllKelasUntukNilai()))).filter(function(k) { return String(k).toUpperCase() !== 'ALUMNI'; }).sort();
+}
+
 function guruGetSiswaUntukKelola(kelas) {
   const auth = authAdmin_();
   const kls = String(kelas || '').trim();
@@ -418,9 +424,9 @@ function guruGetSiswaUntukKelola(kelas) {
     if (String(r[0] || '').trim() !== kls) continue;
     if (String(r[5] || '').toLowerCase().trim() !== auth.email) continue;
     if (!_siswaRowMatchesPeriode_(r, tahunAktif)) continue;
-    out.push({ rowNumber: i + 1, no_absen: r[1] || '', nis: r[2] || '', nama: r[3] || '', jk: r[4] || '' });
+    out.push({ rowNumber: i + 1, no_absen: r[1] || '', nis: r[2] || '', nama: r[3] || '', jk: r[4] || '', aktif: !_siswaNonaktif_(r) });
   }
-  out.sort((a, b) => Number(a.no_absen) - Number(b.no_absen));
+  out.sort((a, b) => (b.aktif - a.aktif) || Number(a.no_absen) - Number(b.no_absen));
   return out;
 }
 
@@ -472,6 +478,53 @@ function guruHapusSiswaDariKelas(kelas, rowNumber, namaKonfirmasi) {
 }
 
 /**
+ * Aktifkan / nonaktifkan siswa, mis. pindah sekolah di tengah semester. Baris, nilai,
+ * absensi, dan catatannya tidak dihapus: siswa hanya tidak ikut di daftar kelas aktif.
+ * Riwayat kelas (dipakai Promosi Siswa) dan daftar murid binaan guru ini ikut disesuaikan.
+ */
+function guruAturStatusSiswa(kelas, rowNumber, nama, aktif) {
+  assertLicenseActive();
+  const auth = authAdmin_();
+  const kls = String(kelas || '').trim(), row = Number(rowNumber), sh = sheet('SISWA');
+  if (!kls || !(row > 1) || !sh) throw new Error('Data tidak lengkap.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    ensureSiswaTahunKolom_();
+    if (String(sh.getRange(1, SISWA_STATUS_COL_ + 1).getValue()).toLowerCase().trim() !== 'status') throw new Error('Kolom status di data siswa tidak dikenali. Unggah ulang data siswa kelas ini dari template.');
+    const r = sh.getRange(row, 1, 1, SISWA_STATUS_COL_ + 1).getValues()[0];
+    if (String(r[0]).trim() !== kls || String(r[5]).toLowerCase().trim() !== auth.email || String(r[3]).trim() !== String(nama).trim()) {
+      throw new Error('Daftar siswa sudah berubah. Tampilkan ulang daftarnya, lalu coba lagi.');
+    }
+    sh.getRange(row, SISWA_STATUS_COL_ + 1).setValue(aktif ? '' : 'NONAKTIF');
+    invalidateCache_('SISWA');
+    const s = getSetting(), nis = String(r[2] || '').trim(), tahun = s.tahun_pelajaran || '';
+    if (aktif && !_syncSiswaKeluarKeRiwayat_(nis, String(r[3]), tahun, s.semester || '', kls, undefined, true)) _syncSiswaTambahKeRiwayat_({ nis: nis, nama: String(r[3]), jk: r[4] }, tahun, s.semester || '', kls);
+    if (!aktif) _syncSiswaKeluarKeRiwayat_(nis, String(r[3]), tahun, s.semester || '', kls);
+    _aturStatusBinaan_(auth.email, nis, String(r[3]), kls, tahun, aktif);
+  } finally {
+    lock.releaseLock();
+  }
+  invalidateDashboardCache_();
+  logAudit(aktif ? 'AKTIFKAN_SISWA' : 'NONAKTIFKAN_SISWA', kls, String(nama));
+  return { ok: true };
+}
+
+function _aturStatusBinaan_(email, nis, nama, kelas, tahun, aktif) {
+  const sh = getSpreadsheet_().getSheetByName('SISWA_BINAAN');
+  if (!sh || sh.getLastRow() < 2) return;
+  const k = _siswaBinaanColIdx_(sh), kunci = nama.toLowerCase().trim();
+  sh.getDataRange().getValues().forEach(function(r, i) {
+    if (!i || String(r[k.guru_wali]).toLowerCase().trim() !== email) return;
+    const t = String(r[k.tahun_pelajaran] || '').trim();
+    if (t && tahun && t !== tahun) return;
+    const sama = nis ? String(r[k.nis]).trim() === nis : String(r[k.nama_siswa]).toLowerCase().trim() === kunci && String(r[k.kelas]).trim() === kelas;
+    if (sama) sh.getRange(i + 1, k.status + 1).setValue(aktif ? 'aktif' : 'nonaktif');
+  });
+  invalidateCache_('SISWA_BINAAN');
+}
+
+/**
  * _siswaAktifSet_(kelas, ownerEmail)
  * NIS + nama siswa yang MASIH ADA di roster SISWA sekarang (periode
  * aktif) untuk kelas+guru ini — dipakai "Kelola Siswa per Kelas" (tab
@@ -493,7 +546,7 @@ function _siswaAktifSet_(kelas, ownerEmail) {
     const r = data[i];
     if (String(r[0] || '').trim() !== kls) continue;
     if (String(r[5] || '').toLowerCase().trim() !== email) continue;
-    if (!_siswaRowMatchesPeriode_(r, tahunAktif)) continue;
+    if (!_siswaRowAktif_(r, tahunAktif)) continue;
     const nis = String(r[2] || '').trim();
     const nama = String(r[3] || '').trim().toLowerCase();
     const jk = String(r[4] || '').trim();

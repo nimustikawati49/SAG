@@ -67,9 +67,28 @@ function tampilMenuWaliKelas_(aktif) {
 function simpanWaliKelas_(cb) {
   cb.disabled = true;
   server_('aturWaliKelas', cb.checked).then(function(aktif) {
-    tampilMenuWaliKelas_(aktif);
+    tampilMenuWaliKelas_(aktif); muatPilihanWali_();
     showToast('Menu Wali Kelas ' + (aktif ? 'ditampilkan' : 'disembunyikan'), 'success');
   }).catch(function(e) { cb.checked = !cb.checked; pesanGagal_(e); }).then(function() { cb.disabled = false; });
+}
+
+/** Setting: kelas perwalian dipilih dari kelas yang sudah punya data siswa */
+function muatPilihanWali_() {
+  var kotak = document.getElementById('setKelasWaliKotak'), pilih = document.getElementById('setKelasWali'), info = document.getElementById('setKelasWaliInfo');
+  kotak.hidden = !document.getElementById('setWaliKelas').checked;
+  if (kotak.hidden) return;
+  server_('getPilihanKelasWali').then(function(d) {
+    pilih.innerHTML = '<option value="">Pilih kelas</option>' + d.daftar.map(function(x) {
+      var k = _escSetting_(x.kelas); return '<option value="' + k + '"' + (x.kelas === d.kelas ? ' selected' : '') + '>' + k + ' (' + x.jumlah + ' siswa)</option>';
+    }).join('');
+    pilih.disabled = !d.daftar.length;
+    info.textContent = d.daftar.length ? 'Daftar ini berisi kelas yang data siswanya sudah Anda masukkan.' : 'Belum ada data siswa. Masukkan dulu data siswa kelas Anda di halaman ini, lalu pilih kelasnya.';
+  }).catch(function(e) { info.textContent = 'Daftar kelas gagal dimuat. Muat ulang halaman.'; console.warn('[getPilihanKelasWali]', e && e.message); });
+}
+function simpanKelasWali_(pilih) {
+  if (!pilih.value) return muatPilihanWali_();
+  pilih.disabled = true;
+  server_('aturKelasPerwalian', pilih.value).then(function(k) { pilih.disabled = false; showToast('Kelas perwalian: ' + k, 'success'); }, function(e) { pesanGagal_(e); muatPilihanWali_(); });
 }
 
 var KUNCI_CEPAT_ = {

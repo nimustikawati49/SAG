@@ -1483,7 +1483,7 @@ function guruInitKelolaSiswaKelasDropdown_() {
         : '<option value="">-- Belum ada kelas --</option>';
     })
     .withFailureHandler(() => { sel.innerHTML = '<option value="">Gagal memuat</option>'; })
-    .getKelas();
+    .getKelasUntukKelola();
 }
 
 function guruMuatKelolaSiswa_() {
@@ -1513,14 +1513,17 @@ function guruRenderKelolaSiswa_(kelas, rows) {
     tableHtml = '<div class="table-wrap" style="margin-bottom:14px"><table style="font-size:12.5px"><thead><tr>' +
       '<th>No</th><th>NIS</th><th class="left">Nama</th><th>JK</th><th>Aksi</th>' +
       '</tr></thead><tbody>';
+    const mati = rows.filter(r => !r.aktif).length;
+    tableHtml = '<p style="margin:0 0 8px;font-size:13.5px"><b>' + (rows.length - mati) + ' siswa aktif</b>' + (mati ? ', ' + mati + ' nonaktif' : '') + '</p>' + tableHtml;
     rows.forEach(r => {
-      tableHtml += '<tr>' +
+      const arg = '\'' + esc(kelas).replace(/'/g,"\\'") + '\', ' + r.rowNumber + ', \'' + esc(r.nama).replace(/'/g,"\\'") + '\'';
+      tableHtml += '<tr' + (r.aktif ? '' : ' class="siswa-mati"') + '>' +
         '<td style="text-align:center">' + esc(r.no_absen) + '</td>' +
         '<td style="text-align:center">' + esc(r.nis) + '</td>' +
-        '<td class="left">' + esc(r.nama) + '</td>' +
+        '<td class="left">' + esc(r.nama) + (r.aktif ? '' : ' <span class="siswa-status">Nonaktif</span>') + '</td>' +
         '<td style="text-align:center">' + esc(r.jk) + '</td>' +
-        '<td style="text-align:center"><button class="ghost" style="font-size:12px;color:var(--t-b93a31,#b93a31)" ' +
-          'onclick="guruHapusSiswaUI_(\'' + esc(kelas).replace(/'/g,"\\'") + '\', ' + r.rowNumber + ', \'' + esc(r.nama).replace(/'/g,"\\'") + '\')">🚪 Keluarkan</button></td>' +
+        '<td style="text-align:center;white-space:nowrap"><button class="ghost" style="font-size:12px;margin-right:6px" onclick="guruStatusSiswaUI_(this, ' + arg + ', ' + !r.aktif + ')">' + (r.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button><button class="ghost" style="font-size:12px;color:var(--t-b93a31,#b93a31)" ' +
+          'onclick="guruHapusSiswaUI_(' + arg + ')">🚪 Keluarkan</button></td>' +
         '</tr>';
     });
     tableHtml += '</tbody></table></div>';
@@ -1542,6 +1545,14 @@ function guruRenderKelolaSiswa_(kelas, rows) {
     '</div></div>';
 
   box.innerHTML = tableHtml + formHtml;
+}
+
+function guruStatusSiswaUI_(tombol, kelas, rowNumber, nama, aktif) {
+  tombol.disabled = true;
+  server_('guruAturStatusSiswa', kelas, rowNumber, nama, aktif).then(function() {
+    showToast(nama + (aktif ? ' aktif lagi' : ' dinonaktifkan. Datanya tetap tersimpan'), 'success');
+    guruMuatKelolaSiswa_(); muatPilihanWali_();
+  }, function(e) { tombol.disabled = false; pesanGagal_(e); });
 }
 
 function guruTambahSiswaUI_(kelas) {

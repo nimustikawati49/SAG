@@ -873,6 +873,7 @@ function getSiswaUntukImportBinaan(kelas){
       no_absen: String(data[i][1] || ''),
       jk      : String(data[i][4] || '')
     };
+    if(_siswaNonaktif_(data[i])) continue;
     scopedSemua.push(item);
     if(_siswaRowMatchesPeriode_(data[i], tahunAktif)) scopedPeriode.push(item);
   }

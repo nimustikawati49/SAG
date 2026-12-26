@@ -1537,8 +1537,8 @@
   <details class="card" id="kelolaSiswaCard" style="margin:24px 0" ontoggle="if(this.open) guruInitKelolaSiswaKelasDropdown_()" data-remember="kelolaSiswaCard">
     <summary style="cursor:pointer;font-weight:700;font-size:15px">🧑‍🎓 Kelola Siswa per Kelas</summary>
     <p class="muted" style="font-size:12px;margin:8px 0 12px">
-      Tambah siswa pindahan baru, atau keluarkan siswa yang sudah tidak aktif, untuk kelas tertentu.
-      Data nilai siswa yang sudah tersimpan tidak ikut terhapus kalau dikeluarkan.
+      Siswa pindah atau berhenti di tengah semester? Klik <b>Nonaktifkan</b>. Siswa itu tidak lagi muncul di absensi, nilai, rapor, dan Wali Kelas,
+      tetapi datanya tetap tersimpan dan bisa diaktifkan lagi. <b>Keluarkan</b> dipakai kalau siswanya salah masuk kelas ini.
     </p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
       <div>
@@ -1644,6 +1644,11 @@
     <input type="checkbox" id="setWaliKelas" onchange="simpanWaliKelas_(this)" style="width:18px;height:18px;margin:2px 0 0;flex:none">
     <span>Saya wali kelas<br><span class="muted" style="font-weight:400;font-size:12.5px">Menampilkan menu Wali Kelas untuk menyusun deskripsi rapor siswa dari kata kunci dan mencatat ekstrakurikulernya. Kalau dimatikan, isinya tetap tersimpan.</span></span>
   </label>
+  <div id="setKelasWaliKotak" style="margin:12px 0 0 28px" hidden>
+    <label for="setKelasWali" style="margin:0">Kelas perwalian</label>
+    <select id="setKelasWali" onchange="simpanKelasWali_(this)" style="display:block;margin:5px 0;min-width:200px;min-height:42px;width:auto"></select>
+    <span class="muted" id="setKelasWaliInfo" role="status" style="font-size:12.5px"></span>
+  </div>
 </div>
 
 <!-- ===== KALENDER HARI TIDAK EFEKTIF BELAJAR (menu Setting) =====

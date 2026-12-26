@@ -91,6 +91,29 @@ function _teksKeEkstra_(t) {
   });
 }
 
+/** Kelas yang sudah punya data siswa di tahun ajaran ini: [{kelas, jumlah siswa aktif}] */
+function _kelasBerdataSiswa_(email) {
+  const tahun = getSetting().tahun_pelajaran || '', n = {};
+  (sheet('SISWA') ? getSheetCached('SISWA', 120).slice(1) : []).forEach(function(r) {
+    const k = String(r[0] || '').trim();
+    if (k && k.toUpperCase() !== 'ALUMNI' && String(r[5]).toLowerCase().trim() === email && _siswaRowAktif_(r, tahun)) n[k] = (n[k] || 0) + 1;
+  });
+  return Object.keys(n).sort().map(function(k) { return { kelas: k, jumlah: n[k] }; });
+}
+
+/** Isi pilihan "Kelas perwalian" di Setting */
+function getPilihanKelasWali() {
+  const daftar = _kelasBerdataSiswa_(authAdmin_().email), kelas = _bacaPengaturan_('kelas_perwalian');
+  return { daftar: daftar, kelas: daftar.some(function(x) { return x.kelas === kelas; }) ? kelas : '' };
+}
+
+function aturKelasPerwalian(kelas) {
+  kelas = String(kelas || '').trim();
+  if (!_kelasBerdataSiswa_(authAdmin_().email).some(function(x) { return x.kelas === kelas; })) throw new Error('Kelas ini belum punya data siswa.');
+  _simpanPengaturan_('kelas_perwalian', kelas);
+  return kelas;
+}
+
 /** kelas kosong = pakai kelas perwalian yang terakhir dipilih */
 function getCatatanWaliKelas(kelas) {
   const email = authAdmin_().email;

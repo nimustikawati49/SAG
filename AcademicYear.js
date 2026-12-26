@@ -887,6 +887,12 @@ function addRiwayatKelas_(siswaId, tahun, semester, kelas, status, targetEmail) 
     if (String(rows[i][2] || '').toLowerCase().trim() !== String(semester || '').toLowerCase().trim()) continue;
     if (String(rows[i][3] || '') !== String(siswaId || '')) continue;
     if (String(rows[i][4] || '') !== String(kelas || '')) continue;
+    // Siswa yang pernah keluar lalu masuk lagi: catatan lamanya diaktifkan kembali
+    if (st === 'AKTIF' && String(rows[i][5] || '').toUpperCase() === 'MUTASI_KELUAR') {
+      sh.getRange(i + 1, 6).setValue(st);
+      sh.getRange(i + 1, 8).setValue(new Date());
+      return true;
+    }
     return false;
   }
 
@@ -955,11 +961,13 @@ function _syncSiswaTambahKeRiwayat_(data, tahun, semester, kelas, targetEmail) {
  * siswa di akunnya sendiri, isi email guru target kalau dipanggil dari
  * sisi SuperAdmin.
  */
-function _syncSiswaKeluarKeRiwayat_(nis, nama, tahun, semester, kelas, targetEmail) {
+// aktifkan = true: kebalikannya, catatan MUTASI_KELUAR dijadikan AKTIF lagi. Hasil: jumlah catatan yang diubah.
+function _syncSiswaKeluarKeRiwayat_(nis, nama, tahun, semester, kelas, targetEmail, aktifkan) {
+  let diubah = 0;
   try {
     const nisTrim  = String(nis || '').trim();
     const namaTrim = String(nama || '').trim().toLowerCase();
-    if (!nisTrim && !namaTrim) return;
+    if (!nisTrim && !namaTrim) return 0;
     if (!tahun || !semester || !kelas) return;
     if (!targetEmail) ensureAcademicSchema_();
 
@@ -974,7 +982,7 @@ function _syncSiswaKeluarKeRiwayat_(nis, nama, tahun, semester, kelas, targetEma
       if (nisTrim && mNis && mNis === nisTrim) { siswaId = master[i][0]; break; }
       if (!siswaId && namaTrim && mNama && mNama === namaTrim) siswaId = master[i][0];
     }
-    if (!siswaId) return;
+    if (!siswaId) return 0;
 
     const shRiwayat = sheet('RiwayatKelas', opts);
     if (!shRiwayat) return;
@@ -986,12 +994,14 @@ function _syncSiswaKeluarKeRiwayat_(nis, nama, tahun, semester, kelas, targetEma
       if (String(rows[i][3] || '') !== String(siswaId)) continue;
       if (String(rows[i][4] || '').trim() !== String(kelas).trim()) continue;
       const curStatus = String(rows[i][5] || '').toUpperCase();
-      if (curStatus === 'ALUMNI' || curStatus === 'MUTASI_KELUAR') continue;
-      shRiwayat.getRange(i + 1, 6, 1, 2).setValues([['MUTASI_KELUAR', now]]);
+      if (curStatus === 'ALUMNI' || (curStatus === 'MUTASI_KELUAR') !== (aktifkan === true)) continue;
+      shRiwayat.getRange(i + 1, 6, 1, 2).setValues([[aktifkan ? 'AKTIF' : 'MUTASI_KELUAR', now]]);
+      diubah++;
     }
   } catch (e) {
     try { logError_('SYNC_SISWA_KELUAR_RIWAYAT', e); } catch (e2) {}
   }
+  return diubah;
 }
 
 /**
@@ -1241,7 +1251,8 @@ function promoteSiswaWizard(payload) {
   const riwayat = sheet('RiwayatKelas').getDataRange().getValues().slice(1).filter(function(r) {
     return String(r[1] || '') === fromYear &&
            String(r[2] || '').toLowerCase().trim() === fromSem.toLowerCase() &&
-           guruKelasLama.has(String(r[4] || '').trim());
+           guruKelasLama.has(String(r[4] || '').trim()) &&
+           String(r[5] || '').toUpperCase() !== 'MUTASI_KELUAR';   // sudah keluar atau dinonaktifkan
   });
 
   let processed = 0;
@@ -1302,6 +1313,7 @@ function promoteSiswaWizard(payload) {
         // milik periode manapun, supaya tetap bisa dipromosikan.
         const rowTahun = String(r[SISWA_TAHUN_COL_] || '').trim();
         if (rowTahun && rowTahun !== fromYear) continue;
+        if (_siswaNonaktif_(r)) continue;   // sudah tidak sekolah di sini
 
         const target = mapObj[String(r[0] || '').trim()];
         if (!target) continue;
@@ -1453,7 +1465,7 @@ function getAcademicHistorySummary(tahun, semester) {
         // Periode yang diminta di sini (tahun/semester parameter fungsi ini)
         // bisa periode manapun, bukan cuma periode aktif — jadi dicocokkan
         // ke kolom tahun_pelajaran baris ini, bukan setting global.
-        if (!_siswaRowMatchesPeriode_(r, tahun)) return;
+        if (!_siswaRowAktif_(r, tahun)) return;
         const k = String(r[0] || '').trim();
         if (!k) return;
         counts[k] = (counts[k] || 0) + 1;
