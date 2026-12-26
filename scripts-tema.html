@@ -87,7 +87,7 @@
       });
       g.addEventListener('pointerleave', function(){ clearTimeout(tunda); });
       // Klik tepat setelah submenu terbuka sendiri tidak boleh langsung menutupnya lagi
-      hd(g).addEventListener('click', function(e){ clearTimeout(tunda); if(g._auto && Date.now() - g._auto < 700) return e.stopImmediatePropagation(); if(innerWidth < 768) grup.forEach(function(x){ if(x !== g) atur(x, false); }); }, true);
+      hd(g).addEventListener('click', function(e){ clearTimeout(tunda); setTimeout(function(){ if(g.classList.contains('sb-open')) g.scrollIntoView({block:'nearest', behavior:'smooth'}); }, 300); if(g._auto && Date.now() - g._auto < 700) return e.stopImmediatePropagation(); if(innerWidth < 768) grup.forEach(function(x){ if(x !== g) atur(x, false); }); }, true);
     });
     // Di HP menu dibuka lewat tombol; submenu yang dulu terbuka tidak dipulihkan lagi
     localStorage.removeItem('sbOpenGroups');
