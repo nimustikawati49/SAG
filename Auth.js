@@ -239,7 +239,10 @@ function getAuth(){
     return resolved;
 
   }catch(e){
-    return { email:null, role:'guest', status:'inactive' };
+    // Biasanya spreadsheet pusat belum dibagikan ke akun ini. Emailnya ikut dikirim supaya tampil di layar penolakan.
+    let ditolak = null;
+    try { ditolak = Session.getEffectiveUser().getEmail().toLowerCase() || null; } catch (e2) {}
+    return { email: ditolak, role:'guest', status:'inactive' };
   }
 }
 
