@@ -425,18 +425,7 @@ function _uploadFotoWaliViaRestApi_(email, id, f) {
   const uploadJson = JSON.parse(uploadRes.getContentText() || '{}');
   if (!uploadJson.id) throw new Error('Upload REST API gagal: ' + uploadRes.getContentText());
 
-  try {
-    UrlFetchApp.fetch(
-      'https://www.googleapis.com/drive/v3/files/' + uploadJson.id + '/permissions',
-      {
-        method: 'post',
-        contentType: 'application/json',
-        headers: { Authorization: 'Bearer ' + token },
-        payload: JSON.stringify({ role: 'reader', type: 'anyone' }),
-        muteHttpExceptions: true
-      }
-    );
-  } catch (eShare) { /* file tetap terupload walau share publiknya gagal */ }
+  try { privatkan_(DriveApp.getFileById(uploadJson.id)); } catch (e) {}
 
   return 'https://drive.google.com/uc?id=' + uploadJson.id;
 }
@@ -475,8 +464,7 @@ function _uploadFotoWali_(email, id, fotos){
       try {
         const bytes = Utilities.base64Decode(base64str);
         const blob  = Utilities.newBlob(bytes, f.type || 'image/jpeg', fileName);
-        const file  = folder.createFile(blob);
-        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        const file  = privatkan_(folder.createFile(blob));
         urls.push('https://drive.google.com/uc?id=' + file.getId());
         return;
       } catch (eDriveApp) {
@@ -748,7 +736,7 @@ function arsipJurnalGuruWali(){
     throw new Error('Tidak ada jurnal guru wali untuk tahun ' + tahun);
 
   const safeTahun = tahun.replace(/[\/\\:*?\[\]]/g,'-');
-  const tempSS    = SpreadsheetApp.create('TEMP_ARSIP_WALI_' + safeTahun);
+  const tempSS    = sheetBaru_('TEMP_ARSIP_WALI_' + safeTahun);
   const tempId    = tempSS.getId();
 
   try{
@@ -780,13 +768,12 @@ function arsipJurnalGuruWali(){
 
     const rootArsip = DriveApp.getFoldersByName('JURNAL_ARSIP').hasNext()
       ? DriveApp.getFoldersByName('JURNAL_ARSIP').next()
-      : DriveApp.createFolder('JURNAL_ARSIP');
+      : privatkan_(DriveApp.createFolder('JURNAL_ARSIP'));
     const safeEmail  = email.replace(/[@.]/g,'_');
     const guruFolder = rootArsip.getFoldersByName(safeEmail).hasNext()
       ? rootArsip.getFoldersByName(safeEmail).next()
-      : rootArsip.createFolder(safeEmail);
-    const xlsFile = guruFolder.createFile(xlsBlob);
-    xlsFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      : privatkan_(rootArsip.createFolder(safeEmail));
+    privatkan_(guruFolder.createFile(xlsBlob));
 
   }finally{
     try{ DriveApp.getFileById(tempId).setTrashed(true); }catch(e){}

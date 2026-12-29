@@ -119,7 +119,7 @@ function _backupSemua_(pelaku) {
         const folder = getUserResourceFolder_(s.email, 'backup_folder', 'BACKUP_JURNAL');
         // Potongan ID membedakan dua spreadsheet yang kebetulan bernama sama
         const akhiran = '_' + file.getName() + ' [' + s.id.slice(-8) + ']';
-        file.makeCopy('Backup_' + stamp + akhiran, folder);
+        privatkan_(file.makeCopy('Backup_' + stamp + akhiran, folder));
         berhasil++;
         dibuang += _buangBackupLama_(folder, akhiran);
       } catch (e) {

@@ -90,7 +90,7 @@ let _fotoZoomEl_ = null;
 function _fotoZoomShow_(ev, fileId){
   _fotoZoomHide_();
   const img = document.createElement('img');
-  img.src = 'https://lh3.googleusercontent.com/d/' + fileId + '=w420-h420';
+  pasangGambar_(img, fileId, 'kecil');
   img.style.cssText = 'position:fixed;z-index:99999;border-radius:12px;border:3px solid var(--l-fff,#fff);'
     + 'box-shadow:0 12px 40px rgba(0,0,0,.4);pointer-events:none;max-width:280px;max-height:280px;'
     + 'object-fit:cover;opacity:0;transition:opacity .12s ease';
@@ -372,10 +372,8 @@ function _renderExistingFotoBox_(){
   box.innerHTML = '<div class="muted" style="font-size:12px;margin-bottom:6px">' +
     '📷 Foto sebelumnya — klik 🗑️ untuk hapus salah satu (upload foto baru di bawah untuk mengganti/menambah):</div>' +
     _existingFoto_.map((f, i) => {
-      const m = String(f.full || '').match(/[-\w]{25,}/);
-      const thumbUrl = m ? ('https://lh3.googleusercontent.com/d/' + m[0] + '=w150-h150') : f.full;
       return '<div class="existing-foto-item' + (f.removed ? ' removed' : '') + '">' +
-        '<img src="' + thumbUrl + '" alt="Foto sebelumnya">' +
+        imgSag_(f.full, 'kecil', 'alt="Foto sebelumnya"') +
         '<button type="button" class="existing-foto-remove-badge" onclick="_toggleExistingFoto_(' + i + ')" ' +
         'title="' + (f.removed ? 'Batal hapus' : 'Hapus foto ini') + '">' + (f.removed ? '↩️' : '🗑️') + '</button>' +
         '</div>';
@@ -1085,6 +1083,10 @@ function prosesCetakJurnal_(){
     return;
   }
 
+  // Dibuka saat diklik: menunggu foto dulu bisa melewati batas waktu Chrome, lalu jendelanya diblokir
+  const win = jendelaCetak_();
+  if(!win) return;
+
   const btn = event && event.currentTarget ? event.currentTarget : null;
   const btnOrigHtml = btn ? btn.innerHTML : null;
   if(btn){ btn.disabled = true; btn.innerHTML = '⏳ Menyiapkan...'; }
@@ -1093,14 +1095,18 @@ function prosesCetakJurnal_(){
     .withSuccessHandler(rows=>{
       if(btn){ btn.disabled = false; btn.innerHTML = btnOrigHtml; }
       if(!rows || rows.length === 0){
+        win.close();
         if(typeof showToast === 'function') showToast('📭 Tidak ada jurnal pada rentang ini', 'warning');
         else alert('Tidak ada jurnal pada rentang tanggal/kelas ini');
         return;
       }
-      _bukaJendelaCetakJurnal_(rows, kelas, dari, sampai, kertas);
-      tutupCetakJurnal_();
+      siapkanGambar_(rows.reduce((a, r) => a.concat(r.foto || []), []), 'kecil').then(gambar => {
+        _bukaJendelaCetakJurnal_(rows, kelas, dari, sampai, kertas, gambar, win);
+        tutupCetakJurnal_();
+      });
     })
     .withFailureHandler(err=>{
+      win.close();
       if(btn){ btn.disabled = false; btn.innerHTML = btnOrigHtml; }
       if(typeof showToast === 'function') showToast('❌ Gagal menyiapkan laporan: ' + err.message, 'error');
       else alert('Gagal menyiapkan laporan: ' + err.message);
@@ -1117,7 +1123,7 @@ const _UKURAN_KERTAS_MM_ = {
   F4: { lebar: 330, tinggi: 215 }
 };
 
-function _bukaJendelaCetakJurnal_(rows, kelas, dari, sampai, kertas){
+function _bukaJendelaCetakJurnal_(rows, kelas, dari, sampai, kertas, gambar, win){
   const namaGuru = (window._settingCache && window._settingCache.nama_guru) || '-';
   const nip      = (window._settingCache && window._settingCache.nip_guru)  || '-';
   const judulKelas = kelas ? ('Kelas ' + kelas) : 'Semua Kelas';
@@ -1127,15 +1133,10 @@ function _bukaJendelaCetakJurnal_(rows, kelas, dari, sampai, kertas){
   const baris = rows.map((r, i) => {
     let photoHtml = '-';
     if(r.foto && r.foto.length){
-      // lh3.googleusercontent.com (bukan drive.google.com/thumbnail) —
-      // endpoint yang sama dipakai tabel Riwayat Jurnal Mengajar
-      // (getRiwayatJurnalPaged di Jurnal.js), terbukti reliable untuk
-      // di-embed langsung sebagai <img>.
       photoHtml = '<div style="display:flex;flex-wrap:wrap;gap:3px">' +
-        r.foto.map(id =>
-          `<img src="https://lh3.googleusercontent.com/d/${id}=w300-h300" ` +
-          `style="width:58px;height:58px;object-fit:cover;border-radius:4px;border:1px solid var(--l-c8d5d0,#c8d5d0)" ` +
-          `onerror="this.style.display='none'">`
+        r.foto.filter(id => gambar[id]).map(id =>
+          `<img src="${gambar[id]}" ` +
+          `style="width:58px;height:58px;object-fit:cover;border-radius:4px;border:1px solid var(--l-c8d5d0,#c8d5d0)">`
         ).join('') +
         '</div>';
     }
@@ -1221,11 +1222,6 @@ function _bukaJendelaCetakJurnal_(rows, kelas, dari, sampai, kertas){
     '</div>' +
     '</body></html>';
 
-  const win = window.open('', '_blank', 'width=1000,height=720');
-  if(!win){
-    alert('Popup diblokir browser.\nAktifkan popup untuk halaman ini lalu coba lagi.');
-    return;
-  }
   win.document.write(html);
   win.document.close();
 }

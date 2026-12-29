@@ -231,6 +231,52 @@ function resolveFolderIdForUser_(email, resourceType) {
   return '';
 }
 
+/**
+ * Akun belajar.id memberi setiap berkas baru akses "siapa saja di domain yang punya tautan".
+ * Foto siswa, arsip, ekspor, dan cadangan wajib lewat sini supaya hanya pemiliknya yang bisa membuka.
+ * JANGAN dipakai untuk Data_Guru_*: laporan Kepsek, pengingat, dan cadangan membacanya lewat akses itu.
+ */
+function privatkan_(berkas) {
+  try { if (berkas.getSharingAccess() !== DriveApp.Access.PRIVATE) berkas.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.EDIT); }
+  catch (e) { console.warn('[AKSES] ' + (e.message || e)); }
+  return berkas;
+}
+
+/** Sheet baru yang langsung privat */
+function sheetBaru_(nama) {
+  const ss = SpreadsheetApp.create(nama);
+  try { privatkan_(DriveApp.getFileById(ss.getId())); } catch (e) { console.warn('[AKSES] ' + (e.message || e)); }
+  return ss;
+}
+
+/**
+ * Isi foto privat untuk ditampilkan di halaman: { id: 'data:image/...' }, '' kalau tidak bisa dibaca.
+ * Berjalan sebagai guru yang login, jadi hanya berkas yang memang boleh ia buka. Simpanannya per akun.
+ */
+function ambilGambar(ids, ukuran) {
+  const cache = CacheService.getUserCache(), hasil = {};
+  (ids || []).slice(0, 10).forEach(function(id) {
+    id = String(id);
+    const kunci = 'GAMBAR_' + id;
+    let isi = ukuran === 'kecil' ? cache.get(kunci) : '';
+    if (!isi) try {
+      const file = DriveApp.getFileById(id);
+      let blob = null;
+      // Gambar kecil dari Drive belum tentu ada untuk foto yang baru diunggah
+      if (ukuran === 'kecil') try { blob = file.getThumbnail(); } catch (e) {}
+      const kecil = !!blob;
+      if (!blob) blob = file.getBlob();
+      const tipe = String(blob.getContentType() || '');
+      if (/^image\//.test(tipe)) {
+        isi = 'data:' + tipe + ';base64,' + Utilities.base64Encode(blob.getBytes());
+        if (kecil && isi.length < 90000) cache.put(kunci, isi, 21600);
+      }
+    } catch (e) { console.warn('[GAMBAR] ' + (e.message || e)); }
+    hasil[id] = isi || '';
+  });
+  return hasil;
+}
+
 function _getOrCreateFolderByName_(name, parentFolder) {
   const targetName = String(name || '').trim();
   if (!targetName) return parentFolder || null;

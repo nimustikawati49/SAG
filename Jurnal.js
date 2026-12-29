@@ -523,19 +523,7 @@ function _uploadFotoViaRestApi_(email, jurnalId, f) {
   var uploadJson = JSON.parse(uploadRes.getContentText() || '{}');
   if (!uploadJson.id) throw new Error('Upload REST API gagal: ' + uploadRes.getContentText());
 
-  try {
-    UrlFetchApp.fetch(
-      'https://www.googleapis.com/drive/v3/files/' + uploadJson.id + '/permissions',
-      {
-        method: 'post',
-        contentType: 'application/json',
-        headers: { Authorization: 'Bearer ' + token },
-        payload: JSON.stringify({ role: 'reader', type: 'anyone' }),
-        muteHttpExceptions: true
-      }
-    );
-  } catch (eShare) { /* file tetap terupload walau share publiknya gagal */ }
-
+  try { privatkan_(DriveApp.getFileById(uploadJson.id)); } catch (e) {}
   return { full: "https://drive.google.com/uc?id=" + uploadJson.id };
 }
 
@@ -566,8 +554,7 @@ function _uploadJurnalFotoList_(email, jurnalId, dokumentasiArr) {
           f.type || 'image/jpeg',
           jurnalId + '_' + (f.name || 'foto')
         );
-        var file = folder.createFile(blob);
-        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        var file = privatkan_(folder.createFile(blob));
         result.push({ full: "https://drive.google.com/uc?id=" + file.getId() });
         return;
       } catch (eDriveApp) {
@@ -1118,8 +1105,8 @@ function getRiwayatJurnalPaged(page, pageSize, filters) {
       absDetail = detailParts.join('\n');
     }
 
-    // foto — thumbnail visual (bukan cuma teks link), pakai endpoint
-    // thumbnail resmi Drive (lh3.googleusercontent.com/d/ID=wN-hN) supaya
+    // foto — thumbnail visual (bukan cuma teks link), isinya dimuat
+    // scripts-gambar.html lewat data-gambar supaya
     // gambar kecil benar-benar tampil di tabel, bukan cuma tulisan
     // "📷 Foto 1" yang harus diklik dulu untuk lihat isinya. Tetap
     // dibungkus <a> supaya klik tetap buka versi penuh di tab baru.
@@ -1132,7 +1119,7 @@ function getRiwayatJurnalPaged(page, pageSize, filters) {
           `<a href="https://drive.google.com/file/d/${fileId}/view" target="_blank" title="Sorot untuk perbesar, klik untuk buka penuh" ` +
           `onmouseenter="_fotoZoomShow_(event,'${fileId}')" onmousemove="_fotoZoomMove_(event)" onmouseleave="_fotoZoomHide_()" ` +
           `ontouchstart="_fotoZoomShow_(event,'${fileId}')" ontouchend="_fotoZoomHide_()" ontouchcancel="_fotoZoomHide_()">` +
-          `<img src="https://lh3.googleusercontent.com/d/${fileId}=w80-h80" ` +
+          `<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-gambar="${fileId}" data-ukuran="kecil" ` +
           `style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;margin:2px" ` +
           `loading="lazy" alt="Dokumentasi"></a>`
         );

@@ -822,7 +822,7 @@ function exportNilaiKeGoogleSheet(payload) {
   const judul = String(payload.judul || 'Daftar Nilai').trim();
   const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd_HHmm');
 
-  const ss = SpreadsheetApp.create(judul + ' - ' + kelas + ' - ' + stamp);
+  const ss = sheetBaru_(judul + ' - ' + kelas + ' - ' + stamp);
   const sh = ss.getSheets()[0];
   const sheetName = kelas.replace(/[\\\/*?:[\]]/g, '').slice(0, 99);
   sh.setName(sheetName || 'Nilai');
@@ -838,31 +838,12 @@ function exportNilaiKeGoogleSheet(payload) {
   sh.setFrozenRows(headerRow);
   try { sh.autoResizeColumns(1, numCols); } catch (e) {}
 
-  // PENTING: SpreadsheetApp.create() di deployment ini berjalan sebagai
-  // SCRIPT OWNER (SuperAdmin, "Execute as: Me" — lihat catatan panjang di
-  // DriveConnect.js soal masalah yang sama persis untuk auto-provisioning
-  // spreadsheet guru), BUKAN sebagai guru yang sedang memakai fitur ini —
-  // jadi file baru ini otomatis dimiliki SuperAdmin, guru TIDAK PUNYA akses
-  // sama sekali kalau tidak diberi eksplisit di sini. addEditor dicoba dulu
-  // (akses presisi, cuma guru ybs), fallback ke link-sharing satu domain
-  // kalau addEditor gagal (sama pola fallback dengan upload Kop Sekolah di
-  // SuperAdmin.js) — supaya guru TETAP bisa buka linknya walau salah satu
-  // cara berbagi diblokir kebijakan Workspace sekolah.
+  // Aplikasi berjalan sebagai guru yang login, jadi berkas ini milik guru itu sendiri dan tidak perlu dibagikan
   const file = DriveApp.getFileById(ss.getId());
-  try {
-    file.addEditor(auth.email);
-  } catch (shareErr) {
-    try {
-      file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.EDIT);
-    } catch (shareErr2) {
-      try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT); } catch (shareErr3) {}
-    }
-  }
 
   // Pindahkan ke folder export guru kalau memungkinkan (konsisten dengan
   // folder backup/export lain, lihat getUserResourceFolder_) — cuma
-  // best-effort, file TETAP bisa dibuka guru dari link lewat sharing di
-  // atas apa pun hasilnya di sini.
+  // best-effort, file TETAP milik guru dan bisa dibuka dari link
   try {
     const folder = getUserResourceFolder_(auth.email, 'export_folder', 'EXPORT_NILAI');
     file.moveTo(folder);

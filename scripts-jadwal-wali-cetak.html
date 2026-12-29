@@ -138,9 +138,7 @@ function gwOpenLightbox_(url){
   const lb  = document.getElementById('gwLightbox');
   const img = document.getElementById('gwLightboxImg');
   if(!lb || !img) return;
-  // Use full-res Drive URL, not thumbnail
-  const match = url.match(/[?&]id=([\/\w-]+)/);
-  img.src = match ? 'https://drive.google.com/uc?export=view&id='+match[1] : url;
+  pasangGambar_(img, url, 'penuh');
   lb.style.display = 'flex';
   document.body.style.overflow = 'hidden';
 }
@@ -364,10 +362,7 @@ function renderRiwayatGuruWali(){
   }
 
   tbody.innerHTML = filtered.map((r, i)=>{
-    // Thumbnail dokumentasi — pakai endpoint lh3.googleusercontent.com
-    // (sama seperti Riwayat Jurnal Mengajar, lihat getRiwayatJurnalPaged
-    // di Jurnal.js) karena drive.google.com/thumbnail?id= sering gagal
-    // tampil kalau langsung di-embed sebagai <img>. Hover-zoom numpang
+    // Thumbnail dokumentasi, dimuat scripts-gambar.html. Hover-zoom numpang
     // _fotoZoomShow_/_fotoZoomMove_/_fotoZoomHide_ yang sudah ada
     // (scripts-jurnal.html) supaya perilakunya sama persis.
     let dokHtml = '-';
@@ -382,9 +377,7 @@ function renderRiwayatGuruWali(){
             'title="Sorot untuk perbesar, klik untuk buka penuh" ' +
             'onmouseenter="_fotoZoomShow_(event,\'' + fileId + '\')" onmousemove="_fotoZoomMove_(event)" onmouseleave="_fotoZoomHide_()" ' +
             'ontouchstart="_fotoZoomShow_(event,\'' + fileId + '\')" ontouchend="_fotoZoomHide_()" ontouchcancel="_fotoZoomHide_()">' +
-            '<img src="https://lh3.googleusercontent.com/d/' + fileId + '=w80-h80" ' +
-            'style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--l-dfe8e5,#dfe8e5);margin:2px" ' +
-            'loading="lazy" alt="Dokumentasi" onerror="this.parentElement.style.display=\'none\'"></a>';
+            imgSag_(fileId, 'kecil', 'style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--l-dfe8e5,#dfe8e5);margin:2px" alt="Dokumentasi"') + '</a>';
         }).filter(Boolean).join('');
         if(thumbs) dokHtml = '<div style="display:flex;flex-wrap:wrap">' + thumbs + '</div>';
       }

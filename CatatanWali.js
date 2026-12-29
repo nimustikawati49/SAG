@@ -51,7 +51,7 @@ function _bukuCatatanWali_(email, buat) {
   const milik = getStorageMode_() === 'per_guru' ? resolveSpreadsheetIdForUser_(email) : '';
   if (milik && milik !== pusat) throw new Error('Spreadsheet Anda sedang tidak bisa dibuka. Coba lagi sebentar.');
   if (!buat) return null;
-  const baru = SpreadsheetApp.create('SAG Catatan Wali Kelas');
+  const baru = sheetBaru_('SAG Catatan Wali Kelas');
   baru.getSheets()[0].setName('CATATAN_WALI_KELAS');
   _simpanPengaturan_('buku_catatan_wali', baru.getId());
   return baru;

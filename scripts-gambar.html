@@ -1,0 +1,72 @@
+<script>
+/* Gambar di Drive guru bersifat privat, jadi tidak bisa dibuka lewat tautan. Isinya diambil lewat server
+   lalu dipasang di <img data-gambar="ID" data-ukuran="kecil|penuh">. Elemen yang baru muncul terpasang sendiri. */
+(function(){
+  var KOSONG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  var simpanan = {}, antre = {}, waktu = 0;
+  function kunci(id, ukuran){ return (ukuran === 'penuh' ? 'penuh' : 'kecil') + '|' + id; }
+  function idDari(x){ var m = String(x || '').match(/[-\w]{25,}/); return m ? m[0] : ''; }
+
+  function ambil(id, ukuran){
+    var k = kunci(id, ukuran);
+    if(simpanan[k]) return simpanan[k];
+    var beres; simpanan[k] = new Promise(function(r){ beres = r; }); antre[k] = beres;
+    clearTimeout(waktu); waktu = setTimeout(kirim, 40);
+    return simpanan[k];
+  }
+  function kirim(){
+    var semua = antre; antre = {};
+    ['kecil', 'penuh'].forEach(function(ukuran){
+      var ids = Object.keys(semua).filter(function(k){ return k.indexOf(ukuran + '|') === 0; }).map(function(k){ return k.slice(ukuran.length + 1); });
+      var isi = ukuran === 'penuh' ? 1 : 5;
+      for(var i = 0; i < ids.length; i += isi) (function(bagian){
+        function pasang(hasil){ bagian.forEach(function(id){ var k = kunci(id, ukuran), d = (hasil || {})[id] || ''; if(!d) delete simpanan[k]; semua[k](d); }); }
+        google.script.run.withSuccessHandler(pasang).withFailureHandler(function(){ pasang(null); }).ambilGambar(bagian, ukuran);
+      })(ids.slice(i, i + isi));
+    });
+  }
+  function muat(el){
+    var id = el.getAttribute('data-gambar'), k = kunci(id, el.getAttribute('data-ukuran'));
+    if(!id || el._gambar === k) return;
+    el._gambar = k; if(el.getAttribute('src') !== KOSONG) el.src = KOSONG;
+    ambil(id, el.getAttribute('data-ukuran')).then(function(d){
+      // Gambar bisa sudah diganti pengguna selagi menunggu
+      if(el.getAttribute('data-gambar') !== id || el.getAttribute('src') !== KOSONG) return;
+      if(d) el.src = d; else { el._gambar = ''; el.title = 'Foto tidak bisa dimuat. Klik untuk membukanya di Google Drive.'; }
+    });
+  }
+
+  /** HTML satu gambar. atribut = teks tambahan, mis. style="..." */
+  window.imgSag_ = function(id, ukuran, atribut){
+    return '<img src="' + KOSONG + '" data-gambar="' + idDari(id) + '" data-ukuran="' + (ukuran || 'kecil') + '" ' + (atribut || '') + '>';
+  };
+  /** Pasang ke elemen yang sudah ada; alamat bukan Drive dipakai apa adanya */
+  window.pasangGambar_ = function(el, alamat, ukuran){
+    if(!el) return;
+    var id = /^data:/.test(alamat) ? '' : idDari(alamat);
+    if(!id){ el.removeAttribute('data-gambar'); el._gambar = ''; el.src = alamat; return; }
+    el.setAttribute('data-ukuran', ukuran || 'penuh'); el.setAttribute('data-gambar', id); el._gambar = ''; muat(el);
+  };
+  /** Untuk jendela cetak: Promise berisi { id: isi gambar }, tidak pernah gagal */
+  window.siapkanGambar_ = function(daftar, ukuran){
+    var hasil = {}, ids = daftar.map(idDari).filter(function(id, i, a){ return id && a.indexOf(id) === i; });
+    return Promise.all(ids.map(function(id){ return ambil(id, ukuran).then(function(d){ hasil[id] = d; }); })).then(function(){ return hasil; });
+  };
+
+  /** Jendela cetak kosong berisi pesan tunggu; null (dan pesan) kalau popup diblokir */
+  window.jendelaCetak_ = function(){
+    var w = window.open('', '_blank', 'width=1000,height=720');
+    if(!w){ alert('Popup diblokir browser.\nAktifkan popup untuk halaman ini lalu coba lagi.'); return null; }
+    w.document.write('<title>Menyiapkan cetakan</title><p style="font:16px sans-serif;padding:40px">Menyiapkan jurnal dan foto…</p>'); w.document.close();
+    return w;
+  };
+
+  new MutationObserver(function(ubah){
+    ubah.forEach(function(u){ u.addedNodes.forEach(function(n){
+      if(n.nodeType !== 1) return;
+      if(n.hasAttribute('data-gambar')) muat(n);
+      n.querySelectorAll('[data-gambar]').forEach(muat);
+    }); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>

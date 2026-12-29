@@ -1205,9 +1205,7 @@ function editJurnalWali_(id){
     const preview     = document.getElementById('gwFotoPreview'+slot);
     const placeholder = document.getElementById('gwFotoPlaceholder'+slot);
     const removeBtn   = document.getElementById('gwFotoRemove'+slot);
-    const m = url.match(/[-\w]{25,}/);
-    const thumbUrl = m ? ('https://lh3.googleusercontent.com/d/' + m[0] + '=w300-h220') : url;
-    if(preview){ preview.src = thumbUrl; preview.style.display = 'block'; }
+    if(preview){ pasangGambar_(preview, url, 'kecil'); preview.style.display = 'block'; }
     if(placeholder) placeholder.style.display = 'none';
     if(removeBtn) removeBtn.style.display = 'block';
   });
@@ -1367,6 +1365,10 @@ function prosesCetakJurnalWali_(){
     return;
   }
 
+  // Dibuka saat diklik: menunggu foto dulu bisa melewati batas waktu Chrome, lalu jendelanya diblokir
+  const win = jendelaCetak_();
+  if(!win) return;
+
   const btn = event && event.currentTarget ? event.currentTarget : null;
   const btnOrigHtml = btn ? btn.innerHTML : null;
   if(btn){ btn.disabled = true; btn.innerHTML = '⏳ Menyiapkan...'; }
@@ -1377,14 +1379,18 @@ function prosesCetakJurnalWali_(){
       if (typeof endProgress === 'function') endProgress();
       if(btn){ btn.disabled = false; btn.innerHTML = btnOrigHtml; }
       if(!rows || rows.length === 0){
+        win.close();
         if(typeof showToast === 'function') showToast('📭 Tidak ada jurnal pendampingan pada rentang ini', 'warning');
         else alert('Tidak ada jurnal pendampingan pada rentang tanggal ini');
         return;
       }
-      _bukaJendelaCetakJurnalWali_(rows, dari, sampai, kertas);
-      tutupCetakJurnalWali_();
+      siapkanGambar_(rows.reduce((a, r) => a.concat(r.foto || []), []), 'kecil').then(gambar => {
+        _bukaJendelaCetakJurnalWali_(rows, dari, sampai, kertas, gambar, win);
+        tutupCetakJurnalWali_();
+      });
     })
     .withFailureHandler(err=>{
+      win.close();
       if (typeof endProgress === 'function') endProgress();
       if(btn){ btn.disabled = false; btn.innerHTML = btnOrigHtml; }
       if(typeof showToast === 'function') showToast('❌ Gagal menyiapkan laporan: ' + err.message, 'error');
@@ -1393,7 +1399,7 @@ function prosesCetakJurnalWali_(){
     .getJurnalGuruWaliUntukCetak(dari, sampai);
 }
 
-function _bukaJendelaCetakJurnalWali_(rows, dari, sampai, kertas){
+function _bukaJendelaCetakJurnalWali_(rows, dari, sampai, kertas, gambar, win){
   const namaGuru = (window._settingCache && window._settingCache.nama_guru) || '-';
   const nip      = (window._settingCache && window._settingCache.nip_guru)  || '-';
   const ukuran   = (typeof _UKURAN_KERTAS_MM_ !== 'undefined' && _UKURAN_KERTAS_MM_[kertas]) || { lebar: 297, tinggi: 210 };
@@ -1404,15 +1410,10 @@ function _bukaJendelaCetakJurnalWali_(rows, dari, sampai, kertas){
   const baris = rows.map((r, i) => {
     let photoHtml = '-';
     if(r.foto && r.foto.length){
-      // lh3.googleusercontent.com (bukan drive.google.com/thumbnail) —
-      // endpoint ini yang terbukti reliable untuk di-embed langsung
-      // sebagai <img>, sama seperti preview Cetak Jurnal Mengajar &
-      // tabel Riwayat Jurnal Mengajar.
       photoHtml = '<div style="display:flex;flex-wrap:wrap;gap:3px">' +
-        r.foto.map(id =>
-          `<img src="https://lh3.googleusercontent.com/d/${id}=w300-h300" ` +
-          `style="width:58px;height:58px;object-fit:cover;border-radius:4px;border:1px solid var(--l-c8d5d0,#c8d5d0)" ` +
-          `onerror="this.style.display='none'">`
+        r.foto.filter(id => gambar[id]).map(id =>
+          `<img src="${gambar[id]}" ` +
+          `style="width:58px;height:58px;object-fit:cover;border-radius:4px;border:1px solid var(--l-c8d5d0,#c8d5d0)">`
         ).join('') +
         '</div>';
     }
@@ -1500,11 +1501,6 @@ function _bukaJendelaCetakJurnalWali_(rows, dari, sampai, kertas){
     '</div>' +
     '</body></html>';
 
-  const win = window.open('', '_blank', 'width=1000,height=720');
-  if(!win){
-    alert('Popup diblokir browser.\nAktifkan popup untuk halaman ini lalu coba lagi.');
-    return;
-  }
   win.document.write(html);
   win.document.close();
 }

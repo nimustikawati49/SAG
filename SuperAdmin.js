@@ -119,7 +119,6 @@ function getDaftarArsipSemuaUser(){
         const f = files.next();
         const name = f.getName();
         const tahun = name.replace(safeEmail + '_', '').replace('.zip', '');
-        try{ f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }catch(e){}
         result.push({ email: safeEmail, tahun, url: f.getDownloadUrl() });
       }
     }
@@ -250,7 +249,7 @@ function arsipSemester(tahun, semester){
 
   const label    = tahun.replace(/[\/\\:*?\[\]]/g, '-') + ' ' + semester;
   const namaFile = 'Arsip ' + label + '.xlsx';
-  const tempSS   = SpreadsheetApp.create('TEMP_ARSIP_' + label);
+  const tempSS   = sheetBaru_('TEMP_ARSIP_' + label);
   let ukuran = 0;
   try{
     const s1 = tempSS.getActiveSheet().setName('Jurnal');
@@ -268,12 +267,12 @@ function arsipSemester(tahun, semester){
     const blob = _spreadsheetKeXlsx_(tempSS.getId(), namaFile);
     ukuran = blob.getBytes().length;
 
-    const ambil = (induk, nama) => { const it = induk.getFoldersByName(nama); return it.hasNext() ? it.next() : induk.createFolder(nama); };
+    const ambil = (induk, nama) => { const it = induk.getFoldersByName(nama); return it.hasNext() ? it.next() : privatkan_(induk.createFolder(nama)); };
     const folder = ambil(ambil(_getArsipRootFolder_(), email.replace(/[@.]/g, '_')), label);
     const lama = [];
     const itLama = folder.getFilesByName(namaFile);
     while(itLama.hasNext()) lama.push(itLama.next());
-    folder.createFile(blob);
+    privatkan_(folder.createFile(blob));
     // Arsip ulang: file lama dipindah ke Sampah Drive setelah yang baru jadi
     lama.forEach(f => { try{ f.setTrashed(true); }catch(e){} });
   }finally{
@@ -330,7 +329,7 @@ function arsipTahunPelajaran(){
   });
 
   const safeTahun = tahun.replace(/[\/\\:*?\[\]]/g, '-');
-  const tempSS    = SpreadsheetApp.create('TEMP_ARSIP_' + safeTahun);
+  const tempSS    = sheetBaru_('TEMP_ARSIP_' + safeTahun);
   const tempId    = tempSS.getId();
 
   try{
@@ -357,13 +356,12 @@ function arsipTahunPelajaran(){
     const safeEmail   = email.replace(/[@.]/g, '_');
     const guruFolder  = rootArsip.getFoldersByName(safeEmail).hasNext()
       ? rootArsip.getFoldersByName(safeEmail).next()
-      : rootArsip.createFolder(safeEmail);
+      : privatkan_(rootArsip.createFolder(safeEmail));
     const tahunFolder = guruFolder.getFoldersByName(safeTahun).hasNext()
       ? guruFolder.getFoldersByName(safeTahun).next()
-      : guruFolder.createFolder(safeTahun);
+      : privatkan_(guruFolder.createFolder(safeTahun));
 
-    const xlsFile = tahunFolder.createFile(xlsBlob);
-    xlsFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    privatkan_(tahunFolder.createFile(xlsBlob));
 
   }finally{
     try{ DriveApp.getFileById(tempId).setTrashed(true); }catch(e){}
@@ -1848,7 +1846,7 @@ function _getArsipRootFolder_() {
   }
   // Default: folder bernama "JURNAL_ARSIP"
   const it = DriveApp.getFoldersByName('JURNAL_ARSIP');
-  return it.hasNext() ? it.next() : DriveApp.createFolder('JURNAL_ARSIP');
+  return it.hasNext() ? it.next() : privatkan_(DriveApp.createFolder('JURNAL_ARSIP'));
 }
 
 // =====================================================================
