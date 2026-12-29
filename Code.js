@@ -464,7 +464,9 @@ function _autoProvisionUserSpreadsheet_(email) {
         resource_type: 'data_spreadsheet',
         resource_id: ssId,
         resource_name: 'Data_Guru_' + guruSlug,
-        owner_email: getSuperAdminEmail_(),
+        // Pemilik = akun yang menjalankan pembuatan (file masuk ke Drive-nya):
+        // guru sendiri saat ia login, atau SuperAdmin bila SuperAdmin yang membuatkan.
+        owner_email: authEmail(),
         status: 'active',
         catatan: 'Auto-provisioned ' + new Date().toISOString()
       });
