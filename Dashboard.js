@@ -429,7 +429,7 @@ function getDashboardAllData() {
   // getDashboardJadwal(), key '_libur' tidak bentrok dengan nama hari
   // (selalu UPPERCASE).
   try {
-    if (typeof getHariLiburMingguIni === 'function') jadwal._libur = getHariLiburMingguIni();
+    var _lb = _liburUntukJadwal_(); jadwal._libur = _lb.minggu; jadwal._liburDepan = _lb.depan;
   } catch (eLibur) { /* fail-soft */ }
 
   // Baca JURNAL & ABSENSI SEKALI di sini, dipakai ulang untuk meta + v4 —

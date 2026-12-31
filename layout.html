@@ -1568,9 +1568,12 @@
        data (arsipSemester di SuperAdmin.js). Tampil untuk guru & superadmin. -->
   <details class="card setting-guru-only" id="arsipSemesterCard" style="margin:0 0 18px" ontoggle="if(this.open) bukaArsipSemester_()">
     <summary style="cursor:pointer;font-weight:700;font-size:16px">📦 Arsip Jurnal &amp; Nilai <span class="muted" style="font-weight:400;font-size:12px">(klik untuk buka — simpan satu semester ke Excel)</span></summary>
-    <p class="muted" style="font-size:12.5px;margin:14px 0 12px">Simpan jurnal, absensi, dan nilai rapor satu semester ke file Excel di Google Drive Anda. Data di SAG <b>tidak dihapus</b>. Setelah Semester di atas diganti dan disimpan, jurnal dan nilai semester baru mulai dari 0. Semester lama tetap bisa dilihat di Riwayat Jurnal, Riwayat Nilai, dan Rekap Nilai Rapor.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <select id="arsipSemesterPilih" style="min-width:240px;width:auto" aria-label="Semester yang diarsipkan"></select>
+    <p class="muted" style="font-size:12.5px;margin:14px 0 12px">Pilih tahun pelajaran, semester, dan tanggalnya, lalu jurnal, absensi, dan nilai rapor disimpan ke file Excel di Google Drive Anda. Bisa kapan saja dan boleh diulang; paling pas setelah nilai rapor selesai. Data di SAG <b>tidak dihapus</b>. Tahun pelajaran baru muncul sendiri setelah diganti di Setting.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <div><label for="arsipTahun">Tahun Pelajaran</label><select id="arsipTahun" style="width:auto;min-width:130px" onchange="pilihArsip_()"></select></div>
+      <div><label for="arsipSem">Semester</label><select id="arsipSem" style="width:auto;min-width:110px" onchange="pilihArsip_()"><option>Ganjil</option><option>Genap</option></select></div>
+      <div><label for="arsipDari">Dari Tanggal</label><input type="date" id="arsipDari" style="width:auto"></div>
+      <div><label for="arsipSampai">Sampai Tanggal</label><input type="date" id="arsipSampai" style="width:auto"></div>
       <button id="btnArsipSemester" onclick="arsipSemesterUI()">📦 Arsipkan Semester</button>
     </div>
     <p id="infoArsipSemester" class="muted" role="status" style="margin:10px 0"></p>
@@ -1674,7 +1677,7 @@
      collapsible — cukup dibuka saat perlu menambah/lihat, bukan tiap hari. -->
 <details class="card" style="margin-top:16px" ontoggle="if(this.open) loadHariLiburPanelSetting_()" data-remember="settingHariLibur">
   <summary style="cursor:pointer;font-weight:700;font-size:16px">🗓️ Hari Tidak Efektif Belajar <span class="muted" style="font-weight:400;font-size:12px">(klik untuk buka)</span></summary>
-  <p class="muted" style="margin:14px 0 10px;font-size:12px">Tandai hari yang tidak efektif untuk mengajar (libur nasional, kegiatan sekolah, dll) — otomatis muncul sebagai "🎉 Tidak Efektif Belajar" di kartu Jadwal Mengajar semua guru di sekolah Anda. Bisa isi rentang tanggal sekaligus (mis. kegiatan sekolah 3 hari) — untuk 1 hari saja, isi Dari & Sampai dengan tanggal yang sama.</p>
+  <p class="muted" style="margin:14px 0 10px;font-size:12px">Tanggal merah, cuti bersama, dan hari raya di Bali sudah terisi otomatis sampai Desember 2027 dan tampil di Jadwal Mengajar semua guru di sekolah Anda. Tekan "Tetap masuk" kalau sekolah tidak libur pada hari itu. Kegiatan sekolah sendiri ditambahkan di bawah; untuk 1 hari, isi Dari dan Sampai dengan tanggal yang sama.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;padding:12px;background:var(--b-f6faf8,#f6faf8);border-radius:10px">
     <div>
       <label style="font-size:12px;color:var(--t-566761,#566761)">Dari Tanggal</label>
@@ -1877,7 +1880,7 @@
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
     <div>
       <h3 style="margin:0">📅 Kalender Hari Tidak Efektif Belajar</h3>
-      <p class="muted" style="margin:4px 0 0;font-size:12px">Hari yang ditandai di sini otomatis muncul sebagai "🎉 Tidak Efektif Belajar" di kartu Jadwal Mengajar semua guru — jadi guru langsung tahu tanpa perlu diberi tahu manual. Isi manual di bawah (termasuk hari libur nasional — tidak ada sinkronisasi otomatis). Bisa isi rentang tanggal sekaligus (mis. kegiatan sekolah 3 hari) — untuk 1 hari saja, isi Dari & Sampai dengan tanggal yang sama.</p>
+      <p class="muted" style="margin:4px 0 0;font-size:12px">Hari yang ditandai di sini otomatis muncul sebagai "🎉 Tidak Efektif Belajar" di kartu Jadwal Mengajar semua guru — jadi guru langsung tahu tanpa perlu diberi tahu manual. Tanggal merah, cuti bersama, dan hari raya di Bali sudah terisi otomatis sampai Desember 2027; kegiatan sekolah diisi di bawah. Bisa isi rentang tanggal sekaligus (mis. kegiatan sekolah 3 hari) — untuk 1 hari saja, isi Dari & Sampai dengan tanggal yang sama.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="ghost" onclick="loadHariLiburPanel()" style="font-size:13px">🔄 Muat</button>

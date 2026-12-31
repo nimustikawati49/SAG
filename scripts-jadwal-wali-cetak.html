@@ -469,6 +469,8 @@ function _scheduleJadwalNotif_(jadwalObj){
   var hariMap = {1:'SENIN',2:'SELASA',3:'RABU',4:'KAMIS',5:'JUMAT',6:'SABTU'};
   var hariIni = hariMap[new Date().getDay()];
   var items   = (jadwalObj && jadwalObj[hariIni]) || [];
+  var kini = new Date(), iso = kini.getFullYear() + '-' + ('0'+(kini.getMonth()+1)).slice(-2) + '-' + ('0'+kini.getDate()).slice(-2);
+  if(jadwalObj._libur && jadwalObj._libur[iso]) items = [];
 
   items.forEach(function(item){
     try{

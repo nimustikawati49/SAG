@@ -11,8 +11,8 @@
  * akun Google Workspace deployment ini (domain @guru.smp.belajar.id)
  * menolak izin scope Calendar terus-menerus (kemungkinan dibatasi
  * kebijakan admin Workspace sekolah, di luar kendali SuperAdmin aplikasi
- * ini) — dicoba re-otorisasi manual pun tetap gagal. Semua hari libur
- * sekarang HANYA lewat input manual (addHariLiburManual), kolom 'sumber'
+ * ini) — dicoba re-otorisasi manual pun tetap gagal. Sebagai gantinya, libur
+ * resmi ada di LiburResmi.js dan sheet ini berisi isian sekolah; kolom 'sumber'
  * tetap dipertahankan di sheet untuk kompatibilitas data lama (baris
  * ber-sumber 'nasional' dari percobaan sync sebelumnya, kalau ada, tetap
  * tampil apa adanya — cuma tidak ada lagi cara menambah baris baru
@@ -60,6 +60,11 @@ function _hariLiburColIdx_(sh) {
   var idx = {};
   header.forEach(function (h, i) { if (h) idx[h] = i; });
   return idx;
+}
+
+/** Sheets mengubah teks tanggal menjadi Date; samakan kembali ke yyyy-MM-dd. */
+function _tglLibur_(v) {
+  return v instanceof Date ? _formatTanggalISO_(v) : String(v || '').trim();
 }
 
 function _formatTanggalISO_(d) {
@@ -155,7 +160,7 @@ function addHariLiburRangeManual(dariISO, sampaiISO, keterangan) {
   // (bukan dobel baris) — sisanya dikumpulkan untuk sekali batch-append.
   var existingRow = {};
   for (var i = 1; i < rows.length; i++) {
-    var key = String(rows[i][idx.tanggal] || '').trim() + '|' + String(rows[i][idx.kode_sekolah] || '').trim();
+    var key = _tglLibur_(rows[i][idx.tanggal]) + '|' + String(rows[i][idx.kode_sekolah] || '').trim();
     existingRow[key] = i + 1;
   }
 
@@ -183,6 +188,7 @@ function addHariLiburRangeManual(dariISO, sampaiISO, keterangan) {
     sh.getRange(sh.getLastRow() + 1, 1, newRows.length, sh.getLastColumn()).setValues(newRows);
   }
 
+  invalidateDashboardCache_();
   logAudit('ADD_HARI_LIBUR', auth.email, dari + (sampai !== dari ? (' s/d ' + sampai) : '') + ' | ' + ket + ' | ' + jumlah + ' hari');
   return { success: true, jumlah: jumlah };
 }
@@ -201,89 +207,59 @@ function deleteHariLibur(tanggal) {
   var idx = _hariLiburColIdx_(sh);
   var rows = sh.getDataRange().getValues();
   for (var i = rows.length - 1; i >= 1; i--) {
-    if (String(rows[i][idx.tanggal] || '').trim() !== tgl) continue;
+    if (_tglLibur_(rows[i][idx.tanggal]) !== tgl) continue;
     var rowKode = String(rows[i][idx.kode_sekolah] || '').trim();
     if (!_hariLiburRowVisible_(rowKode, kodeSekolah)) continue;
     sh.deleteRow(i + 1);
+    invalidateDashboardCache_();
     logAudit('DELETE_HARI_LIBUR', auth.email, tgl);
     return { success: true };
   }
   return { success: false };
 }
 
-/**
- * getHariLiburList()
- * Daftar lengkap Hari Libur milik sekolah akun yang login, untuk panel
- * manajemen (SuperAdmin maupun Setting admin) — urut tanggal.
- */
+/** Semua isian di Sheet, termasuk sekolah lain; saring dengan _daftarLibur_. */
+function _isianLibur_() {
+  var sh = _ensureHariLiburSheet_(), idx = _hariLiburColIdx_(sh);
+  return sh.getDataRange().getValues().slice(1).map(function (r) {
+    return { tanggal: _tglLibur_(r[idx.tanggal]), keterangan: String(r[idx.keterangan] || ''),
+      sumber: String(r[idx.sumber]).trim() === 'masuk' ? 'masuk' : 'sekolah', kode: String(r[idx.kode_sekolah] || '').trim() };
+  }).filter(function (b) { return b.tanggal; });
+}
+
+/** Libur resmi (nasional, cuti bersama, Bali) digabung isian satu sekolah. Baris lama tanpa kode kalah oleh baris sekolah sendiri. */
+function _daftarLibur_(isian, kodeSekolah) {
+  var milik = isian.filter(function (b) { return _hariLiburRowVisible_(b.kode, kodeSekolah); })
+    .sort(function (a, b) { return (a.kode ? 1 : 0) - (b.kode ? 1 : 0); })
+    .map(function (b) { return { tanggal: b.tanggal, keterangan: b.keterangan, sumber: b.sumber }; });
+  return _gabungLibur_(milik, true);
+}
+
+/** Daftar lengkap untuk panel Setting dan SuperAdmin, urut tanggal. */
 function getHariLiburList() {
   var auth = _assertHariLiburAkses_();
-  var kodeSekolah = _callerKodeSekolahHariLibur_(auth.email);
+  return _daftarLibur_(_isianLibur_(), _callerKodeSekolahHariLibur_(auth.email));
+}
 
-  var sh  = _ensureHariLiburSheet_();
-  var idx = _hariLiburColIdx_(sh);
-  var rows = sh.getDataRange().getValues();
-  var result = [];
+/** Tandai sekolah tetap masuk pada hari libur resmi, atau kembalikan menjadi libur. Berlaku untuk satu sekolah. */
+function aturLiburMasuk(tanggal, masuk) {
+  var auth = _assertHariLiburAkses_();
+  var tgl = String(tanggal || '').trim();
+  if (masuk !== true) return deleteHariLibur(tgl);
+  var resmi = _petaLiburResmi_(true)[tgl];
+  if (!resmi) throw new Error('Tanggal ini bukan hari libur resmi');
+  addHariLiburRangeManual(tgl, tgl, resmi.keterangan);
+  var kode = _callerKodeSekolahHariLibur_(auth.email);
+  var sh = _ensureHariLiburSheet_(), idx = _hariLiburColIdx_(sh), rows = sh.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
-    var tgl = String(rows[i][idx.tanggal] || '').trim();
-    if (!tgl) continue;
-    var rowKode = String(rows[i][idx.kode_sekolah] || '').trim();
-    if (!_hariLiburRowVisible_(rowKode, kodeSekolah)) continue;
-    result.push({
-      tanggal: tgl,
-      keterangan: String(rows[i][idx.keterangan] || ''),
-      sumber: String(rows[i][idx.sumber] || 'sekolah').toLowerCase().trim()
-    });
+    if (_tglLibur_(rows[i][idx.tanggal]) === tgl && String(rows[i][idx.kode_sekolah] || '').trim() === kode) sh.getRange(i + 1, idx.sumber + 1).setValue('masuk');
   }
-  result.sort(function (a, b) { return a.tanggal.localeCompare(b.tanggal); });
-  return result;
+  return { success: true };
 }
 
-/**
- * _getHariLiburMap_(dariISO, sampaiISO)
- * Internal — { 'yyyy-MM-dd': keterangan } untuk rentang tanggal INKLUSIF,
- * dipersempit ke kode_sekolah akun yang sedang login. Dipakai
- * getDashboardJadwal() (Jadwal.js) untuk menandai kartu Jadwal Mengajar.
- * Tidak ada gate role di sini (dipakai dari fungsi yang sudah di-gate di
- * pemanggilnya) — read-only, tidak sensitif.
- */
-function _getHariLiburMap_(dariISO, sampaiISO) {
-  var map = {};
-  try {
-    var auth = getAuth();
-    var kodeSekolah = _callerKodeSekolahHariLibur_(auth.email);
-
-    var sh  = _ensureHariLiburSheet_();
-    var idx = _hariLiburColIdx_(sh);
-    var rows = sh.getDataRange().getValues();
-    for (var i = 1; i < rows.length; i++) {
-      var tgl = String(rows[i][idx.tanggal] || '').trim();
-      if (!tgl) continue;
-      if (dariISO && tgl < dariISO) continue;
-      if (sampaiISO && tgl > sampaiISO) continue;
-      var rowKode = String(rows[i][idx.kode_sekolah] || '').trim();
-      if (!_hariLiburRowVisible_(rowKode, kodeSekolah)) continue;
-      map[tgl] = String(rows[i][idx.keterangan] || '');
-    }
-  } catch (e) { /* fail-soft — jangan sampai dashboard gagal gara-gara ini */ }
-  return map;
-}
-
-/**
- * getHariLiburMingguIni()
- * Untuk SEMUA role login — peta hari libur Senin-Sabtu minggu berjalan
- * (mengikuti timezone script). Dipanggil terpisah dari client kalau
- * suatu tampilan butuh info libur tanpa menarik jadwal lengkap.
- */
-function getHariLiburMingguIni() {
-  var auth = getAuth();
-  if (!auth || !auth.email) return {};
-
-  var now = new Date();
-  var day = now.getDay(); // 0=Minggu
-  var mondayOffset = day === 0 ? -6 : 1 - day;
-  var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
-  var saturday = new Date(monday.getTime() + 5 * 24 * 60 * 60 * 1000);
-
-  return _getHariLiburMap_(_formatTanggalISO_(monday), _formatTanggalISO_(saturday));
+/** Untuk kartu Jadwal Mengajar. Kalau isian sekolah gagal dibaca, libur resmi tetap tampil. */
+function _liburUntukJadwal_() {
+  var isian = [], kode = '';
+  try { kode = _callerKodeSekolahHariLibur_(getAuth().email); isian = _isianLibur_(); } catch (e) { logError_('LIBUR_JADWAL', e); }
+  return _liburJadwal_(_daftarLibur_(isian, kode), new Date(), limaHariAktif_());
 }

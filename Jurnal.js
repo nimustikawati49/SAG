@@ -941,14 +941,17 @@ function _jurnalCocokPeriode_(row, tahun, semester) {
 
 /**
  * getPeriodeJurnal()
+ * awal/akhir = tanggal jurnal pertama dan terakhir semester itu.
  * Daftar semester yang punya jurnal milik guru yang login (terbaru dulu),
  * plus semester aktif — untuk pilihan Semester di Riwayat Jurnal & Arsip Semester.
  */
+function _tglJurnalISO_(v) { const d = new Date(v); return isNaN(d) ? '' : _formatTanggalISO_(d); }
+
 function getPeriodeJurnal() {
   const auth = getAuth();
   const setting = getSetting();
   const aktif = { tahun: String(setting.tahun_pelajaran || '').trim(), semester: _semesterJurnal_(setting.semester) };
-  const peta = {};
+  const peta = {}, awal = {}, akhir = {};
   if (aktif.tahun && aktif.semester) peta[aktif.tahun + '|' + aktif.semester] = 0;
   const sh = sheet('JURNAL');
   const rows = sh ? sh.getDataRange().getValues() : [];
@@ -957,11 +960,14 @@ function getPeriodeJurnal() {
     const t = String(rows[i][18] || aktif.tahun).trim();
     const s = _semesterJurnal_(rows[i][13]) || aktif.semester;
     if (!t || !s) continue;
-    peta[t + '|' + s] = (peta[t + '|' + s] || 0) + 1;
+    const k = t + '|' + s, tgl = _tglJurnalISO_(rows[i][1]);
+    peta[k] = (peta[k] || 0) + 1;
+    if (tgl && (!awal[k] || tgl < awal[k])) awal[k] = tgl;
+    if (tgl && (!akhir[k] || tgl > akhir[k])) akhir[k] = tgl;
   }
   return Object.keys(peta).sort().reverse().map(function(k) {
     const b = k.split('|');
-    return { key: k, tahun: b[0], semester: b[1], jumlah: peta[k],
+    return { key: k, tahun: b[0], semester: b[1], jumlah: peta[k], awal: awal[k] || '', akhir: akhir[k] || '',
       aktif: b[0] === aktif.tahun && b[1] === aktif.semester };
   });
 }

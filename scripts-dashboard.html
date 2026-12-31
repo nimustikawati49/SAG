@@ -427,7 +427,13 @@ function _renderJadwalGrid_(obj, container){
     }
     html += '</div></div>';
   });
-  container.innerHTML = html + '</div>';
+  html += '</div>';
+  // Libur berikutnya ikut ditulis supaya hari tanpa kelas (mis. Jumat) dan minggu depan juga terlihat
+  var depan = (obj && obj._liburDepan) || [];
+  if(depan.length) html += '<div class="jw-libur-depan"><b>Libur berikutnya</b>' + depan.map(function(b){
+    return '<span><time datetime="'+esc(b.tanggal)+'">'+new Date(b.tanggal+'T12:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})+'</time> '+esc(b.keterangan)+'</span>';
+  }).join('') + '</div>';
+  container.innerHTML = html;
 
   if(info) info.textContent = berjalan ? 'Sedang berlangsung: '+berjalan.kelas+' sampai '+berjalan.jam_selesai :
     berikut ? 'Berikutnya: '+berikut.kelas+' pukul '+berikut.jam_mulai : '';

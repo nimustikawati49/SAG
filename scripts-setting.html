@@ -1497,6 +1497,34 @@ function loadRiwayatNilai_(){
    FULL POLISH MOBILE UX – JS
    =================================================== */
 
+/** Tabel libur di Setting dan SuperAdmin: yang akan datang di atas, yang sudah lewat di bawah. muat/hapus = nama fungsi panelnya. */
+function tabelLibur_(rows, muat, hapus) {
+  var kini = hariIni_(), depan = rows.filter(function(r) { return r.tanggal >= kini; }), lewat = rows.filter(function(r) { return r.tanggal < kini; });
+  var label = { nasional: 'Libur nasional', cuti: 'Cuti bersama', bali: 'Hari raya Bali', sekolah: 'Sekolah', masuk: 'Tetap masuk' };
+  return '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Aksi</th></tr></thead><tbody>' +
+    depan.concat(lewat).map(function(r) {
+      var t = _escSetting_(r.tanggal), resmi = r.sumber === 'nasional' || r.sumber === 'cuti' || r.sumber === 'bali', masuk = r.sumber === 'masuk';
+      return '<tr' + (r.tanggal < kini ? ' style="opacity:.55"' : '') + '><td style="white-space:nowrap">' +
+        new Date(r.tanggal + 'T12:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + '</td>' +
+        '<td class="left"' + (masuk ? ' style="text-decoration:line-through"' : '') + '>' + _escSetting_(r.keterangan) + '</td><td>' + (label[r.sumber] || 'Sekolah') + '</td><td>' +
+        (resmi || masuk
+          ? '<button type="button" class="ghost" onclick="aturLiburMasukUI_(\'' + t + '\',' + !masuk + ',this,' + muat + ')">' + (masuk ? 'Jadikan libur' : 'Tetap masuk') + '</button>'
+          : '<button type="button" class="ghost" aria-label="Hapus ' + t + '" onclick="' + hapus + '(\'' + t + '\')">🗑️</button>') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+/** Libur resmi yang ternyata tetap masuk di sekolah ini, atau sebaliknya */
+function aturLiburMasukUI_(tanggal, masuk, tombol, muat) {
+  tombol.disabled = true;
+  google.script.run
+    .withSuccessHandler(function() {
+      showToast(masuk ? 'Ditandai tetap masuk' : 'Kembali menjadi hari libur', 'success');
+      muat(); loadJadwalDashboard_();
+    })
+    .withFailureHandler(function(err) { tombol.disabled = false; showToast(err.message || 'Gagal', 'error'); })
+    .aturLiburMasuk(tanggal, masuk);
+}
+
 /* ===== KALENDER HARI TIDAK EFEKTIF BELAJAR (menu Setting, admin) =====
    Versi admin dari panel yang sama di SuperAdmin (Kalender.js) — server-nya
    sudah otomatis mempersempit ke kode_sekolah akun yang login (lihat
@@ -1515,22 +1543,7 @@ function loadHariLiburPanelSetting_() {
         el.innerHTML = '<div class="alert-banner info">Belum ada hari tidak efektif belajar tersimpan. Tambah manual lewat form di atas.</div>';
         return;
       }
-      var todayISO = hariIni_();
-      var html = '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Sumber</th><th>Aksi</th></tr></thead><tbody>';
-      rows.forEach(function(r) {
-        var isPast = r.tanggal < todayISO;
-        var sumberBadge = r.sumber === 'nasional'
-          ? '<span style="background:var(--b-dbe9f1,#dbe9f1);color:var(--t-124a63,#124a63);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">🇮🇩 Nasional</span>'
-          : '<span style="background:var(--b-f7e6ed,#f7e6ed);color:var(--t-7d2a4c,#7d2a4c);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">🏫 Sekolah</span>';
-        html += '<tr style="' + (isPast ? 'opacity:.5' : '') + '">' +
-          '<td style="font-size:12px;white-space:nowrap">' + _escSetting_(r.tanggal) + '</td>' +
-          '<td style="font-size:13px">' + _escSetting_(r.keterangan) + '</td>' +
-          '<td>' + sumberBadge + '</td>' +
-          '<td><button class="ghost" onclick="deleteHariLiburUISetting_(\'' + _escSetting_(r.tanggal) + '\')" style="font-size:12px;color:var(--t-b93a31,#b93a31)">🗑️</button></td>' +
-          '</tr>';
-      });
-      html += '</tbody></table></div>';
-      el.innerHTML = html;
+      el.innerHTML = tabelLibur_(rows, 'loadHariLiburPanelSetting_', 'deleteHariLiburUISetting_');
     })
     .withFailureHandler(function(err) {
       stopTimer();
@@ -1559,7 +1572,7 @@ function addHariLiburManualUISetting_() {
       if (dariInput)   dariInput.value   = '';
       if (sampaiInput) sampaiInput.value = '';
       if (ketInput)    ketInput.value    = '';
-      loadHariLiburPanelSetting_();
+      loadHariLiburPanelSetting_(); loadJadwalDashboard_();
     })
     .withFailureHandler(function(err) {
       if (typeof endProgress === 'function') endProgress();
@@ -1576,7 +1589,7 @@ function deleteHariLiburUISetting_(tanggal) {
     .withSuccessHandler(function() {
       if (typeof endProgress === 'function') endProgress();
       if (typeof showToast === 'function') showToast('🗑️ Hari tidak efektif belajar dihapus', 'success');
-      loadHariLiburPanelSetting_();
+      loadHariLiburPanelSetting_(); loadJadwalDashboard_();
     })
     .withFailureHandler(function(err) {
       if (typeof endProgress === 'function') endProgress();

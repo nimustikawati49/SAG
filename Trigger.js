@@ -354,12 +354,16 @@ function runJadwalReminderCheck_() {
   const shUsersCentral = _getCentralSheetByName_('USERS');
   if (!shUsersCentral) return;
   const userData = shUsersCentral.getDataRange().getValues();
+  let isianLibur = [];
+  try { isianLibur = _isianLibur_(); } catch (e) { logError_('LIBUR_PENGINGAT', e); }
+  const besokISO = _formatTanggalISO_(tomorrowDate);
 
   for (let ui = 1; ui < userData.length; ui++) {
     const email  = String(userData[ui][0] || '').toLowerCase().trim();
     const role   = String(userData[ui][1] || '').toLowerCase().trim();
     const status = String(userData[ui][2] || '').toLowerCase().trim();
     if (!email || role === 'superadmin' || status !== 'active') continue;
+    if (_daftarLibur_(isianLibur, String(userData[ui][4] || '').trim()).some(b => b.tanggal === besokISO && b.sumber !== 'masuk')) continue;
     if (tomorrowHari === 'SABTU' && limaHariAktif_(email)) continue;
 
     let ss;

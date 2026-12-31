@@ -775,7 +775,7 @@ function getDashboardJadwal(){
     // key '_libur' sengaja huruf kecil, tidak akan bentrok dengan nama
     // hari (selalu UPPERCASE, mis. SENIN) yang jadi key lain di objek ini.
     try {
-      if (typeof getHariLiburMingguIni === 'function') sorted._libur = getHariLiburMingguIni();
+      const lb = _liburUntukJadwal_(); sorted._libur = lb.minggu; sorted._liburDepan = lb.depan;
     } catch (eLibur) { /* fail-soft — jangan sampai jadwal gagal tampil gara-gara ini */ }
     return sorted;
 

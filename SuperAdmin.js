@@ -203,12 +203,14 @@ function _spreadsheetKeXlsx_(id, nama){
 }
 
 /**
- * arsipSemester(tahun, semester)
+ * arsipSemester(tahun, semester, dari, sampai)
+ * dari/sampai (yyyy-MM-dd, boleh kosong) dipilih guru. Kalau ada jurnal semester itu di luar
+ * rentangnya, nama berkas memuat tanggalnya supaya arsip satu semester penuh tidak tertimpa.
  * Simpan salinan Excel satu semester (jurnal, absensi, siswa tidak hadir, nilai
  * rapor) milik guru yang login ke Drive. TIDAK menghapus/mengubah data apa pun:
  * semester berikutnya mulai dari 0 karena semua hitungan memakai semester aktif.
  */
-function arsipSemester(tahun, semester){
+function arsipSemester(tahun, semester, dari, sampai){
   assertLicenseActive();
   const auth    = getAuth();
   const email   = auth.email;
@@ -218,10 +220,20 @@ function arsipSemester(tahun, semester){
   semester = _semesterJurnal_(semester);
   if(!tahun || !semester) throw new Error('Pilih semester yang akan diarsipkan');
 
-  const jurnal = sheet('JURNAL').getDataRange().getValues().slice(1)
+  dari   = String(dari || '').trim();
+  sampai = String(sampai || '').trim();
+  [dari, sampai].forEach(t => { if(t && !/^\d{4}-\d{2}-\d{2}$/.test(t)) throw new Error('Tanggal arsip tidak valid'); });
+  if(dari && sampai && sampai < dari) throw new Error('Sampai Tanggal tidak boleh sebelum Dari Tanggal');
+
+  const semua = sheet('JURNAL').getDataRange().getValues().slice(1)
     .filter(r => String(r[12] || '').toLowerCase().trim() === email && _jurnalCocokPeriode_(r, tahun, semester))
     .sort((a, b) => new Date(a[1]) - new Date(b[1]));
-  if(!jurnal.length) throw new Error('Belum ada jurnal untuk semester ' + semester + ' ' + tahun);
+  if(!semua.length) throw new Error('Belum ada jurnal untuk semester ' + semester + ' ' + tahun);
+  const jurnal = semua.filter(r => { const t = _tglJurnalISO_(r[1]); return (!dari || t >= dari) && (!sampai || t <= sampai); });
+  if(!jurnal.length) throw new Error('Tidak ada jurnal semester ' + semester + ' ' + tahun + ' pada tanggal itu');
+  const sebagian = jurnal.length < semua.length;
+  const tglId = t => t.split('-').reverse().join('-');
+  const rentang = sebagian ? ' ' + tglId(dari || _tglJurnalISO_(jurnal[0][1])) + ' sd ' + tglId(sampai || _tglJurnalISO_(jurnal[jurnal.length - 1][1])) : '';
 
   const perId = {};
   jurnal.forEach(r => { perId[String(r[0])] = r; });
@@ -248,13 +260,13 @@ function arsipSemester(tahun, semester){
    .sort((a, b) => String(a[0]).localeCompare(String(b[0])) || String(a[3]).localeCompare(String(b[3])));
 
   const label    = tahun.replace(/[\/\\:*?\[\]]/g, '-') + ' ' + semester;
-  const namaFile = 'Arsip ' + label + '.xlsx';
+  const namaFile = 'Arsip ' + label + rentang + '.xlsx';
   const tempSS   = sheetBaru_('TEMP_ARSIP_' + label);
   let ukuran = 0;
   try{
     const s1 = tempSS.getActiveSheet().setName('Jurnal');
-    fillArsipJurnalSheet_(s1, jurnal, semester.toUpperCase(), setting, tahun, tz);
-    fillArsipAbsensiSheet_(tempSS.insertSheet('Absensi'), jurnal, semester.toUpperCase(), setting, tahun, tz, absMap);
+    fillArsipJurnalSheet_(s1, jurnal, semester.toUpperCase() + rentang, setting, tahun, tz);
+    fillArsipAbsensiSheet_(tempSS.insertSheet('Absensi'), jurnal, semester.toUpperCase() + rentang, setting, tahun, tz, absMap);
     const tabel = function(nama, judul, rows){
       const s = tempSS.insertSheet(nama);
       s.getRange(1, 1, 1, judul.length).setValues([judul]).setFontWeight('bold').setBackground('#0f5b4a').setFontColor('#ffffff');
@@ -279,7 +291,7 @@ function arsipSemester(tahun, semester){
     try{ DriveApp.getFileById(tempSS.getId()).setTrashed(true); }catch(e){}
   }
 
-  logAudit('ARSIP_SEMESTER', email, semester + ' ' + tahun + ' | ' + jurnal.length + ' jurnal | ' + nilai.length + ' nilai');
+  logAudit('ARSIP_SEMESTER', email, semester + ' ' + tahun + rentang + ' | ' + jurnal.length + ' jurnal | ' + nilai.length + ' nilai');
   return { success: true, tahun, semester, jurnal: jurnal.length, nilai: nilai.length, nama: namaFile, ukuran };
 }
 

@@ -693,14 +693,32 @@ function muatPeriodeJurnal_(){
         '<option value="semua">Semua semester</option>';
       if([...sel.options].some(o => o.value === lama)) sel.value = lama;
     }
-    const ars = document.getElementById('arsipSemesterPilih');
-    const btn = document.getElementById('btnArsipSemester');
-    const ada = list.filter(p => p.jumlah > 0);
-    if(ars) ars.innerHTML = ada.length
-      ? ada.map(p => '<option value="' + _escAttr_(p.key) + '">' + nama(p) + ' (' + p.jumlah + ' jurnal)</option>').join('')
-      : '<option value="">Belum ada jurnal</option>';
-    if(btn) btn.disabled = !ada.length;
+    window._periodeArsip = list;
+    const th = document.getElementById('arsipTahun');
+    if(th){
+      const lama = th.value, tahun = [...new Set(list.map(p => p.tahun))];
+      th.innerHTML = tahun.map(t => '<option>' + _escAttr_(t) + '</option>').join('');
+      if(tahun.indexOf(lama) > -1) th.value = lama;
+      else {
+        const isi = list.find(p => p.aktif && p.jumlah) || list.find(p => p.jumlah) || list[0];
+        if(isi){ th.value = isi.tahun; document.getElementById('arsipSem').value = isi.semester; }
+      }
+      pilihArsip_();
+    }
   }).withFailureHandler(err=>console.error('Gagal memuat semester:', err)).getPeriodeJurnal();
+}
+
+/* Tanggal terisi dari jurnal pertama sampai terakhir semester yang dipilih; guru boleh mengubahnya. */
+function pilihArsip_(){
+  const el = id => document.getElementById(id);
+  const p = (window._periodeArsip || []).find(x => x.tahun === el('arsipTahun').value && x.semester === el('arsipSem').value);
+  const ada = !!(p && p.jumlah), tgl = t => new Date(t + 'T12:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  el('arsipDari').value = ada ? p.awal : '';
+  el('arsipSampai').value = ada ? p.akhir : '';
+  el('arsipDari').disabled = el('arsipSampai').disabled = el('btnArsipSemester').disabled = !ada;
+  el('infoArsipSemester').textContent = ada
+    ? p.jumlah + ' jurnal, ' + tgl(p.awal) + ' sampai ' + tgl(p.akhir) + '.' + (p.aktif ? ' Semester ini masih berjalan; bisa diarsipkan lagi nanti.' : '')
+    : 'Belum ada jurnal di semester ini. Bisa diarsipkan setelah jurnal pertama disimpan.';
 }
 
 function bukaArsipSemester_(){
@@ -725,11 +743,13 @@ function muatDaftarArsipSemester_(){
 }
 
 function arsipSemesterUI(){
-  const pilih = (document.getElementById('arsipSemesterPilih') || {}).value || '';
+  const nilai = id => document.getElementById(id).value;
+  const tahun = nilai('arsipTahun'), semester = nilai('arsipSem'), dari = nilai('arsipDari'), sampai = nilai('arsipSampai');
   const btn  = document.getElementById('btnArsipSemester');
   const info = document.getElementById('infoArsipSemester');
-  if(!pilih) return;
-  const [tahun, semester] = pilih.split('|');
+  if(!tahun) return;
+  if(!dari || !sampai){ info.textContent = 'Isi Dari Tanggal dan Sampai Tanggal dulu.'; return; }
+  if(sampai < dari){ info.textContent = 'Sampai Tanggal tidak boleh sebelum Dari Tanggal.'; return; }
   btn.disabled = true;
   info.textContent = '⏳ Membuat arsip, tunggu sampai selesai...';
   google.script.run
@@ -739,7 +759,7 @@ function arsipSemesterUI(){
       info.textContent = '✅ ' + res.nama + ' tersimpan di Drive: ' + res.jurnal + ' jurnal dan ' + res.nilai + ' nilai siswa. Unduh lewat daftar di bawah.';
       muatDaftarArsipSemester_();
     })
-    .arsipSemester(tahun, semester);
+    .arsipSemester(tahun, semester, dari, sampai);
 }
 
 let _riwayatFilterKelasLoading_ = false;

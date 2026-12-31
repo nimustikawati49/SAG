@@ -1841,22 +1841,7 @@ function loadHariLiburPanel() {
         el.innerHTML = '<div class="alert-banner info">Belum ada hari tidak efektif belajar tersimpan. Tambah manual lewat form di atas.</div>';
         return;
       }
-      var todayISO = hariIni_();
-      var html = '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Sumber</th><th>Aksi</th></tr></thead><tbody>';
-      rows.forEach(function(r) {
-        var isPast = r.tanggal < todayISO;
-        var sumberBadge = r.sumber === 'nasional'
-          ? '<span style="background:var(--b-dbe9f1,#dbe9f1);color:var(--t-124a63,#124a63);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">🇮🇩 Nasional</span>'
-          : '<span style="background:var(--b-f7e6ed,#f7e6ed);color:var(--t-7d2a4c,#7d2a4c);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">🏫 Sekolah</span>';
-        html += '<tr style="' + (isPast ? 'opacity:.5' : '') + '">' +
-          '<td style="font-size:12px;white-space:nowrap">' + _escSA(r.tanggal) + '</td>' +
-          '<td style="font-size:13px">' + _escSA(r.keterangan) + '</td>' +
-          '<td>' + sumberBadge + '</td>' +
-          '<td><button class="ghost" onclick="deleteHariLiburUI(\'' + _escSA(r.tanggal) + '\')" style="font-size:12px;color:var(--t-b93a31,#b93a31)">🗑️</button></td>' +
-          '</tr>';
-      });
-      html += '</tbody></table></div>';
-      el.innerHTML = html;
+      el.innerHTML = tabelLibur_(rows, 'loadHariLiburPanel', 'deleteHariLiburUI');
     })
     .withFailureHandler(function(err) {
       stopTimer();
