@@ -189,6 +189,26 @@ function toMinutes_(val){
 var HARI_ORDER_ = { SENIN: 0, SELASA: 1, RABU: 2, KAMIS: 3, JUMAT: 4, SABTU: 5 };
 
 /**
+ * Sekolah 5 atau 6 hari kerja. Bawaan 6 hari (Senin-Sabtu). Saat 5 hari dipilih,
+ * jadwal Sabtu yang sudah ada tidak dihapus, hanya tidak ditampilkan di Dashboard.
+ */
+/** Per guru, di ScriptProperties: pengingat email berjalan sebagai pemilik skrip dan ikut membacanya. */
+function limaHariAktif_(email) {
+  try { return PropertiesService.getScriptProperties().getProperty('lima_hari:' + String(email || getLoginEmail()).toLowerCase().trim()) === '1'; } catch (e) { return false; }
+}
+function aturLimaHari(aktif) {
+  const auth = authAdmin_();
+  PropertiesService.getScriptProperties().setProperty('lima_hari:' + String((auth && auth.email) || getLoginEmail()).toLowerCase().trim(), aktif === true ? '1' : '0');
+  invalidateDashboardCache_();
+  return aktif === true;
+}
+function periksaHariKerja_(hari) {
+  if (HARI_ORDER_[hari] === undefined) throw new Error('Hari tidak valid: ' + hari);
+  if (hari === 'SABTU' && limaHariAktif_()) throw new Error('Hari Sabtu tidak dipakai karena sekolah 5 hari kerja. Ubah di Setting kalau Sabtu masuk.');
+}
+
+
+/**
  * _sortJadwalFlat_(list)
  * Urutkan daftar jadwal (array flat, tiap item punya .hari & .jam_mulai)
  * berdasarkan urutan hari (SENIN..SABTU) lalu jam mulai — supaya jadwal
@@ -415,7 +435,6 @@ function saveJadwalSemester(data){
   }
 
   // ── Sanitize & validate server-side ──
-  var VALID_HARI = ['SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
   var JAM_RE     = /^\d{2}:\d{2}$/;
   data.hari       = String(data.hari       || '').trim().toUpperCase();
   data.kelas      = String(data.kelas      || '').trim().substring(0, 50);
@@ -423,9 +442,7 @@ function saveJadwalSemester(data){
   data.jam_mulai  = String(data.jam_mulai  || '').trim();
   data.jam_selesai= String(data.jam_selesai|| '').trim();
 
-  if(VALID_HARI.indexOf(data.hari) === -1){
-    throw new Error('Hari tidak valid: ' + data.hari);
-  }
+  periksaHariKerja_(data.hari);
   if(!data.kelas){
     throw new Error('Kelas wajib diisi');
   }
@@ -523,7 +540,6 @@ function saveBulkJadwalSemester(list){
   }
 
   // ── Sanitize & validate setiap item bulk ──
-  var VALID_HARI = ['SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
   var JAM_RE = /^\d{2}:\d{2}$/;
   list = list.map(function(item) {
     return {
@@ -535,8 +551,7 @@ function saveBulkJadwalSemester(list){
     };
   });
   list.forEach(function(item, idx) {
-    if(VALID_HARI.indexOf(item.hari) === -1)
-      throw new Error('Baris ' + (idx+1) + ': Hari tidak valid – ' + item.hari);
+    periksaHariKerja_(item.hari);
     if(!item.kelas)
       throw new Error('Baris ' + (idx+1) + ': Kelas wajib diisi');
     if(!JAM_RE.test(item.jam_mulai))
@@ -753,6 +768,7 @@ function getDashboardJadwal(){
       });
     }
 
+    if (limaHariAktif_()) delete grouped.SABTU;
     const sorted = _sortJadwalGrouped_(grouped);
     // Tandai hari libur (nasional/sekolah) minggu berjalan supaya kartu
     // Jadwal Mengajar bisa menampilkan "Libur" alih-alih daftar kelas —
@@ -889,6 +905,8 @@ function updateJadwalSemester(row,data){
 
   const values = sh.getDataRange().getValues();
 
+  data.hari = String(data.hari || '').trim().toUpperCase();
+  periksaHariKerja_(data.hari);
   const startNew = toMinutes_(data.jam_mulai);
   const endNew   = toMinutes_(data.jam_selesai);
 

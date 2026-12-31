@@ -416,6 +416,7 @@ function getDashboardAllData() {
             jam_selesai: normalizeJam_(_jv[i][_cSelesai]) || '--:--'
           });
         }
+        if (limaHariAktif_()) delete jadwal.SABTU;
         if (typeof _sortJadwalGrouped_ === 'function') jadwal = _sortJadwalGrouped_(jadwal);
       }
     }

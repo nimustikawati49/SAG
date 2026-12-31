@@ -360,6 +360,7 @@ function runJadwalReminderCheck_() {
     const role   = String(userData[ui][1] || '').toLowerCase().trim();
     const status = String(userData[ui][2] || '').toLowerCase().trim();
     if (!email || role === 'superadmin' || status !== 'active') continue;
+    if (tomorrowHari === 'SABTU' && limaHariAktif_(email)) continue;
 
     let ss;
     if (modePerGuru) {

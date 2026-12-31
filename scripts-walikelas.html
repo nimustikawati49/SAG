@@ -387,6 +387,7 @@ function salinCatatanWali_() {
 
 tampilMenuWaliKelas_(window.SAG_WALI_KELAS === true);
 tampilMenuGuruWali_(window.SAG_GURU_WALI !== false);
+terapkanHariKerja_(window.SAG_LIMA_HARI === true);
 (function() {
   var isi = document.getElementById('cwIsi'), ke = function(e) { var b = e.target.closest('.cw-baris'); return b ? +b.dataset.i : -1; };
   isi.addEventListener('focusin', function(e) { var i = ke(e); if (i > -1 && i !== _cw.aktif) _cwAktif_(i); });

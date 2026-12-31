@@ -267,6 +267,8 @@ function __loadJadwalSettingImpl(){
       });
 
       html += '</tbody></table>';
+      var sabtu = window.SAG_LIMA_HARI ? data.filter(function(j){ return j.hari === 'SABTU'; }).length : 0;
+      if(sabtu) html = '<p class="jadwal-sabtu" role="status">Ada ' + sabtu + ' jadwal hari Sabtu yang tidak tampil di Dashboard karena sekolah 5 hari kerja. Pindahkan ke hari lain lewat tombol ubah, atau hapus.</p>' + html;
       listEl.innerHTML = html;
 
     })
@@ -274,6 +276,29 @@ function __loadJadwalSettingImpl(){
       if(listEl) listEl.innerHTML = '<p style="color:var(--t-b93a31,#b93a31);font-size:13px">❌ Gagal memuat jadwal: '+(err&&err.message?err.message:err)+'</p>';
     })
     .getJadwalForSetting();
+}
+
+/** Sekolah 5 atau 6 hari kerja: pilihan hari di formulir jadwal mengikuti saklar di Setting */
+function hariKerja_(){
+  var h = ['SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'];
+  return window.SAG_LIMA_HARI ? h.slice(0, 5) : h;
+}
+function terapkanHariKerja_(aktif){
+  var berubah = !!window.SAG_LIMA_HARI !== (aktif === true);
+  window.SAG_LIMA_HARI = aktif === true;
+  document.getElementById('setLimaHari').checked = window.SAG_LIMA_HARI;
+  var el = document.getElementById('jadwal_hari'), lama = el.value;
+  el.innerHTML = hariKerja_().map(function(h){ return '<option>'+h+'</option>'; }).join('');
+  if(hariKerja_().indexOf(lama) > -1) el.value = lama;
+  if(berubah && document.querySelector('#jadwalList table')) loadJadwalSetting();
+}
+function simpanLimaHari_(cb){
+  cb.disabled = true;
+  server_('aturLimaHari', cb.checked).then(function(aktif){
+    terapkanHariKerja_(aktif);
+    loadJadwalDashboard_();
+    showToast(aktif ? 'Jadwal memakai Senin sampai Jumat' : 'Jadwal memakai Senin sampai Sabtu', 'success');
+  }).catch(function(e){ cb.checked = !cb.checked; pesanGagal_(e); }).then(function(){ cb.disabled = false; });
 }
 
 function editInline(row){
@@ -288,7 +313,7 @@ function editInline(row){
 
   tr.innerHTML =
     '<td><select id="edit_hari_'+row+'">'+
-    ['SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU'].map(function(h){ return '<option'+(h===hari?' selected':'')+'>'+h+'</option>'; }).join('')+
+    hariKerja_().map(function(h){ return '<option'+(h===hari?' selected':'')+'>'+h+'</option>'; }).join('')+
     '</select></td>'+
     '<td><input id="edit_kelas_'+row+'" value="'+kelas+'"></td>'+
     '<td><input id="edit_mapel_'+row+'" value="'+mapel+'"></td>'+
