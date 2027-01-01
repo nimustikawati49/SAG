@@ -696,7 +696,7 @@ function muatPeriodeJurnal_(){
     window._periodeArsip = list;
     const th = document.getElementById('arsipTahun');
     if(th){
-      const lama = th.value, tahun = [...new Set(list.map(p => p.tahun))];
+      const lama = th.value, tahun = tahunArsip_(list);
       th.innerHTML = tahun.map(t => '<option>' + _escAttr_(t) + '</option>').join('');
       if(tahun.indexOf(lama) > -1) th.value = lama;
       else {
@@ -706,6 +706,13 @@ function muatPeriodeJurnal_(){
       pilihArsip_();
     }
   }).withFailureHandler(err=>console.error('Gagal memuat semester:', err)).getPeriodeJurnal();
+}
+
+/* Tahun yang punya jurnal, tahun aktif, dan 5 tahun ajaran sesudahnya */
+function tahunArsip_(list){
+  const aktif = list.find(p => p.aktif), awal = aktif ? parseInt(aktif.tahun, 10) : NaN;
+  const depan = isNaN(awal) ? [] : [1, 2, 3, 4, 5].map(i => (awal + i) + '/' + (awal + i + 1));
+  return [...new Set(list.map(p => p.tahun).concat(depan))].sort();
 }
 
 /* Tanggal terisi dari jurnal pertama sampai terakhir semester yang dipilih; guru boleh mengubahnya. */
@@ -1675,7 +1682,7 @@ function renderLaporanAbsensi(data, kelas, mode, period){
     ? ('Bulan: ' + period)
     : mode === 'semester'
     ? ('Semester: ' + period.charAt(0).toUpperCase() + period.slice(1))
-    : 'Tahun Pelajaran';
+    : 'Tahun Ajaran';
 
   let html = `
     <p class="muted" style="margin-bottom:8px">${kelas} · ${labelPeriode} · ${data[0].totalPertemuan} pertemuan</p>

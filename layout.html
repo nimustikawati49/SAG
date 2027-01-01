@@ -375,7 +375,7 @@
       </li>
       <li>
         <b>📊 Rekap & Arsip</b><br>
-        Rekap jurnal satu tahun pelajaran dan lakukan arsip jika semester lengkap.
+        Rekap jurnal satu tahun ajaran dan lakukan arsip jika semester lengkap.
       </li>
       <li>
         <b>📝 Catatan Siswa Binaan</b><br>
@@ -561,8 +561,8 @@
     <ol style="margin:8px 0 0 18px;font-size:13px;line-height:1.7">
       <li>Kartu <b>KPI</b> (Total Jurnal, Total Kelas, Rata-rata Hadir, Kelas Risiko) dihitung dari jurnal &amp; absensi dalam rentang tanggal <b>Dari – Sampai</b> di bawah — ubah rentangnya lalu klik <b>Terapkan</b> untuk memfilter ulang.</li>
       <li><b>Kelas Risiko</b> = kelas dengan rata-rata kehadiran di bawah 80% pada rentang tanggal terpilih — cek kelas ini lebih dulu kalau ada.</li>
-      <li><b>🔎 Siswa Berpotensi Belum Ada Nilai</b> &amp; <b>📊 Ketuntasan Kelas</b> di bawah dihitung dari data Input Nilai, terpisah dari rentang tanggal KPI di atas (selalu mengikuti tahun pelajaran &amp; semester aktif).</li>
-      <li>Tahun pelajaran &amp; semester yang dipakai selalu mengikuti periode aktif di tab <b>⚙️ Pengaturan</b> — tidak perlu dipilih ulang di sini.</li>
+      <li><b>🔎 Siswa Berpotensi Belum Ada Nilai</b> &amp; <b>📊 Ketuntasan Kelas</b> di bawah dihitung dari data Input Nilai, terpisah dari rentang tanggal KPI di atas (selalu mengikuti tahun ajaran &amp; semester aktif).</li>
+      <li>Tahun ajaran &amp; semester yang dipakai selalu mengikuti periode aktif di tab <b>⚙️ Pengaturan</b> — tidak perlu dipilih ulang di sini.</li>
     </ol>
   </details>
 
@@ -761,7 +761,7 @@
 
       <hr style="margin:28px 0">
       <h3>📦 Export Rekap Jurnal</h3>
-      <p class="muted">Buka rekap jurnal (Google Sheets) — pilih per semester (tahun pelajaran yang sama) atau per bulan tertentu.</p>
+      <p class="muted">Buka rekap jurnal (Google Sheets) — pilih per semester (tahun ajaran yang sama) atau per bulan tertentu.</p>
       <div style="display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;font-size:13px">
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
           <input type="radio" name="exportJurnalMode" value="semester" checked onchange="_toggleExportJurnalMode_()"> Per Semester</label>
@@ -810,7 +810,7 @@
       <h3>📦 Arsip Jurnal Tahunan</h3>
       <p class="muted">⚠️ Arsip tahunan <b>menghapus</b> jurnal dan absensi satu tahun dari SAG setelah file Excel dibuat. Arsip per semester (tanpa menghapus) ada di menu <b>Setting → Arsip Jurnal &amp; Nilai</b>.</p>
       <p id="infoArsipRiwayat" class="muted">⏳ Mengecek kelayakan arsip...</p>
-      <button id="btnArsipRiwayat" disabled onclick="arsipTahunPelajaranUI()">📦 Arsipkan Jurnal Tahun Pelajaran</button>
+      <button id="btnArsipRiwayat" disabled onclick="arsipTahunPelajaranUI()">📦 Arsipkan Jurnal Tahun Ajaran</button>
       <div class="table-wrap" id="arsipRiwayatList" style="margin-top:14px">
         <p class="muted">📭 Belum ada arsip.</p>
       </div>
@@ -873,7 +873,7 @@
         <select id="laporanMode" onchange="updateLaporanPeriodUI()" style="min-width:120px">
           <option value="bulan">Per Bulan</option>
           <option value="semester">Per Semester</option>
-          <option value="tahun">Tahun Pelajaran</option>
+          <option value="tahun">Tahun Ajaran</option>
         </select>
       </div>
       <div id="laporanPeriodWrap">
@@ -907,7 +907,7 @@
     <div class="card" style="margin-bottom:16px">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
         <div>
-          <label style="font-size:12px">Tahun Pelajaran</label>
+          <label style="font-size:12px">Tahun Ajaran</label>
           <select id="monNilaiTahunInput" style="min-width:120px" onchange="onMonNilaiPeriodeChange_()"></select>
         </div>
         <div>
@@ -932,7 +932,7 @@
       <div id="monNilaiFilterStatus" class="muted" style="font-size:12px;margin-top:6px"></div>
     </div>
     <div id="monNilaiWrap">
-      <p class="muted">Pilih Tahun Pelajaran, Semester, Kelas, dan Mapel lalu klik Tampilkan.</p>
+      <p class="muted">Pilih Tahun Ajaran, Semester, Kelas, dan Mapel lalu klik Tampilkan.</p>
     </div>
   </div>
 
@@ -1273,7 +1273,7 @@
       <p class="muted" style="margin-top:0">Simpan jurnal guru wali tahun aktif ke Google Drive, lalu bersihkan sheet untuk tahun berikutnya.</p>
       <div id="statusArsipWali" class="muted">⏳ Mengecek status arsip...</div>
       <div id="warningArsipWali" style="display:none;margin:10px 0;padding:10px 14px;background:var(--b-fbefdc,#fbefdc);border-radius:8px;color:var(--t-7d4a05,#7d4a05);font-size:14px">
-        ⚠️ Data jurnal guru wali sudah mencakup <b>3 atau lebih tahun pelajaran</b>. Pertimbangkan untuk mengarsipkan tahun aktif agar sheet tidak terlalu berat.
+        ⚠️ Data jurnal guru wali sudah mencakup <b>3 atau lebih tahun ajaran</b>. Pertimbangkan untuk mengarsipkan tahun aktif agar sheet tidak terlalu berat.
       </div>
       <div style="margin-top:14px">
         <button id="btnArsipWali" onclick="arsipJurnalWaliUI()" disabled>
@@ -1347,7 +1347,7 @@
     <div class="setting-col">
       <label>Nama Sekolah</label>
       <input id="set_sekolah">
-      <label>Tahun Pelajaran</label>
+      <label>Tahun Ajaran</label>
       <select id="set_tahun"></select>
       <label>Logo Sekolah</label>
       <input type="file"
@@ -1560,7 +1560,7 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="ghost" onclick="openAcademicModal('promosi')">Promosi Siswa</button>
       <button class="ghost" onclick="openAcademicModal('riwayat')">Lihat Tahun Sebelumnya</button>
-      <button class="ghost superadmin-only" style="display:none" onclick="openAcademicModal('clone')" title="Salin jadwal mengajar SEMUA guru dari satu tahun ke tahun lain (khusus SuperAdmin)">Clone Tahun Pelajaran (Semua Guru)</button>
+      <button class="ghost superadmin-only" style="display:none" onclick="openAcademicModal('clone')" title="Salin jadwal mengajar SEMUA guru dari satu tahun ke tahun lain (khusus SuperAdmin)">Clone Tahun Ajaran (Semua Guru)</button>
     </div>
   </div>
 
@@ -1568,9 +1568,9 @@
        data (arsipSemester di SuperAdmin.js). Tampil untuk guru & superadmin. -->
   <details class="card setting-guru-only" id="arsipSemesterCard" style="margin:0 0 18px" ontoggle="if(this.open) bukaArsipSemester_()">
     <summary style="cursor:pointer;font-weight:700;font-size:16px">📦 Arsip Jurnal &amp; Nilai <span class="muted" style="font-weight:400;font-size:12px">(klik untuk buka — simpan satu semester ke Excel)</span></summary>
-    <p class="muted" style="font-size:12.5px;margin:14px 0 12px">Pilih tahun pelajaran, semester, dan tanggalnya, lalu jurnal, absensi, dan nilai rapor disimpan ke file Excel di Google Drive Anda. Bisa kapan saja dan boleh diulang; paling pas setelah nilai rapor selesai. Data di SAG <b>tidak dihapus</b>. Tahun pelajaran baru muncul sendiri setelah diganti di Setting.</p>
+    <p class="muted" style="font-size:12.5px;margin:14px 0 12px">Pilih tahun ajaran, semester, dan tanggalnya, lalu jurnal, absensi, dan nilai rapor disimpan ke file Excel di Google Drive Anda. Bisa kapan saja dan boleh diulang; paling pas setelah nilai rapor selesai. Data di SAG <b>tidak dihapus</b>. Tersedia pilihan sampai 5 tahun ajaran ke depan; tahun yang belum ada jurnalnya baru bisa diarsipkan setelah diisi.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
-      <div><label for="arsipTahun">Tahun Pelajaran</label><select id="arsipTahun" style="width:auto;min-width:130px" onchange="pilihArsip_()"></select></div>
+      <div><label for="arsipTahun">Tahun Ajaran</label><select id="arsipTahun" style="width:auto;min-width:130px" onchange="pilihArsip_()"></select></div>
       <div><label for="arsipSem">Semester</label><select id="arsipSem" style="width:auto;min-width:110px" onchange="pilihArsip_()"><option>Ganjil</option><option>Genap</option></select></div>
       <div><label for="arsipDari">Dari Tanggal</label><input type="date" id="arsipDari" style="width:auto"></div>
       <div><label for="arsipSampai">Sampai Tanggal</label><input type="date" id="arsipSampai" style="width:auto"></div>
@@ -2074,7 +2074,7 @@
 <div id="saAdvancedPanels" style="display:none">
 
 <!-- ===== ARSIP JURNAL TAHUNAN (lintas guru) =====
-     Tampilan agregat dari fitur "📦 Arsipkan Jurnal Tahun Pelajaran" yang
+     Tampilan agregat dari fitur "📦 Arsipkan Jurnal Tahun Ajaran" yang
      guru pakai sendiri di menu Pengaturan mereka (arsipTahunPelajaranUI,
      lihat tombol #btnArsipRiwayat di layout.html) — BUKAN dead code,
      cuma dipindah ke sini karena jarang dibuka sehari-hari, sama seperti
@@ -2403,8 +2403,8 @@
   <div style="background:var(--b-fff,#fff);border-radius:16px;padding:30px 32px;max-width:420px;width:92%;box-shadow:0 8px 40px rgba(0,0,0,.25);">
     <h3 style="margin:0 0 6px">🎉 Arsip Berhasil!</h3>
     <p id="infoArsipModal" class="muted" style="margin-bottom:18px;"></p>
-    <p style="margin:0 0 10px;font-size:14px;color:var(--t-2f403a,#2f403a)">Silahkan masukkan <strong>tahun pelajaran</strong> dan <strong>semester baru</strong> untuk memulai pencatatan jurnal berikutnya.</p>
-    <label>Tahun Pelajaran Baru</label>
+    <p style="margin:0 0 10px;font-size:14px;color:var(--t-2f403a,#2f403a)">Silahkan masukkan <strong>tahun ajaran</strong> dan <strong>semester baru</strong> untuk memulai pencatatan jurnal berikutnya.</p>
+    <label>Tahun Ajaran Baru</label>
     <input id="inputTahunBaru" type="text" placeholder="contoh: 2025-2026" style="margin-bottom:10px">
     <label>Semester</label>
     <select id="inputSemesterBaru" style="margin-bottom:20px">
@@ -2491,7 +2491,7 @@
         </select>
       </div>
       <div>
-        <label>Tahun Pelajaran</label>
+        <label>Tahun Ajaran</label>
         <select id="nilaiTahunInput" onchange="onNilaiPeriodeChange_()">
           <option value="">Memuat...</option>
         </select>
@@ -2797,7 +2797,7 @@
     <!-- Judul Cetak -->
     <div style="margin-bottom:16px">
       <label style="font-weight:600;display:block;margin-bottom:6px" for="cetakJudulInput">Judul Daftar Nilai:</label>
-      <input type="text" id="cetakJudulInput" placeholder="mis. DAFTAR NILAI SUMATIF AKHIR SEMESTER GANJIL TAHUN PELAJARAN 2025/2026"
+      <input type="text" id="cetakJudulInput" placeholder="mis. DAFTAR NILAI SUMATIF AKHIR SEMESTER GANJIL TAHUN AJARAN 2025/2026"
              style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--l-c8d5d0,#c8d5d0);font-size:13px" oninput="setCetakReady_(false)">
       <p class="muted" style="font-size:11px;margin-top:4px">Kosongkan untuk judul otomatis ("DAFTAR NILAI PTS/ASAS/ASAT").</p>
     </div>

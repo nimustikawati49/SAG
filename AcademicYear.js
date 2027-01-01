@@ -381,7 +381,7 @@ function setGlobalAcademicPeriod(tahun, semester) {
   ensureAcademicSchema_();
   tahun = String(tahun || '').trim();
   semester = String(semester || '').trim();
-  if (!tahun || !semester) throw new Error('Tahun pelajaran dan semester wajib diisi');
+  if (!tahun || !semester) throw new Error('Tahun ajaran dan semester wajib diisi');
 
   const sh = sheet('MasterTahunPelajaran');
   const rows = sh.getDataRange().getValues();
@@ -459,7 +459,7 @@ function setUserAcademicPeriod(tahun, semester) {
   }
   tahun = String(tahun || '').trim();
   semester = String(semester || '').trim();
-  if (!tahun || !semester) throw new Error('Tahun pelajaran dan semester wajib diisi');
+  if (!tahun || !semester) throw new Error('Tahun ajaran dan semester wajib diisi');
 
   const sh = sheet('SETTING');
   const rows = sh.getDataRange().getValues();

@@ -39,7 +39,7 @@ function _isActiveNilaiPeriode_(tahun, semester) {
 
 /**
  * initTabNilai()
- * Tahun Pelajaran & Semester TIDAK lagi terkunci ke periode aktif saja —
+ * Tahun Ajaran & Semester TIDAK lagi terkunci ke periode aktif saja —
  * guru bisa membuka/mengisi nilai periode manapun yang pernah tercatat
  * (mis. nilai kelas 7 tahun lalu), sesuai tingkat kelas siswa saat itu.
  * Kelas & Mapel ikut dimuat ulang setiap kali periode berubah.
@@ -110,7 +110,7 @@ function initTabNilai() {
   });
 }
 
-/** Dipanggil saat dropdown Tahun Pelajaran / Semester berubah */
+/** Dipanggil saat dropdown Tahun Ajaran / Semester berubah */
 function onNilaiPeriodeChange_() {
   refreshNilaiKelasDropdown_();
 }
@@ -400,7 +400,7 @@ function muatMonitoringNilai() {
   const tahun = (document.getElementById('monNilaiTahunInput')   || {}).value || '';
   const sem   = (document.getElementById('monNilaiSemesterSelect')|| {}).value || '';
   const wrap  = document.getElementById('monNilaiWrap');
-  if (!kelas || !mapel || !tahun || !sem) { alert('Pilih Tahun Pelajaran, Semester, Kelas, dan Mapel terlebih dahulu'); return; }
+  if (!kelas || !mapel || !tahun || !sem) { alert('Pilih Tahun Ajaran, Semester, Kelas, dan Mapel terlebih dahulu'); return; }
 
   const isActivePeriode = _isActiveNilaiPeriode_(tahun, sem);
   const btn = document.getElementById('btnMonMuatNilai');
@@ -1315,7 +1315,7 @@ function muatDataNilai(forceLocked = false) {
 
   if (!kelas) { alert('Pilih kelas terlebih dahulu'); return; }
   if (!mapel) { alert('Pilih mata pelajaran terlebih dahulu'); return; }
-  if (!tahun || !sem) { alert('Tahun Pelajaran / Semester belum dimuat, coba lagi sesaat lagi.'); return; }
+  if (!tahun || !sem) { alert('Tahun Ajaran / Semester belum dimuat, coba lagi sesaat lagi.'); return; }
 
   nilaiState.kelas    = kelas;
   nilaiState.mapel    = mapel;
@@ -2328,7 +2328,7 @@ function bukaCetakNilaiDariRiwayat_() {
   const tahun = (document.getElementById('monNilaiTahunInput') || {}).value || '';
   const sem   = (document.getElementById('monNilaiSemesterSelect') || {}).value || '';
   if (!kelas || !mapel || !tahun || !sem) {
-    alert('Pilih Tahun Pelajaran, Semester, Kelas, dan Mapel dulu (lalu klik Tampilkan) sebelum Cetak Nilai.');
+    alert('Pilih Tahun Ajaran, Semester, Kelas, dan Mapel dulu (lalu klik Tampilkan) sebelum Cetak Nilai.');
     return;
   }
 
@@ -2466,7 +2466,7 @@ function doCetakNilai(mode = 'print') {
   const katrolTarget = { min: Number(setting.nilai_min_target ?? 60), max: Number(setting.nilai_max_target ?? 95) };
   const komponenLabel = (CETAK_KOMPONEN_MAP_[komponen] || CETAK_KOMPONEN_MAP_.pts).label;
   // Judul bisa diketik manual (mis. "DAFTAR NILAI SUMATIF AKHIR SEMESTER
-  // GANJIL TAHUN PELAJARAN 2025/2026") — kosongkan untuk judul otomatis.
+  // GANJIL TAHUN AJARAN 2025/2026") — kosongkan untuk judul otomatis.
   const judulCustom = (document.getElementById('cetakJudulInput')?.value || '').trim();
   const judulTampil = judulCustom || ('DAFTAR NILAI ' + komponenLabel);
 

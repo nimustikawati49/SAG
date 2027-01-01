@@ -1658,7 +1658,7 @@ function getRankingNilai(kelas, mapel, tahun, semester) {
  * Daftar tahun ajaran + semester yang punya data nilai tersimpan milik user ini,
  * digabung dengan periode aktif saat ini (walaupun belum ada data) supaya selalu
  * bisa dipilih untuk mulai input nilai baru. Dipakai untuk mengisi dropdown
- * Tahun Pelajaran/Semester di tab Nilai (tidak lagi terkunci ke periode aktif saja).
+ * Tahun Ajaran/Semester di tab Nilai (tidak lagi terkunci ke periode aktif saja).
  */
 function getRiwayatPeriodeNilai() {
   const auth  = authAdmin_();

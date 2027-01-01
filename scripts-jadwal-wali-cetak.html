@@ -248,7 +248,7 @@ function loadStatusArsipWali(){
     .withSuccessHandler(res => {
       stopTimer();
       if(!res.activeTahun){
-        el.innerHTML = '❌ Tahun pelajaran belum diset di pengaturan.';
+        el.innerHTML = '❌ Tahun ajaran belum diset di pengaturan.';
         return;
       }
       if(res.sudahArsip){
@@ -256,7 +256,7 @@ function loadStatusArsipWali(){
         if(btn) btn.disabled = true;
         return;
       }
-      el.innerHTML = `📅 Data tersimpan: <b>${res.totalTahun}</b> tahun pelajaran. Tahun aktif: <b>${res.activeTahun}</b>`;
+      el.innerHTML = `📅 Data tersimpan: <b>${res.totalTahun}</b> tahun ajaran. Tahun aktif: <b>${res.activeTahun}</b>`;
       if(warn && res.perluArsip) warn.style.display = 'block';
       if(btn) btn.disabled = false;
     })

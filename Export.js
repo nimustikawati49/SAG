@@ -137,7 +137,7 @@ function exportLaporanAbsensiSiswa(mode, kelas, period) {
     ? 'Bulan ' + period
     : mode === 'semester'
     ? 'Semester ' + period.charAt(0).toUpperCase() + period.slice(1)
-    : 'Tahun Pelajaran ' + (setting.tahun_pelajaran || '-');
+    : 'Tahun Ajaran ' + (setting.tahun_pelajaran || '-');
 
   const ss        = getSpreadsheet_();
   const sheetName = 'LAPORAN_ABS_' + kelas.replace(/\s/g,'_').toUpperCase();

@@ -93,7 +93,7 @@ function simpanSetting(){
   if(!settingSudahAda){
     const missing = [];
     if(!set_sekolah.value.trim()) missing.push('Nama Sekolah');
-    if(!set_tahun.value.trim()) missing.push('Tahun Pelajaran');
+    if(!set_tahun.value.trim()) missing.push('Tahun Ajaran');
     if(!set_semester.value.trim()) missing.push('Semester');
     if(!set_guru.value.trim()) missing.push('Nama Guru');
     // Kepsek tidak mengajar kelas manapun — Kelas Diampu & Mata Pelajaran
@@ -267,7 +267,7 @@ function loadDaftarArsip(){
           <thead>
             <tr>
               <th>No</th>
-              <th>Tahun Pelajaran</th>
+              <th>Tahun Ajaran</th>
               <th>Email Guru</th>
               <th>Aksi</th>
             </tr>
@@ -306,7 +306,7 @@ function loadArsipTab(){
   // 🔒 DEFAULT UI (ANTI KOSONG)
   btn.disabled = true;
   info.innerHTML = `
-    📦 Arsip digunakan untuk menyimpan jurnal <b>per Tahun Pelajaran</b>.<br><br>
+    📦 Arsip digunakan untuk menyimpan jurnal <b>per Tahun Ajaran</b>.<br><br>
     🔹 Tombol <b>Arsipkan Jurnal</b> akan aktif jika:
     <ul>
       <li>✔ Ada jurnal <b>Semester Ganjil</b></li>
@@ -323,7 +323,7 @@ function loadArsipTab(){
   google.script.run.withSuccessHandler(res=>{
     if(res.sudahArsip){
       info.innerHTML = `
-        🔒 Arsip Tahun Pelajaran <b>${res.tahun}</b> sudah dibuat.<br>
+        🔒 Arsip Tahun Ajaran <b>${res.tahun}</b> sudah dibuat.<br>
         Anda dapat mengunduh arsip di daftar bawah.
       `;
       btn.disabled = true;
@@ -345,7 +345,7 @@ function loadArsipTab(){
     // ✅ BOLEH ARSIP
     info.innerHTML = `
       ✅ Semester Ganjil & Genap lengkap.<br>
-      Anda dapat mengarsipkan jurnal Tahun Pelajaran <b>${res.tahun}</b>.
+      Anda dapat mengarsipkan jurnal Tahun Ajaran <b>${res.tahun}</b>.
     `;
     btn.disabled = false;
   }).getStatusArsipTahunan();
@@ -375,7 +375,7 @@ function arsipTahunPelajaranUI(){
   google.script.run
     .withFailureHandler(err => {
       alert('❌ Arsip gagal: ' + err.message);
-      if(btn){ btn.disabled = false; btn.textContent = '📦 Arsipkan Jurnal Tahun Pelajaran'; }
+      if(btn){ btn.disabled = false; btn.textContent = '📦 Arsipkan Jurnal Tahun Ajaran'; }
     })
     .withSuccessHandler(res => {
       const modal = document.getElementById('modalTahunBaru');
@@ -391,14 +391,14 @@ function simpanTahunBaruUI(){
   const tahun = document.getElementById('inputTahunBaru').value.trim();
   const sem   = document.getElementById('inputSemesterBaru').value;
   if(!tahun || !sem){
-    alert('Tahun pelajaran dan semester wajib diisi');
+    alert('Tahun ajaran dan semester wajib diisi');
     return;
   }
   google.script.run
     .withFailureHandler(err => alert('❌ ' + err.message))
     .withSuccessHandler(res => {
       document.getElementById('modalTahunBaru').style.display = 'none';
-      alert('✅ Tahun pelajaran ' + res.tahun + ' semester ' + res.semester + ' berhasil disimpan.');
+      alert('✅ Tahun ajaran ' + res.tahun + ' semester ' + res.semester + ' berhasil disimpan.');
       location.reload();
     })
     .simpanTahunAjaranBaru(tahun, sem);
@@ -897,7 +897,7 @@ function closeAcademicModal(){
   if(m) m.style.display = 'none';
 }
 
-/* ===== Tahun Pelajaran: opsi dropdown "2026/2027" dst, dihitung dari
+/* ===== Tahun Ajaran: opsi dropdown "2026/2027" dst, dihitung dari
    tahun berjalan (tahun-1 s/d tahun+2), dipakai di form Setting utama
    dan di modal-modal akademik (promosi/clone) supaya konsisten. ===== */
 function buildTahunPelajaranOptions_(){
@@ -1031,7 +1031,7 @@ function openAcademicModal(mode){
     const user = (cfg && cfg.user) || {};
 
     if(mode === 'clone'){
-      t.textContent = 'Clone Tahun Pelajaran';
+      t.textContent = 'Clone Tahun Ajaran';
       b.innerHTML =
         '<label>Source Tahun</label><select id="wizCloneSource">' + _tahunOptionsHtml_(user.tahun_pelajaran || '') + '</select>' +
         '<label>Destination Tahun</label><select id="wizCloneDest">' + _tahunOptionsHtml_('') + '</select>';
@@ -1097,7 +1097,7 @@ function openAcademicModal(mode){
         return !(String(y.tahun_pelajaran) === String(user.tahun_pelajaran) && String(y.semester || '').toLowerCase() === String(user.semester || '').toLowerCase());
       });
       if(!periods.length){
-        b.innerHTML = '<p class="muted">Belum ada tahun pelajaran lain yang tercatat.</p>';
+        b.innerHTML = '<p class="muted">Belum ada tahun ajaran lain yang tercatat.</p>';
         a.innerHTML = '';
         p.style.width = '100%';
         return;

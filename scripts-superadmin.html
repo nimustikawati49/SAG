@@ -1127,7 +1127,7 @@ function loadArsipRiwayat(){
   btn.disabled = true;
   google.script.run.withSuccessHandler(res=>{
   if(res.sudahArsip){
-    info.innerHTML = `🔒 Arsip Tahun Pelajaran <b>${res.tahun}</b> sudah dibuat.`;
+    info.innerHTML = `🔒 Arsip Tahun Ajaran <b>${res.tahun}</b> sudah dibuat.`;
     btn.disabled = true;
     return;
   }
@@ -1160,7 +1160,7 @@ function loadArsipRiwayat(){
         <thead>
           <tr>
             <th>No</th>
-            <th>Tahun Pelajaran</th>
+            <th>Tahun Ajaran</th>
             <th>Nama File</th>
             <th>Aksi</th>
           </tr>

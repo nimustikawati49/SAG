@@ -305,7 +305,7 @@ function arsipTahunPelajaran(){
   const email   = auth.email;
   const tz      = Session.getScriptTimeZone();
 
-  if(!tahun) throw new Error('Tahun pelajaran belum diset di pengaturan');
+  if(!tahun) throw new Error('Tahun ajaran belum diset di pengaturan');
 
   const jurnalSheet = sheet('JURNAL');
   const absSheet    = sheet('ABSENSI');
@@ -330,7 +330,7 @@ function arsipTahunPelajaran(){
   }
 
   if(jurnalIdSet.size === 0)
-    throw new Error('Tidak ada jurnal untuk tahun pelajaran ' + tahun);
+    throw new Error('Tidak ada jurnal untuk tahun ajaran ' + tahun);
 
   const absMap = {};
   absRaw.slice(1).forEach(a => {
@@ -461,7 +461,7 @@ function getStatusArsipTahunan(){
 
 function simpanTahunAjaranBaru(tahun, semester){
   const auth = getAuth();
-  if(!tahun || !semester) throw new Error('Tahun pelajaran dan semester wajib diisi');
+  if(!tahun || !semester) throw new Error('Tahun ajaran dan semester wajib diisi');
   tahun    = String(tahun).trim();
   semester = String(semester).trim();
   const sh   = sheet('SETTING');

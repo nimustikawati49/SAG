@@ -227,7 +227,7 @@ function _renderRekapGuruWali_(data) {
   var html = '';
   html += '<div style="background:linear-gradient(135deg,#176a60,#2c9486);color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:20px">' +
     '<h2 style="margin:0 0 6px;font-size:20px;font-weight:800">👨‍🏫 Rekap Jurnal Guru Wali</h2>' +
-    '<div style="font-size:13px;opacity:.85">Tahun Pelajaran: <b>' + _esc(data.activeTahun || '-') + '</b></div>' +
+    '<div style="font-size:13px;opacity:.85">Tahun Ajaran: <b>' + _esc(data.activeTahun || '-') + '</b></div>' +
     '</div>';
 
   html += '<div class="card" style="background:var(--b-f6faf8,#f6faf8);border-left:6px solid #2c9486;margin-bottom:16px;font-size:12.5px;line-height:1.7">' +
@@ -553,7 +553,7 @@ function _renderEarlyWarning_(data, section) {
     '<h3 style="margin:0;font-size:15px">⚠️ Early Warning Siswa <span style="background:var(--b-fbe9e7,#fbe9e7);color:var(--t-8f2a22,#8f2a22);border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px">' + totalKelas + ' kelas</span></h3>' +
     '<button onclick="_exportEWExcel_()" style="background:#1f7a55;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600">📥 Excel</button>' +
     '</div>' +
-    '<p class="muted" style="font-size:12px;margin:0 0 12px">Top 3 siswa dengan Sakit/Izin/Alpa terbanyak di tiap kelas pada tahun pelajaran &amp; semester aktif, digabung dari semua mapel &amp; guru di sekolah ini (1 hari dihitung 1x walau tercatat di beberapa mapel).</p>' +
+    '<p class="muted" style="font-size:12px;margin:0 0 12px">Top 3 siswa dengan Sakit/Izin/Alpa terbanyak di tiap kelas pada tahun ajaran &amp; semester aktif, digabung dari semua mapel &amp; guru di sekolah ini (1 hari dihitung 1x walau tercatat di beberapa mapel).</p>' +
     '<div style="width:100%;overflow:hidden"><table style="table-layout:fixed;width:100%;border-collapse:collapse">' +
     '<colgroup><col style="width:14%"><col style="width:43%"><col style="width:43%"></colgroup>' +
     '<thead><tr><th style="padding:7px 8px;text-align:left">Kelas</th><th style="padding:7px 8px;text-align:left">Nama Siswa</th><th style="padding:7px 8px;text-align:left">Persentase Absensi</th></tr></thead><tbody>';
@@ -742,7 +742,7 @@ function _exportRekapSekolahExcel_() {
       // Sheet 2: Info Sekolah
       var infoRows = [
         ['Sekolah', data.sekolah || ''],
-        ['Tahun Pelajaran', data.tahun_pelajaran || ''],
+        ['Tahun Ajaran', data.tahun_pelajaran || ''],
         ['Semester', data.semester || ''],
         ['Bulan Rekap', data.bulanLabel || ''],
         ['Total Guru', data.totalGuru],

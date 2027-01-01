@@ -1502,10 +1502,10 @@ function getRekapAbsensi(dari, sampai){
 }
 
 /**
- * Laporan absensi per siswa dalam 1 kelas — bisa per bulan / semester / tahun pelajaran
+ * Laporan absensi per siswa dalam 1 kelas — bisa per bulan / semester / tahun ajaran
  * mode: 'bulan'    → period = 'YYYY-MM'       (e.g. '2025-03')
  * mode: 'semester' → period = 'ganjil'|'genap'
- * mode: 'tahun'    → period = ''  (gunakan tahun pelajaran dari setting)
+ * mode: 'tahun'    → period = ''  (gunakan tahun ajaran dari setting)
  */
 function getLaporanAbsensiSiswa(mode, kelas, period) {
   const auth    = getAuth();

@@ -56,7 +56,7 @@ function bootApp(){
       .forEach(el => el.style.setProperty('display', 'flex', 'important'));
 
     // Sembunyikan grup nav yang khusus guru. Grup "Sistem" TETAP tampil —
-    // Kepsek masih perlu Setting (Nama Sekolah/Tahun Pelajaran/Semester),
+    // Kepsek masih perlu Setting (Nama Sekolah/Tahun Ajaran/Semester),
     // hanya isinya dipangkas lewat .setting-guru-only di bawah.
     ['sbgrp-pembelajaran','sbgrp-monitoring','sbgrp-kelas'].forEach(function(id){
       var el = document.getElementById(id);
@@ -298,7 +298,7 @@ function applyLockUI(isLocked){
     document.getElementById('btnResetSiswa')
   ];
 
-  // 🟢 Tahun Pelajaran & Semester SENGAJA tidak pernah dikunci — guru boleh
+  // 🟢 Tahun Ajaran & Semester SENGAJA tidak pernah dikunci — guru boleh
   // pindah tahun ajaran kapan saja (lihat _afterSettingSaved_ di
   // scripts-setting.html yang otomatis cek transisi kelas/jadwal saat
   // tahun/semester berubah). Jangan tambahkan set_tahun/set_semester ke

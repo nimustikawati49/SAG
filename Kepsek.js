@@ -242,7 +242,7 @@ function _kepsekReadSheetRowsMulti_(ssMap, guruEmails, sheetName) {
  * dulu dibaca dengan indeks tetap di sini (setAll[si][2] dianggap selalu
  * "tahun_pelajaran"), padahal urutan kolomnya tergantung urutan header
  * ASLI di tiap spreadsheet (bisa beda-beda hasil migrasi antar guru) —
- * ini akar penyebab "Tahun Pelajaran: -" kosong di Rekap Guru Wali
+ * ini akar penyebab "Tahun Ajaran: -" kosong di Rekap Guru Wali
  * walau datanya sebenarnya ada.
  */
 function _kepsekSettingIdx_(headerRow) {
@@ -272,7 +272,7 @@ function _kepsekSemesterFromRow_(row, idx) {
 
 /**
  * _kepsekAktifTahunSemester_(ssMap, guruEmails)
- * Tahun pelajaran & semester aktif sekolah ini (baris SETTING pertama
+ * Tahun ajaran & semester aktif sekolah ini (baris SETTING pertama
  * yang terisi punya guru sekolah ini), fallback ke Setting akun pemanggil
  * sendiri kalau belum ada guru yang mengisi. Dipakai buat menyaring data
  * absensi/nilai supaya hanya periode ajaran yang sedang berjalan yang

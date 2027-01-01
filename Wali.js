@@ -719,7 +719,7 @@ function arsipJurnalGuruWali(){
   const email   = auth.email;
   const tz      = Session.getScriptTimeZone();
 
-  if(!tahun) throw new Error('Tahun pelajaran belum diset');
+  if(!tahun) throw new Error('Tahun ajaran belum diset');
 
   const sh   = ensureJurnalGuruWaliSheet_();
   const data = sh.getDataRange().getValues();
